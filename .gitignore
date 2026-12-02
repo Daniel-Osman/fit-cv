@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+*.egg-info/
+
+# Tooling
+.ruff_cache/
+.pytest_cache/
+
+# Private profile and generated output (spec.md 11)
+data/
+output/
+
+# Local secret files
+.env
+.env.*
+!.env.example

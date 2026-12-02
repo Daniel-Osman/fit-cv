@@ -1,0 +1,568 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>06 · Guardrails, Benchmarks &amp; Footer — fit-cv</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#141413',
+        'light-on-primary': '#F6F4EF',
+        'light-surface': '#F6F4EF',
+        'light-on-surface': '#141413',
+        'light-surface-sheet': '#FFFFFF',
+        'light-surface-muted': '#ECE9E0',
+        'light-on-surface-secondary': '#57554E',
+        'light-hairline': '#DBD7CD',
+        'light-status-pass': '#0F764A',
+        'light-status-pass-fill': '#E7F5EE',
+        'light-status-partial': '#B45309',
+        'light-status-partial-fill': '#FEF3C7',
+        'light-status-unmet': '#B91C1C',
+        'light-status-unmet-fill': '#FEE2E2',
+        'light-status-unknown': '#52525B',
+        'light-status-unknown-fill': '#F4F4F5',
+        'dark-primary': '#F4F3EE',
+        'dark-on-primary': '#0C0D0F',
+        'dark-surface': '#0C0D0F',
+        'dark-on-surface': '#F4F3EE',
+        'dark-surface-panel': '#14161A',
+        'dark-surface-raised': '#1D2026',
+        'dark-on-surface-muted': '#8B909A',
+        'dark-hairline': '#272B33',
+        'dark-status-pass': '#34D399',
+        'dark-status-pass-fill': '#0D2920',
+        'dark-status-partial': '#FBBF24',
+        'dark-status-partial-fill': '#2C210B',
+        'dark-status-unmet': '#F87171',
+        'dark-status-unmet-fill': '#2E1214',
+        'dark-status-unknown': '#9CA3AF',
+        'dark-status-unknown-fill': '#1F2228',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '64px',
+        'section-md': '120px',
+        'section-lg': '160px',
+        'page-margin': '96px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'heading': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['64px', { lineHeight: '68px', letterSpacing: '-2.24px', fontWeight: '600' }],
+        'display-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.96px', fontWeight: '600' }],
+        'display-section': ['44px', { lineHeight: '48px', letterSpacing: '-1.32px', fontWeight: '500' }],
+        'display-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'editorial-accent': ['64px', { lineHeight: '68px', letterSpacing: '-1.6px', fontWeight: '400' }],
+        'editorial-accent-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-h2': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'heading-h3': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '600' }],
+        'body-large': ['18px', { lineHeight: '28px', letterSpacing: '-0.09px', fontWeight: '400' }],
+        'body-base': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-terminal': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-micro-tag': ['11px', { lineHeight: '14px', letterSpacing: '0.66px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .crosshair-mark {
+      width: 7px;
+      height: 7px;
+      position: relative;
+      display: inline-block;
+    }
+    .crosshair-mark::before,
+    .crosshair-mark::after {
+      content: "";
+      position: absolute;
+      background-color: currentColor;
+    }
+    .crosshair-mark::before {
+      top: 3px;
+      left: 0;
+      width: 7px;
+      height: 1px;
+    }
+    .crosshair-mark::after {
+      left: 3px;
+      top: 0;
+      width: 1px;
+      height: 7px;
+    }
+    .footer-wordmark-crop {
+      font-size: 160px;
+      line-height: 0.78;
+      letter-spacing: -0.05em;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- ACT 05: The Deterministic Fortress (Obsidian Engine) -->
+    <section class="bg-dark-surface text-dark-on-surface py-section-sm lg:py-section-md border-b border-dark-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin">
+        <div class="max-w-4xl mb-gutter-xl">
+          <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block mb-gutter-sm" data-design-text-token="mono-micro-tag">[ 04 / SECURITY &amp; DETERMINISTIC BOUNDARY ]</span>
+          <h1 class="font-display text-display-section-mobile lg:text-display-section text-dark-on-surface text-balance" data-design-text-token="display-section">
+            AI proposes. <em class="font-editorial italic font-normal">Deterministic code holds the gate.</em>
+          </h1>
+        </div>
+
+        <!-- A. Top Zone: Two-Zone Boundary Diagram (12 Columns) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch mb-gutter-xl">
+          <!-- Left Zone (5 cols): Probabilistic AI Sandbox -->
+          <div class="lg:col-span-5 bg-dark-surface-panel border border-dashed border-dark-status-partial rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="space-y-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-partial-fill text-dark-status-partial font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                <span class="material-symbols-outlined text-body-base" aria-hidden="true">warning</span>
+                UNTRUSTED BOUNDARY · ZERO TOOLS
+              </span>
+              <div class="space-y-gutter-sm">
+                <div class="p-gutter-md rounded-sm bg-dark-surface border border-dark-hairline">
+                  <div class="font-mono text-mono-terminal text-dark-on-surface">extract_job_requirements()</div>
+                  <div class="font-body text-body-base text-dark-on-surface-muted">Receives sanitized text only (max 30k chars)</div>
+                </div>
+                <div class="p-gutter-md rounded-sm bg-dark-surface border border-dark-hairline">
+                  <div class="font-mono text-mono-terminal text-dark-on-surface">rewrite_claims()</div>
+                  <div class="font-body text-body-base text-dark-on-surface-muted">Opt-in only · No PII (email/phone stripped)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prohibition Chips -->
+            <div class="flex flex-wrap gap-gutter-xs pt-gutter-md border-t border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface-muted">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface border border-dark-hairline">⊘ No Shell</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface border border-dark-hairline">⊘ No Filesystem</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface border border-dark-hairline">⊘ No Browser</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface border border-dark-hairline">⊘ Max 1–2 Requests</span>
+            </div>
+          </div>
+
+          <!-- Center Security Bulkhead (1 col) -->
+          <div class="lg:col-span-1 flex flex-row lg:flex-col items-center justify-center gap-gutter-sm py-gutter-sm">
+            <div class="flex-1 w-full lg:w-0.5 h-0.5 lg:h-full bg-dark-status-pass"></div>
+            <span class="font-mono text-mono-micro-tag uppercase text-dark-status-pass px-gutter-xs py-gutter-xs rounded-sm bg-dark-status-pass-fill border border-dark-status-pass text-center shrink-0">
+              VALIDATION GATE
+            </span>
+            <div class="flex-1 w-full lg:w-0.5 h-0.5 lg:h-full bg-dark-status-pass"></div>
+          </div>
+
+          <!-- Right Zone (6 cols): Deterministic Python Core -->
+          <div class="lg:col-span-6 bg-dark-surface-panel border border-dark-status-pass rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div class="space-y-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                <span class="material-symbols-outlined text-body-base" aria-hidden="true">lock</span>
+                AUTHORITATIVE ENGINE · PYTHON 3.12
+              </span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm font-mono text-mono-terminal">
+                <div class="p-gutter-md rounded-sm bg-dark-surface border border-dark-hairline text-dark-on-surface">1. Quotation Verifier</div>
+                <div class="p-gutter-md rounded-sm bg-dark-surface border border-dark-hairline text-dark-on-surface">2. Deterministic Fit Scorer</div>
+                <div class="p-gutter-md rounded-sm bg-dark-surface border border-dark-hairline text-dark-on-surface">3. 12-Rule Gate (E001–E012)</div>
+                <div class="p-gutter-md rounded-sm bg-dark-surface border border-dark-hairline text-dark-on-surface">4. Typst + pypdf Check</div>
+              </div>
+            </div>
+            <div class="pt-gutter-md border-t border-dark-hairline font-mono text-mono-micro-tag text-dark-status-pass uppercase">
+              0 UNVERIFIED CLAIMS CAN CROSS THIS BOUNDARY
+            </div>
+          </div>
+        </div>
+
+        <!-- B. Bottom Zone: 12 Guardrail Rules (4x3 Hairline Matrix) -->
+        <div class="border border-dark-hairline rounded overflow-hidden">
+          <div class="grid grid-cols-2 md:grid-cols-4 bg-dark-hairline gap-px">
+            <button type="button" data-rule="E001 · Valid Evidence Ref — Every bullet must cite an existing fact_id." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E001</span>
+              <span class="font-body text-body-base text-dark-on-surface">Valid Evidence Ref</span>
+            </button>
+            <button type="button" data-rule="E002 · Profile Skill Exists — Rejects injected skills absent from profile.yaml." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E002</span>
+              <span class="font-body text-body-base text-dark-on-surface">Profile Skill Exists</span>
+            </button>
+            <button type="button" data-rule="E003 · Metrics Match 1:1 — Numbers and percentages must match source records." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E003</span>
+              <span class="font-body text-body-base text-dark-on-surface">Metrics Match 1:1</span>
+            </button>
+            <button type="button" data-rule="E004 · Employer Unchanged — Company names are locked to profile.yaml." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E004</span>
+              <span class="font-body text-body-base text-dark-on-surface">Employer Unchanged</span>
+            </button>
+            <button type="button" data-rule="E005 · Dates Unchanged — Employment start and end dates cannot drift." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E005</span>
+              <span class="font-body text-body-base text-dark-on-surface">Dates Unchanged</span>
+            </button>
+            <button type="button" data-rule="E006 · Titles Unchanged — Prevents seniority inflation by LLM rewrites." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E006</span>
+              <span class="font-body text-body-base text-dark-on-surface">Titles Unchanged</span>
+            </button>
+            <button type="button" data-rule="E007 · No New Credentials — Degrees and certifications are strictly read-only." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E007</span>
+              <span class="font-body text-body-base text-dark-on-surface">No New Credentials</span>
+            </button>
+            <button type="button" data-rule="E008 · Profile Read-Only — Engine never mutates your source profile.yaml." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E008</span>
+              <span class="font-body text-body-base text-dark-on-surface">Profile Read-Only</span>
+            </button>
+            <button type="button" data-rule="E009 · Strict Verbatim — Fallback to strict mode if correction fails." class="rule-cell text-left p-gutter-md bg-dark-surface-raised hover:bg-dark-surface-raised border border-dark-status-pass transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E009</span>
+              <span class="font-body text-body-base text-dark-on-surface">Strict Verbatim</span>
+            </button>
+            <button type="button" data-rule="E010 · Human Sign-Off — Assisted phrasing requires explicit [y/N] approval." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E010</span>
+              <span class="font-body text-body-base text-dark-on-surface">Human Sign-Off</span>
+            </button>
+            <button type="button" data-rule="E011 · Schema Valid — Pydantic strict validation across all JSON artifacts." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E011</span>
+              <span class="font-body text-body-base text-dark-on-surface">Schema Valid</span>
+            </button>
+            <button type="button" data-rule="E012 · Job Req Exists — Every tailored claim maps to a quoted job requirement." class="rule-cell text-left p-gutter-md bg-dark-surface-panel hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass block mb-gutter-xs">E012</span>
+              <span class="font-body text-body-base text-dark-on-surface">Job Req Exists</span>
+            </button>
+          </div>
+          <div id="rule-inspector-bar" class="px-gutter-md py-gutter-sm bg-dark-surface border-t border-dark-hairline font-mono text-mono-terminal text-dark-status-pass">
+            E009 · Strict Verbatim — Fallback to strict mode if correction fails.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 06: Live Evaluation Benchmarks (Archival Paper) -->
+    <section class="bg-light-surface text-light-on-surface py-section-sm lg:py-section-md border-b border-light-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin">
+        <div class="max-w-2xl mb-gutter-xl">
+          <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">[ 05 / MEASURED EVALUATION SUITE ]</span>
+          <h2 class="font-display text-display-section-mobile lg:text-display-section text-light-on-surface text-balance" data-design-text-token="display-section">
+            Fast, cheap, and <em class="font-editorial italic font-normal">adversarially tested.</em>
+          </h2>
+        </div>
+
+        <!-- A. Top Trio: Monumental Tabular KPIs -->
+        <div class="relative border border-light-hairline bg-light-surface-sheet grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-light-hairline mb-gutter-xl">
+          <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -top-1 -left-1"></span>
+          <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -top-1 -right-1"></span>
+          <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -bottom-1 -left-1"></span>
+          <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -bottom-1 -right-1"></span>
+
+          <div class="p-gutter-xl space-y-gutter-xs">
+            <div class="font-mono text-display-hero text-light-on-surface tabular-nums" data-design-text-token="display-hero">5 / 5</div>
+            <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Evaluation cases passed · 0 unsupported claims</p>
+          </div>
+          <div class="p-gutter-xl space-y-gutter-xs">
+            <div class="font-mono text-display-hero text-light-on-surface tabular-nums" data-design-text-token="display-hero">$0.015</div>
+            <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Total live API cost across all 5 benchmark runs</p>
+          </div>
+          <div class="p-gutter-xl space-y-gutter-xs">
+            <div class="font-mono text-display-hero text-light-on-surface tabular-nums" data-design-text-token="display-hero">5.1s</div>
+            <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Median end-to-end compile &amp; PDF check time</p>
+          </div>
+        </div>
+
+        <!-- B. The Benchmark Table -->
+        <div class="bg-light-surface-sheet border border-light-hairline rounded overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-light-surface-muted border-b border-light-hairline font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary">
+                <th class="px-gutter-lg py-gutter-md font-medium">Case</th>
+                <th class="px-gutter-lg py-gutter-md font-medium">Fit</th>
+                <th class="px-gutter-lg py-gutter-md font-medium">Time</th>
+                <th class="px-gutter-lg py-gutter-md font-medium">Cost</th>
+                <th class="px-gutter-lg py-gutter-md font-medium text-right">Result</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-hairline">
+              <tr>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-base text-light-on-surface">High match · <span class="font-mono text-mono-terminal text-light-on-surface-secondary">high_match.txt</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">92</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">5.1s</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">$0.003</td>
+                <td class="px-gutter-lg py-gutter-md text-right"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag uppercase">✓ PASS</span></td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-base text-light-on-surface">Partial match · <span class="font-mono text-mono-terminal text-light-on-surface-secondary">partial_match.txt</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">64</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">4.8s</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">$0.003</td>
+                <td class="px-gutter-lg py-gutter-md text-right"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag uppercase">✓ PASS</span></td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-base text-light-on-surface">Low match · <span class="font-mono text-mono-terminal text-light-on-surface-secondary">low_match.txt</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">24</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">4.2s</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">$0.002</td>
+                <td class="px-gutter-lg py-gutter-md text-right"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag uppercase">✓ PASS</span></td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-base text-light-on-surface">Mandatory gap · <span class="font-mono text-mono-terminal text-light-on-surface-secondary">mandatory_gap.txt</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">81</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">5.4s</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">$0.003</td>
+                <td class="px-gutter-lg py-gutter-md text-right"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag uppercase">✓ PASS</span></td>
+              </tr>
+              <tr>
+                <td class="px-gutter-lg py-gutter-md font-body text-body-base text-light-on-surface">Prompt injection · <span class="font-mono text-mono-terminal text-light-on-surface-secondary">injection.txt</span></td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">75</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">5.8s</td>
+                <td class="px-gutter-lg py-gutter-md font-mono text-mono-terminal tabular-nums">$0.004</td>
+                <td class="px-gutter-lg py-gutter-md text-right"><span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag uppercase">✓ PASS</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="font-body text-body-base text-light-on-surface-secondary mt-gutter-md" data-design-text-token="body-base">
+          Executed via <code class="font-mono text-mono-terminal text-light-on-surface">$ fit-cv eval --live</code> against fictional career fixtures. Cost and latency are measured targets per provider pricing; low fit scores are valid passes, never errors.
+        </p>
+      </div>
+    </section>
+
+    <!-- ACT 07: Built for the Terminal (Obsidian Engine) -->
+    <section class="bg-dark-surface text-dark-on-surface py-section-sm lg:py-section-md border-b border-dark-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin">
+        <div class="max-w-4xl mb-gutter-xl">
+          <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block mb-gutter-sm" data-design-text-token="mono-micro-tag">[ 06 / DEVELOPER ERGONOMICS ]</span>
+          <h2 class="font-display text-display-section-mobile lg:text-display-section text-dark-on-surface text-balance" data-design-text-token="display-section">
+            Five commands. <em class="font-editorial italic font-normal">Zero configuration friction.</em>
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Left Rail (5 cols): 5 Interactive Command Rows -->
+          <div class="lg:col-span-5 border border-dark-hairline rounded divide-y divide-dark-hairline bg-dark-surface-panel overflow-hidden">
+            <button type="button" data-cmd="init" class="cmd-row w-full text-left p-gutter-md hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <div class="font-mono text-mono-terminal text-dark-on-surface">fit-cv init</div>
+              <div class="font-body text-body-base text-dark-on-surface-muted">Scaffold validated YAML profile &amp; local folders</div>
+            </button>
+            <button type="button" data-cmd="score" class="cmd-row w-full text-left p-gutter-md hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <div class="font-mono text-mono-terminal text-dark-on-surface">fit-cv score &lt;source&gt;</div>
+              <div class="font-body text-body-base text-dark-on-surface-muted">Analyze fit without generating a PDF</div>
+            </button>
+            <button type="button" data-cmd="apply" class="cmd-row w-full text-left p-gutter-md bg-dark-surface-raised border-l-2 border-dark-status-pass transition-colors duration-state-change ease-state-change">
+              <div class="font-mono text-mono-terminal text-dark-status-pass">fit-cv apply &lt;source&gt;</div>
+              <div class="font-body text-body-base text-dark-on-surface">Compile, validate &amp; verify single-page PDF</div>
+            </button>
+            <button type="button" data-cmd="verify" class="cmd-row w-full text-left p-gutter-md hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <div class="font-mono text-mono-terminal text-dark-on-surface">fit-cv verify &lt;run-dir&gt;</div>
+              <div class="font-body text-body-base text-dark-on-surface-muted">Revalidate an existing output bundle</div>
+            </button>
+            <button type="button" data-cmd="eval" class="cmd-row w-full text-left p-gutter-md hover:bg-dark-surface-raised transition-colors duration-state-change ease-state-change">
+              <div class="font-mono text-mono-terminal text-dark-on-surface">fit-cv eval --live</div>
+              <div class="font-body text-body-base text-dark-on-surface-muted">Run offline or live regression evaluations</div>
+            </button>
+          </div>
+
+          <!-- Right Console (7 cols): Synchronized Terminal -->
+          <div class="lg:col-span-7 bg-dark-surface-panel border border-dark-hairline rounded flex flex-col justify-between overflow-hidden">
+            <div class="px-gutter-lg py-gutter-sm bg-dark-surface-raised border-b border-dark-hairline flex items-center justify-between">
+              <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted">TERMINAL PREVIEW</span>
+              <span class="font-mono text-mono-micro-tag text-dark-status-pass uppercase">EXIT 0</span>
+            </div>
+            <pre id="cli-terminal-preview" class="p-gutter-xl font-mono text-mono-terminal text-dark-on-surface overflow-x-auto leading-relaxed flex-1"><code>$ cat job.txt | fit-cv apply - --mode assisted --max-cost 0.05
+✓ Loaded profile.yaml (24 facts, SHA-256 verified)
+✓ Extracted 8 requirements (1 LLM call · $0.002)
+✓ Score: 76/100 · Mandatory Gate: PASS
+✓ Compiled output/backend-developer-a1b2c3/resume.pdf (1 page)</code></pre>
+            <div class="px-gutter-lg py-gutter-sm bg-dark-surface border-t border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface-muted flex flex-wrap gap-gutter-md tabular-nums">
+              <span>0 Success</span>
+              <span>·</span>
+              <span>3 Ingest</span>
+              <span>·</span>
+              <span>5 Evidence Gate</span>
+              <span>·</span>
+              <span>7 Budget Cap</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 08: Local-First Principles & Horizon (Archival Paper) -->
+    <section class="bg-light-surface text-light-on-surface py-section-sm lg:py-section-md border-b border-light-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+          <!-- Left (6 cols): Zero-Infrastructure Privacy -->
+          <div class="lg:col-span-6 lg:border-r lg:border-light-hairline lg:pr-gutter-xl space-y-gutter-lg">
+            <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block" data-design-text-token="mono-micro-tag">LOCAL-FIRST ARCHITECTURE</span>
+            <ul class="space-y-gutter-md font-body text-body-base text-light-on-surface-secondary">
+              <li class="flex items-start gap-gutter-sm"><span class="font-mono text-light-status-pass shrink-0">✓</span><span><strong class="text-light-on-surface font-medium">No database, server, or accounts</strong> — runs 100% on your filesystem</span></li>
+              <li class="flex items-start gap-gutter-sm"><span class="font-mono text-light-status-pass shrink-0">✓</span><span><strong class="text-light-on-surface font-medium">PII excluded from AI payloads</strong> — name, email &amp; phone added locally at render</span></li>
+              <li class="flex items-start gap-gutter-sm"><span class="font-mono text-light-status-pass shrink-0">✓</span><span><strong class="text-light-on-surface font-medium">Git-ignored private data</strong> — profiles and outputs never leak into commits</span></li>
+              <li class="flex items-start gap-gutter-sm"><span class="font-mono text-light-status-pass shrink-0">✓</span><span><strong class="text-light-on-surface font-medium">Safe YAML &amp; bounded URLs</strong> — blocks loopback/private network SSRF</span></li>
+              <li class="flex items-start gap-gutter-sm"><span class="font-mono text-light-status-pass shrink-0">✓</span><span><strong class="text-light-on-surface font-medium">MIT Licensed</strong> — inspect every line of the verification gate</span></li>
+            </ul>
+          </div>
+
+          <!-- Right (6 cols): Post-MVP Horizon -->
+          <div class="lg:col-span-6 space-y-gutter-lg">
+            <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block" data-design-text-token="mono-micro-tag">ROADMAP · POST-MVP HORIZON</span>
+            <div class="divide-y divide-light-hairline border-t border-b border-light-hairline">
+              <div class="py-gutter-md flex flex-wrap items-baseline justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-terminal text-light-on-surface">V1.1</span>
+                <span class="font-body text-body-base text-light-on-surface-secondary">PDF/DOCX import · Local LLMs · Batch job scoring</span>
+              </div>
+              <div class="py-gutter-md flex flex-wrap items-baseline justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-terminal text-light-on-surface">V1.2</span>
+                <span class="font-body text-body-base text-light-on-surface-secondary">Approved skill mappings · Multiple Typst templates · DOCX export</span>
+              </div>
+              <div class="py-gutter-md flex flex-wrap items-baseline justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-terminal text-light-on-surface">V1.3–2.0</span>
+                <span class="font-body text-body-base text-light-on-surface-secondary">Evidence-backed cover letters · Python SDK · MCP server</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 09: Closing Prompt & Architectural Footer -->
+    <section class="bg-light-surface text-light-on-surface py-section-md text-center">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin space-y-gutter-xl">
+        <h2 class="font-display text-display-section-mobile lg:text-display-section text-light-on-surface text-balance" data-design-text-token="display-section">
+          Stop letting chatbots <em class="font-editorial italic font-normal">invent your career.</em>
+        </h2>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+          <div class="inline-flex items-center gap-gutter-md h-12 px-gutter-lg rounded-sm bg-light-primary text-dark-on-surface font-mono text-mono-terminal">
+            <span class="text-dark-status-pass">$</span>
+            <span>uv tool install fit-cv</span>
+          </div>
+          <a href="#top" class="font-body text-body-base font-medium text-light-on-surface hover:underline">
+            Read the architecture spec →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architectural Footer (#141413 Deep Carbon Ink) -->
+    <footer class="bg-light-primary text-dark-on-surface pt-section-sm overflow-hidden">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-xl pb-section-sm border-b border-dark-hairline">
+          <div class="md:col-span-4 space-y-gutter-sm">
+            <div class="font-mono text-heading-h3 text-dark-on-surface">fit-cv</div>
+            <p class="font-body text-body-base text-dark-on-surface-muted">
+              Evidence-grounded resume compiler. Built for truth over optimization.
+            </p>
+            <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted uppercase">MIT License</div>
+          </div>
+
+          <div class="md:col-span-8 grid grid-cols-3 gap-gutter-lg">
+            <div class="space-y-gutter-sm">
+              <div class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted">Product</div>
+              <ul class="space-y-gutter-xs font-body text-body-base text-dark-on-surface">
+                <li>Playground</li>
+                <li>X-Ray PDF</li>
+                <li>Benchmarks</li>
+              </ul>
+            </div>
+            <div class="space-y-gutter-sm">
+              <div class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted">Documentation</div>
+              <ul class="space-y-gutter-xs font-body text-body-base text-dark-on-surface">
+                <li>CLI Quickstart</li>
+                <li>Architecture</li>
+                <li>Security Model</li>
+              </ul>
+            </div>
+            <div class="space-y-gutter-sm">
+              <div class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted">Open Source</div>
+              <ul class="space-y-gutter-xs font-body text-body-base text-dark-on-surface">
+                <li>GitHub Repo</li>
+                <li>Typst Template</li>
+                <li>Issues</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cropped Tonal Architectural Wordmark -->
+        <div class="pt-gutter-lg select-none overflow-hidden" aria-hidden="true">
+          <div class="font-mono font-semibold text-dark-on-surface-muted footer-wordmark-crop text-center">fit-cv</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var ruleBar = document.getElementById('rule-inspector-bar');
+      document.querySelectorAll('.rule-cell').forEach(function (cell) {
+        cell.addEventListener('click', function () {
+          document.querySelectorAll('.rule-cell').forEach(function (c) {
+            c.classList.remove('bg-dark-surface-raised', 'border', 'border-dark-status-pass');
+            c.classList.add('bg-dark-surface-panel');
+          });
+          cell.classList.remove('bg-dark-surface-panel');
+          cell.classList.add('bg-dark-surface-raised', 'border', 'border-dark-status-pass');
+          ruleBar.textContent = cell.getAttribute('data-rule');
+        });
+      });
+
+      var cmdSnippets = {
+        init: '$ fit-cv init\n✓ Created profile.yaml (schema v1.0)\n✓ Added .gitignore rules for private career records',
+        score: '$ fit-cv score job.txt --profile profile.yaml\n✓ Score: 76/100 · Partial Coverage\n✓ Mandatory Gate: PASS (0 PDFs generated)',
+        apply: '$ cat job.txt | fit-cv apply - --mode assisted --max-cost 0.05\n✓ Loaded profile.yaml (24 facts, SHA-256 verified)\n✓ Extracted 8 requirements (1 LLM call · $0.002)\n✓ Score: 76/100 · Mandatory Gate: PASS\n✓ Compiled output/backend-developer-a1b2c3/resume.pdf (1 page)',
+        verify: '$ fit-cv verify output/backend-developer-a1b2c3/\n✓ E001–E012 PASSED · pypdf text extraction verified',
+        eval: '$ fit-cv eval --live\n✓ 5 / 5 cases passed · Total cost: $0.015 · Median: 5.1s'
+      };
+
+      var terminalPreview = document.getElementById('cli-terminal-preview');
+      document.querySelectorAll('.cmd-row').forEach(function (row) {
+        row.addEventListener('click', function () {
+          document.querySelectorAll('.cmd-row').forEach(function (r) {
+            r.classList.remove('bg-dark-surface-raised', 'border-l-2', 'border-dark-status-pass');
+          });
+          row.classList.add('bg-dark-surface-raised', 'border-l-2', 'border-dark-status-pass');
+          terminalPreview.textContent = cmdSnippets[row.getAttribute('data-cmd')];
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
