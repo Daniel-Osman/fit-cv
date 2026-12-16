@@ -14,12 +14,13 @@ The product rule, from `docs/product/source/spec.md` 19: "A resume is compiled f
 | `docs/product/source/soruce.md` | Provenance: two ChatGPT conversation links |
 | `docs/product/source/stitch-fit-cv-design-system.zip` | Design export, original archive, frozen |
 | `docs/gate/critique.md` | Assumptions, feasibility, failure modes, alternatives, verdict |
-| `docs/gate/decisions.md` | 16 closed decisions on stack, scope, provider, release |
+| `docs/gate/decisions.md` | 16 closed decisions on stack, scope, provider, release, plus 4 open spec-pass questions (2026-12-16) |
+| `docs/specs/` | Implementable capability specs derived from the frozen spec: `SPEC-map.md` traceability map plus `01-*.md` to `08-*.md`, one per capability |
 | `docs/gate/prebuild.md` | 12 closed rows on the world outside the repo |
 | `docs/design/design-system.md` | The approved style guide |
 | `docs/design/screens/` | The approved screens, 9 pages |
 
-`docs/specs/` and `tasks/` do not exist yet. The spec pass writes the first, the first slice writes the second.
+`docs/specs/` holds the capability specs (written 2026-12-16 from the frozen spec, docs only). `tasks/todo.md` is the M1 ledger; later milestones are ledgered there as they start.
 
 ## Status
 
