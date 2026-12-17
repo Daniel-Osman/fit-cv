@@ -19,10 +19,28 @@ verified before anything is published.
 ```bash
 uv sync --frozen
 uv run fit-cv --help
-# point the CLI at the fictional example profile:
-#   FIT_CV_PROFILE=examples/profile.yaml uv run fit-cv eval     (POSIX)
-#   $env:FIT_CV_PROFILE="examples/profile.yaml"; uv run fit-cv eval   (PowerShell)
+```
+
+Point the CLI at the fictional example profile — run the setting for your
+shell, then `eval`:
+
+POSIX:
+
+```bash
+export FIT_CV_PROFILE=examples/profile.yaml
 uv run fit-cv eval
+```
+
+PowerShell:
+
+```powershell
+$env:FIT_CV_PROFILE = "examples/profile.yaml"
+uv run fit-cv eval
+```
+
+Either shell can then run the apply dry-run (explicit `--profile`, no key):
+
+```bash
 uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profile.yaml --dry-run
 ```
 
