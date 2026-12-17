@@ -12,11 +12,13 @@ The repository is public, MIT, docs only. No code, no profile, no key. The first
 
 Spec pass done 2026-12-16 (uncommitted): `docs/specs/SPEC-map.md` plus eight capability specs (`01-*.md` to `08-*.md`) derived from the frozen spec, an M1-only ledger in `tasks/todo.md`, and four `open` rows appended to `docs/gate/decisions.md` (partial-match criteria, whether the FR-04 example weights are normative, strict-summary construction vs omission, section-selection/overflow ranking). Still no code.
 
+M1-1 Typst compile spike measured 2026-12-16 (PASS, uncommitted): minimal no-package uv env (`pyproject.toml` + `uv.lock`, typst 0.15.2 / pypdf 7.4.0) compiles a trivial document to a verified 1-page PDF (13733 bytes) on this Windows box; evidence in `tasks/todo.md`. Still pre-scaffold: no `src/`, no template, no CLI.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M1, per `tasks/todo.md`: M1-1 Typst compile spike (in flight, first M1 task, folding in its minimal compile setup), then uv project scaffold, profile schema + fictional fixture, CLI shell, Typst template (gated on the spike passing). Daniel to answer the four `open` rows in `docs/gate/decisions.md` (2026-12-16) — none blocks M1; partial-match/weights gate M2 scoring, overflow ranking gates M4 rendering.
+M1-2 uv project scaffold (pending Helm brief): extend the M1-1 minimal `pyproject.toml` — flip packaging metadata (remove `package=false`, add build-system + `src/` package, full stack deps) while preserving locked typst 0.15.2 / pypdf 7.4.0 and the spike evidence. Then profile schema + fictional fixture, CLI shell, Typst template. Daniel to answer the four `open` rows in `docs/gate/decisions.md` (2026-12-16) — none blocks M1; partial-match/weights gate M2 scoring, overflow ranking gates M4 rendering.
 
 ## Verified
 
@@ -24,3 +26,4 @@ M1, per `tasks/todo.md`: M1-1 Typst compile spike (in flight, first M1 task, fol
 - 2026-12-03: layout re-checked after the move; source tree removed, no file left behind.
 - 2026-12-03: public GitHub repository created and the filed tree pushed.
 - 2026-12-16: spec pass — `docs/specs/SPEC-map.md` + 8 capability specs covering FR-01..FR-10, E001..E012, T01..T20, M1..M5; M1 ledger in `tasks/todo.md`; 4 open rows appended to `docs/gate/decisions.md`. Docs only, still no code; frozen-tree diff empty.
+- 2026-12-16: M1-1 Typst spike PASS — typst 0.15.2 (win_amd64 wheel) compiles a 1-page PDF (13733 bytes, marker verified via pypdf 7.4.0) on Windows-11 (uv Python 3.14.0); minimal no-package uv env only, still pre-scaffold.

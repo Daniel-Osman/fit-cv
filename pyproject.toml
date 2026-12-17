@@ -1,0 +1,15 @@
+# Minimal M1-1 spike environment (no package yet).
+# M1-2 extends this file: flip packaging metadata (remove [tool.uv] package=false,
+# add build-system + src/ package) while preserving the locked typst/pypdf versions.
+[project]
+name = "fit-cv"
+version = "0.1.0"
+description = "fit-cv spike environment (M1-1); full scaffold lands in M1-2"
+requires-python = ">=3.12"
+dependencies = [
+    "typst==0.15.2",
+    "pypdf",
+]
+
+[tool.uv]
+package = false
