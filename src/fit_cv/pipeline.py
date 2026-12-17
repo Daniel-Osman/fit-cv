@@ -505,7 +505,8 @@ def verify_run_dir(run_dir: str | Path) -> RunReport:
     Recomputes, in order: artifact presence/parseability, the recorded
     profile file's SHA-256 against ``job.json``, the run-id derivation
     (slug + hash8 from stored hashes against the directory name), the
-    four recorded artifact hashes, then FR-09 verification of
+    four recorded artifact hashes (manifest keys must equal the exact set
+    `run_apply` writes), then FR-09 verification of
     ``resume.pdf`` against the profile named in ``job.json`` and the
     tailored CV stored in ``resume.json`` (dropped claims excluded).
     Raises `RunDirError`, `RunHashMismatchError`, or
@@ -555,6 +556,23 @@ def verify_run_dir(run_dir: str | Path) -> RunReport:
     artifact_hashes = job.get("artifact_hashes")
     if not isinstance(artifact_hashes, dict):
         raise RunDirError("run directory job.json records no artifact hashes")
+    # The manifest must carry exactly the digest set run_apply writes;
+    # a removed digest must never vacuously pass (M4 round-2 holdout).
+    required_digests = {"resume.pdf", "resume.json", "audit.json", "fit-report.md"}
+    recorded_digests = set(artifact_hashes)
+    if recorded_digests != required_digests:
+        problems = []
+        missing_digests = sorted(required_digests - recorded_digests)
+        if missing_digests:
+            problems.append(f"missing artifact digest(s): {', '.join(missing_digests)}")
+        unexpected_digests = sorted(recorded_digests - required_digests)
+        if unexpected_digests:
+            problems.append(
+                f"unexpected artifact digest(s): {', '.join(unexpected_digests)}"
+            )
+        raise RunHashMismatchError(
+            "artifact hash manifest mismatch: " + "; ".join(problems)
+        )
     for name, digest in artifact_hashes.items():
         if _sha256_hex((root / name).read_bytes()) != digest:
             raise RunHashMismatchError(f"artifact hash mismatch: {name}")

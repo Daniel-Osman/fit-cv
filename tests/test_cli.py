@@ -661,3 +661,34 @@ def test_verify_cli_missing_run_dir_exits_2(tmp_path, monkeypatch):
 
     assert result.exit_code == 2, result.output
     assert "error:" in result.output.lower(), result.output
+
+
+# ---------------------------------------------------------------------------
+# M4 milestone round-1 FAIL regression: verify CLI must not report ok when
+# job.json artifact_hashes omits a required artifact digest (spec 08 exit 5).
+# ---------------------------------------------------------------------------
+
+
+def test_verify_cli_rejects_manifest_missing_artifact_digest_exits_5(
+    tmp_path, monkeypatch
+):
+    run_dir, _ = _publish_run_for_verify(tmp_path, monkeypatch)
+    job_path = run_dir / "job.json"
+    job = json.loads(job_path.read_text(encoding="utf-8"))
+    assert job["artifact_hashes"].pop("audit.json", None) is not None, (
+        "published job.json must record the audit.json digest before tampering"
+    )
+    job_path.write_text(
+        json.dumps(job, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    result = _invoke(["verify", str(run_dir)], env=_clean_env())
+
+    assert result.exit_code == 5, result.output
+    assert "verify: ok" not in result.output, (
+        f"verify must not report ok for a manifest missing a digest:\n{result.output}"
+    )
+    assert "error:" in result.output.lower(), result.output
+    assert "audit.json" in result.output, (
+        f"error output must name the missing artifact digest:\n{result.output}"
+    )

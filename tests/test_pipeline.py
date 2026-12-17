@@ -2259,3 +2259,64 @@ def test_verify_run_dir_detects_profile_edit_as_hash_mismatch(tmp_path):
 
     with pytest.raises(pipeline.RunHashMismatchError):
         pipeline.verify_run_dir(run_dir)
+
+
+# ---------------------------------------------------------------------------
+# M4 milestone round-1 FAIL regression: verify_run_dir must require every
+# artifact digest run_apply records (job.json artifact_hashes). A manifest
+# missing any required digest (or carrying an empty manifest) is an invalid
+# run and must fail as a hash mismatch (CLI exit 5), never vacuously pass.
+# ---------------------------------------------------------------------------
+
+_REQUIRED_ARTIFACT_DIGESTS = (
+    "resume.pdf",
+    "resume.json",
+    "audit.json",
+    "fit-report.md",
+)
+
+
+def _drop_artifact_digests(run_dir, names):
+    import json
+
+    job_path = run_dir / "job.json"
+    job = json.loads(job_path.read_text(encoding="utf-8"))
+    assert set(job["artifact_hashes"]) == set(_REQUIRED_ARTIFACT_DIGESTS), (
+        "published job.json must record every artifact digest run_apply writes; "
+        f"got {sorted(job['artifact_hashes'])}"
+    )
+    for name in names:
+        job["artifact_hashes"].pop(name, None)
+    job_path.write_text(
+        json.dumps(job, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+@pytest.mark.parametrize("missing_name", _REQUIRED_ARTIFACT_DIGESTS)
+def test_verify_run_dir_rejects_manifest_missing_required_artifact_digest(
+    tmp_path, missing_name
+):
+    pipeline = _apply_api()
+    published = _publish_strict_run(tmp_path)
+    run_dir = published["result"].run_dir
+    _drop_artifact_digests(run_dir, [missing_name])
+
+    with pytest.raises(pipeline.RunHashMismatchError) as excinfo:
+        pipeline.verify_run_dir(run_dir)
+
+    assert missing_name in str(excinfo.value), (
+        "verify must name the artifact whose digest is missing from job.json "
+        f"artifact_hashes; error was: {excinfo.value}"
+    )
+
+
+def test_verify_run_dir_rejects_empty_artifact_hashes_manifest(tmp_path):
+    pipeline = _apply_api()
+    published = _publish_strict_run(tmp_path)
+    run_dir = published["result"].run_dir
+    _drop_artifact_digests(run_dir, _REQUIRED_ARTIFACT_DIGESTS)
+
+    with pytest.raises(pipeline.RunHashMismatchError) as excinfo:
+        pipeline.verify_run_dir(run_dir)
+
+    assert str(excinfo.value).strip(), "hash-mismatch error must carry a message"
