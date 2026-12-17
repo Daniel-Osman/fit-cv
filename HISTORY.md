@@ -1,3 +1,16 @@
+M-M2 — PASS (2026-12-17) — Core matching engine
+Acceptance: Job description produces a reproducible fit report (frozen spec §14); `fit-cv score` end-to-end reruns produced byte-identical report content.
+Intent: `docs/product/intent.md` - non-goals checked
+Plan round: approved full M2–M5 ledger; M2 slices M2-1..M2-5 in `tasks/todo.md`
+Changed: M2 implementation and evidence across `src/fit_cv/{ingest.py,llm.py,matching.py,cli.py,models.py}`, M2 locked tests, and ledger/evidence · Index: c328380664540bc864d4e2ed2f218b8a0f3735c2 · nothing staged
+Gates: `git diff --check` → 0; `git diff --cached --check` → 0; `git diff --check e3782ee..HEAD` → 0; `$env:PYTHONPATH=(Resolve-Path src).Path; uv run --no-sync python -m pytest -q` → 0 (`164 passed`); `uv run --no-sync ruff check .` → 0; `uv run --no-sync ruff format --check .` → 0 (`39 files already formatted`).
+Behavior: M2-1 ingestion; M2-2 JobSpec models + quote gate; M2-3 extraction adapter; M2-4 deterministic matching/scoring/ranking; M2-5 score CLI and reproducible report. Q-01..Q-04 closed.
+Negative: Reviewer NoSQL/SQL and C/C++ false-match probes reproduced and fixed; round-2 token-boundary fix and round-2b token-sequence fix. Extraction budget counts requests only (cost cap unenforced until M4); private output type; adapter-owned single corrective retry. Residuals: M2-1b URL conditional undecided; cosmetic DC-M1 T15/T17 label; Python 3.13.18 vs documented 3.13.14; pip-audit unavailable offline.
+Holdout: `uv run --no-sync python -` with copy-local `PYTHONPATH`, quote-verified mandatory CI-CD against CI-only evidence → `status="unknown"`, `evidence_ids=[]`, `mandatory_gaps=["req_cicd"]`, `score=0.0`, exit 0.
+Review: Sol reviewer — round 1 FAIL (substring match); round 2 FAIL (`+` delimiter caused C/C++ false match); round-2b token-sequence fix `c05319c` — confirmation PASS under Daniel's 2-round-cap waiver.
+Spend: M2 executed inside the approved autonomous M2–M5 run; per-slice actuals and evidence in tasks/todo.md (M2-1..M2-5 ticks).
+Open: M2-1b URL ingestion conditional, undecided (cut-second); NOW.md 8,434 bytes over 7 KB budget; DC-M1 cosmetic T15/T17 label; .python-version 3.13.18 vs documented 3.13.14; pip-audit unavailable offline; shared-junction review-copy stale-import quirk (copy-local PYTHONPATH route used).
+
 M-M1 — PASS (2026-12-17) — Design and foundation
 Acceptance: valid profile + sample PDF compile successfully (frozen spec §14).
 Intent: `docs/product/intent.md` - non-goals checked

@@ -1,6 +1,6 @@
 # NOW - fit-cv
 
-Index: incubator/fit-cv. Gate passed; public docs-only repo pushed. Spec pass done 2026-12-16. M1 closed (PASS, round 2); SPEC-map approved by Daniel 2026-12-17; Q-01..Q-04 closed 2026-12-17 (0 open rows); full M2–M5 ledger written, pending Daniel approval to run autonomously.
+Index: incubator/fit-cv. Gate passed; public docs-only repo pushed. Spec pass done 2026-12-16. M1 closed (PASS, round 2); M2 closed PASS 2026-12-17; SPEC-map approved by Daniel 2026-12-17; Q-01..Q-04 closed 2026-12-17 (0 open rows).
 
 ## Status
 
@@ -44,7 +44,7 @@ Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 
 
 ## Next
 
-M2 confirmation re-review of the round-2b delta (same fresh Sol reviewer, under Daniel's cap waiver — no broader round 3): M2-1..M2-5 done under the approved full M2–M5 ledger (commit `0f29ad2`); round-2b token fix above — see `tasks/todo.md` evidence.
+M3-1 TailoredCV models + strict assembly.
 
 ## Verified
 
