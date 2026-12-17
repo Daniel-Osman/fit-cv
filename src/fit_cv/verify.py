@@ -27,6 +27,17 @@ Recorded rule choices (spec 05 leaves these to the engine):
   (articles {a, an, the} skipped; closed generic-head set {team, company,
   group, firm, organization, organisation} exempt so `Joined the team …`
   names no specific employer, while `Joined the vellumworks team …` flags).
+  Round-2d extension (Daniel structural span waiver): ONE employer-context
+  span replaces the round-2b preposition-only and round-2c verb+exemption
+  checks — up to 4 tokens after any trigger in {at, for, with, by, joined,
+  joining}; articles, generic heads, trigger tokens, and {i, that} are
+  skipped inside the span (never flagged, never terminate it), while
+  boundary conjunctions {and, or, but}, sentence end, and a numeric token
+  stop it (numeric stop protects the locked `for 3 years` positive). The
+  skip set's trigger/{i, that} entries are locked by the pre-existing
+  `with FastAPI at Acme Analytics` and `… that I built …` positives.
+  Residuals: employer content beyond 4 tokens, after a boundary, or after
+  a numeric stop under the same trigger is unexamined.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -89,6 +100,15 @@ _POSSESSIVE_RE = re.compile(r"['’]s$", re.IGNORECASE)
 _EMPLOYMENT_VERBS = {"joined", "joining"}
 _ARTICLES = {"a", "an", "the"}
 _GENERIC_HEADS = {"team", "company", "group", "firm", "organization", "organisation"}
+# Round-2d (unified employer-context span, Daniel structural-rule waiver):
+# one span serves both trigger classes. Skipped inside the span (never
+# flagged, never terminate it): articles, generic heads, trigger tokens
+# themselves (each starts its own span), and the closed pair {i, that}.
+# Stops the span: boundary conjunctions, sentence end, numeric token.
+_EMPLOYER_TRIGGERS = _PREPOSITIONS | _EMPLOYMENT_VERBS
+_BOUNDARY_CONJUNCTIONS = {"and", "or", "but"}
+_SPAN_SKIP_TOKENS = _ARTICLES | _GENERIC_HEADS | _EMPLOYER_TRIGGERS | {"i", "that"}
+_EMPLOYER_SPAN_MAX = 4
 
 
 def verify_cv(
@@ -254,18 +274,19 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun, M3 round-2/2b/2c extensions): (a) a
+        # E004 (invented proper noun, M3 round-2/2b/2c/2d extensions): (a) a
         # capitalized token that is not sentence-initial, not the pronoun
-        # "I", and not whitelisted is an invented name; (b) case-independent
-        # employer context — the token after {at, for, with, by} (possessive
-        # 's stripped, numeric token skipped) must be whitelisted, so
-        # lowercase "at novalume" cannot slip past the capitalization check;
-        # (c) a sentence-initial consecutive pair of capitalized tokens both
-        # non-whitelisted is an invented name at sentence start; (d) the
-        # token after a direct-object employment verb {joined, joining}
-        # (articles skipped, generic heads exempt) must be whitelisted, so
-        # "Joined vellumworks …" cannot slip past every other detector.
-        # Whitelist =
+        # "I", and not whitelisted is an invented name; (b) ONE unified
+        # employer-context span — up to 4 tokens after any trigger in
+        # {at, for, with, by, joined, joining}: articles, generic heads,
+        # trigger tokens, and {i, that} skipped inside (never flagged,
+        # never terminate); boundary conjunctions {and, or, but}, sentence
+        # end, and numeric tokens stop the span; every other examined
+        # token (possessive 's stripped) must be whitelisted, so lowercase
+        # "at novalume", "Joined vellumworks …", and "Joined the firm
+        # sablemesh …" cannot slip past any detector; (c) a sentence-initial
+        # consecutive pair of capitalized tokens both non-whitelisted is an
+        # invented name at sentence start. Whitelist =
         # evidence fact tokens (incl. numeric) + profile proper tokens +
         # parent names. Spec.md:489 prohibits new employers. Conservative
         # direction: a false positive only degrades assisted to strict
@@ -294,39 +315,31 @@ def verify_cv(
                 and not _is_sentence_initial(claim.text, match.start())
             }
 
-            prep_tokens = [
-                match.group(0) for match in _PREP_TOKEN_RE.finditer(claim.text)
-            ]
-            for position, token in enumerate(prep_tokens[:-1]):
-                if token.casefold() not in _PREPOSITIONS:
-                    continue
-                following = prep_tokens[position + 1]
-                if following[0].isdigit():
-                    continue
-                stripped = _POSSESSIVE_RE.sub("", following)
-                if stripped.casefold() not in whitelist:
-                    invented.add(stripped)
-
+            prep_matches = list(_PREP_TOKEN_RE.finditer(claim.text))
+            prep_tokens = [match.group(0) for match in prep_matches]
             for position, token in enumerate(prep_tokens):
-                if token.casefold() not in _EMPLOYMENT_VERBS:
+                if token.casefold() not in _EMPLOYER_TRIGGERS:
                     continue
-                candidate_index = position + 1
-                while (
-                    candidate_index < len(prep_tokens)
-                    and prep_tokens[candidate_index].casefold() in _ARTICLES
-                ):
-                    candidate_index += 1
-                if candidate_index >= len(prep_tokens):
-                    continue
-                candidate = prep_tokens[candidate_index]
-                if candidate[0].isdigit():
-                    continue
-                stripped = _POSSESSIVE_RE.sub("", candidate)
-                folded = stripped.casefold()
-                if folded in _GENERIC_HEADS:
-                    continue
-                if folded not in whitelist:
-                    invented.add(stripped)
+                for offset in range(1, _EMPLOYER_SPAN_MAX + 1):
+                    index = position + offset
+                    if index >= len(prep_tokens):
+                        break
+                    gap = claim.text[
+                        prep_matches[index - 1].end() : prep_matches[index].start()
+                    ]
+                    if any(mark in gap for mark in ".!?"):
+                        break
+                    candidate = prep_tokens[index]
+                    if candidate[0].isdigit():
+                        break
+                    stripped = _POSSESSIVE_RE.sub("", candidate)
+                    folded = stripped.casefold()
+                    if folded in _BOUNDARY_CONJUNCTIONS:
+                        break
+                    if folded in _SPAN_SKIP_TOKENS:
+                        continue
+                    if folded not in whitelist:
+                        invented.add(stripped)
 
             for first, second in itertools.pairwise(word_matches):
                 if (

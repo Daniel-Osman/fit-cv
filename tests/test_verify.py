@@ -1643,3 +1643,155 @@ def test_verify_e004_joined_article_invented_employer_rejected():
         f"joined a vellumworks startup must fail verification, got {audit.violations!r}"
     )
     assert "E004:" in _violations_text(audit)
+
+
+# ---------------------------------------------------------------------------
+# 15. M3 milestone round-2d fix: E004 unified employer-context span rule.
+# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# employers), :502 (E004 employer names remain unchanged); spec 05 rule table.
+# One span rule serves trigger set {at, for, with, by, joined, joining}:
+# up to 4 following tokens; articles/generics/triggers/function words {a, an,
+# the, team, company, group, firm, organization, organisation, at, for, with,
+# by, joined, joining, i, that} skipped inside the span; conjunction {and, or,
+# but} and sentence end stop before the boundary token; numeric token stops
+# the span; any other examined token must be whitelisted.
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_joined_firm_invented_employer_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined the firm sablemesh and built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "joined the firm + invented employer inside the span must fail "
+        f"verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "E003:" not in text
+
+
+def test_verify_e004_joining_firm_invented_employer_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI, joining the firm sablemesh.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        "joining the firm + invented employer inside the span must fail "
+        f"verification, got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_joined_team_conjunction_boundary_span_stops():
+    # Conjunction boundary stops the span before "and": "sablemesh" beyond the
+    # boundary is not examined by the "joined" trigger.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined the team and sablemesh expanded rapidly using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        "conjunction boundary must stop the employer-context span, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e004_joined_team_sentence_end_boundary_span_stops():
+    # Sentence end stops the span: "Sablemesh" starts a new sentence and is
+    # sentence-initial (exempt from the capitalized check), unexamined by
+    # "joined".
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined the team. Sablemesh expanded rapidly using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        "sentence-end boundary must stop the employer-context span, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e004_trigger_after_numeric_stop_still_flags_invented_employer():
+    # "for 3" stops the span at the numeric token (existing lock
+    # test_verify_e004_numeric_token_after_preposition_skips_occurrence); the
+    # later "at" trigger starts its own span and still flags "novalume".
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI for 3 years at novalume.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"trigger after numeric stop must still flag novalume, got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
