@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-Helm commits M5-2; then M5-3 README + terminal demo per the approved ledger. M5-2 remote CI run PENDING Daniel's push decision (no push in this run). M2-1b URL-ingestion schedule call remains conditional/unrecorded; does not block M5.
+Helm commits M5-3; then M5-4 close evidence per the approved ledger. M5-2 remote CI run PENDING Daniel's push decision (no push in this run). M2-1b URL-ingestion schedule call remains conditional/unrecorded; does not block M5.
 
 ## Verified
 
@@ -28,4 +28,4 @@ Helm commits M5-2; then M5-3 README + terminal demo per the approved ledger. M5-
 - 2026-12-16: spec pass (SPEC-map + 8 specs, FR-01..10/E001..012/T01..20/M1..M5); M1-1 Typst spike PASS (1-page PDF, 13,733 bytes).
 - 2026-12-17: M1-2..M1-5 PASS (scaffold, loader, CLI shell, template); M1 closed PASS round 2 (`M-M1` in `HISTORY.md`).
 - 2026-12-17: M2 closed PASS (incl. round-2/2b boundary fixes under Daniel cap waiver); M3-1..M3-4 implemented, suites + both ruff gates quoted per slice in `tasks/todo.md`.
-- 2026-12-17: M3 closed PASS (`M-M3` record, `0e6c58c`); M4-1+M4-2 render/verify GREEN (23/23 targeted, 341/341 full); M4-3 apply/verify/artifacts GREEN (92/92 targeted, 357/357 full, both ruff gates exit 0; probes: 6 artifacts + hash recompute, verify 0→5 on profile edit, budget exit 7 at 0 seam calls, provider exit 4); M4 closed PASS (`M-M4`, `85d0640`); M5-1 eval GREEN (6/6 targeted, 369/369 full, both ruff gates exit 0; probes: offline table 5/5 PASS adversarial 1/1, `--live` no-key exit 2); M5-2 CI workflow GREEN (7/7 targeted, mirror 376/376 full + both ruff gates exit 0; remote run PENDING Daniel push).
+- 2026-12-17: M3 closed PASS (`M-M3` record, `0e6c58c`); M4-1+M4-2 render/verify GREEN (23/23 targeted, 341/341 full); M4-3 apply/verify/artifacts GREEN (92/92 targeted, 357/357 full, both ruff gates exit 0; probes: 6 artifacts + hash recompute, verify 0→5 on profile edit, budget exit 7 at 0 seam calls, provider exit 4); M4 closed PASS (`M-M4`, `85d0640`); M5-1 eval GREEN (6/6 targeted, 369/369 full, both ruff gates exit 0; probes: offline table 5/5 PASS adversarial 1/1, `--live` no-key exit 2); M5-2 CI workflow GREEN (7/7 targeted, mirror 376/376 full + both ruff gates exit 0; remote run PENDING Daniel push); M5-3 README+demo GREEN (7/7 targeted, 383/383 full, both ruff gates exit 0; demo reproduces modulo time=, forbidden-wording scan 0 hits).
