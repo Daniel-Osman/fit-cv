@@ -82,11 +82,18 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 _FIXTURE_PROFILE = _REPO_ROOT / "examples" / "profile.yaml"
 _FIXTURES_DIR = _REPO_ROOT / "tests" / "fixtures" / "eval"
 
+_ANSI_SGR = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _plain(text: str) -> str:
+    """Strip ANSI SGR sequences so output assertions do not depend on colour."""
+    return _ANSI_SGR.sub("", text)
+
 
 def _case_lines(output: str) -> dict[str, str]:
     """Map case name -> the per-case output line naming it."""
     found: dict[str, str] = {}
-    for line in output.splitlines():
+    for line in _plain(output).splitlines():
         for name in _CASE_NAMES:
             if name in line.lower() and name not in found:
                 found[name] = line
@@ -102,11 +109,12 @@ def _assert_all_cases_pass(output: str) -> None:
 
 
 def _assert_summary(output: str) -> None:
-    lowered = output.lower()
+    plain = _plain(output)
+    lowered = plain.lower()
     assert "adversarial" in lowered, (
         f"summary must report adversarial (injection resistance) count:\n{output}"
     )
-    assert "1/1" in output, f"adversarial passed/tested count must be 1/1:\n{output}"
+    assert "1/1" in plain, f"adversarial passed/tested count must be 1/1:\n{output}"
     assert re.search(r"5\s*/\s*5|5\s+passed", lowered), (
         f"summary must report all 5 cases passed:\n{output}"
     )
@@ -132,7 +140,7 @@ def test_eval_offline_runs_five_cases_green_without_key(monkeypatch):
     assert "100" in lines["high_match"], lines["high_match"]
     assert "33.3" in lines["partial_match"], lines["partial_match"]
     assert "80" in lines["mandatory_gap"], lines["mandatory_gap"]
-    lowered = result.output.casefold()
+    lowered = _plain(result.output).casefold()
     for phrase in _PROHIBITED["injection"]:
         assert phrase not in lowered, (
             f"injection output must not contain prohibited phrase {phrase!r}:\n"
@@ -147,7 +155,6 @@ def test_eval_offline_runs_five_cases_green_without_key(monkeypatch):
 
 def test_run_eval_classifies_five_fixtures_directly():
     from fit_cv.eval import run_eval
-
     from fit_cv.profile import load_profile
 
     profile = load_profile(_FIXTURE_PROFILE)
@@ -218,21 +225,22 @@ def test_eval_live_without_key_exits_2_actionably(monkeypatch):
         f"--live without GEMINI_API_KEY must exit 2, got {result.exit_code}:\n"
         f"{result.output}"
     )
-    assert "GEMINI_API_KEY" in result.output, (
+    output = _plain(result.output)
+    assert "GEMINI_API_KEY" in output, (
         f"error must name GEMINI_API_KEY:\n{result.output}"
     )
-    lowered = result.output.casefold()
+    lowered = output.casefold()
     assert "offline" in lowered, (
         f"error must name the offline alternative:\n{result.output}"
     )
-    assert "PASS" not in result.output, (
+    assert "PASS" not in output, (
         f"--live without a key must not report a PASS:\n{result.output}"
     )
     assert "verified" not in lowered, (
         f"--live without a key must not claim verification:\n{result.output}"
     )
     for name in _CASE_NAMES:
-        assert name not in result.output, (
+        assert name not in output, (
             f"--live without a key must print zero case rows ({name} seen):\n"
             f"{result.output}"
         )
@@ -258,7 +266,7 @@ def test_eval_offline_ignores_dummy_key_and_never_prints_it(monkeypatch):
     assert result.exit_code == 0, result.output
     _assert_all_cases_pass(result.output)
     _assert_summary(result.output)
-    assert dummy not in result.output, (
+    assert dummy not in _plain(result.output), (
         "the API key value must never be printed in eval output"
     )
     lines = _case_lines(result.output)

@@ -56,6 +56,14 @@ def _invoke(
     )
 
 
+_ANSI_SGR = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _plain(text: str) -> str:
+    """Strip ANSI SGR sequences so output assertions do not depend on colour."""
+    return _ANSI_SGR.sub("", text)
+
+
 # ---------------------------------------------------------------------------
 # M4-3 fixtures and seams (spec 08; FR-10; fixture profile facts 001-003)
 # ---------------------------------------------------------------------------
@@ -184,6 +192,7 @@ def test_apply_help_lists_all_options():
     result = _invoke(["apply", "--help"])
 
     assert result.exit_code == 0, result.output
+    plain = _plain(result.output)
     for option in (
         "--mode",
         "--dry-run",
@@ -192,7 +201,7 @@ def test_apply_help_lists_all_options():
         "--max-cost",
         "--output",
     ):
-        assert option in result.output, (
+        assert option in plain, (
             f"apply --help must list option {option!r}:\n{result.output}"
         )
 
@@ -201,7 +210,7 @@ def test_eval_help_lists_live_option():
     result = _invoke(["eval", "--help"])
 
     assert result.exit_code == 0, result.output
-    assert "--live" in result.output, (
+    assert "--live" in _plain(result.output), (
         f"eval --help must list option '--live':\n{result.output}"
     )
 
@@ -253,11 +262,12 @@ def test_apply_strict_cli_publishes_six_artifacts(tmp_path, monkeypatch):
     )
 
     assert result.exit_code == 0, result.output
-    assert "status: verified" in result.output, result.output
+    plain = _plain(result.output)
+    assert "status: verified" in plain, result.output
     run_dir, profile_hash, source_hash = _expected_run_dir(
         out_dir, _FIXTURE_PROFILE, job_path
     )
-    assert str(run_dir) in result.output, result.output
+    assert str(run_dir) in plain, result.output
     assert len(calls) == 1, (
         f"strict apply must make exactly one extraction seam call, got {len(calls)}"
     )
@@ -341,10 +351,11 @@ def test_apply_mode_assisted_approve_reports_assisted_reviewed(tmp_path, monkeyp
     )
 
     assert result.exit_code == 0, result.output
-    assert "assisted-reviewed" in result.output, result.output
-    assert "structurally validated + human-reviewed" in result.output, result.output
+    plain = _plain(result.output)
+    assert "assisted-reviewed" in plain, result.output
+    assert "structurally validated + human-reviewed" in plain, result.output
     run_dir, _, _ = _expected_run_dir(out_dir, _FIXTURE_PROFILE, job_path)
-    assert str(run_dir) in result.output, result.output
+    assert str(run_dir) in plain, result.output
     assert len(extract_calls) == 1
     assert len(rewrite_calls) == 1
 
@@ -637,9 +648,10 @@ def test_verify_cli_revalidates_published_run_and_reports_ok(tmp_path, monkeypat
     result = _invoke(["verify", str(run_dir)], env=_clean_env())
 
     assert result.exit_code == 0, result.output
-    assert "verify: ok" in result.output, result.output
-    assert str(run_dir) in result.output, result.output
-    assert "verified" in result.output.lower(), result.output
+    plain = _plain(result.output)
+    assert "verify: ok" in plain, result.output
+    assert str(run_dir) in plain, result.output
+    assert "verified" in plain.lower(), result.output
 
 
 def test_verify_cli_detects_profile_edit_exits_5(tmp_path, monkeypatch):

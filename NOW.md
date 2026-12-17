@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-Helm commits M5-3; then M5-4 close evidence per the approved ledger. M5-2 remote CI run PENDING Daniel's push decision (no push in this run). M2-1b URL-ingestion schedule call remains conditional/unrecorded; does not block M5.
+Helm commits CI-fix (ANSI-stripped tests; CI run 50115240118 diagnosis in `tasks/todo.md` M5-4 note) + pushes + re-watches CI; then M5-4 close evidence. M2-1b URL-ingestion schedule call remains conditional/unrecorded; does not block M5.
 
 ## Verified
 
