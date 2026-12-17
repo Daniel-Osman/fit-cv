@@ -253,3 +253,26 @@ def validate_source_quotes(job_spec: JobSpec, cleaned_text: str) -> JobSpec:
             + ", ".join(offending)
         )
     return job_spec
+
+
+class TailoredClaim(_Strict):
+    text: str
+    evidence_ids: list[str]
+    modified: bool
+
+
+class TailoredCV(_Strict):
+    title: str
+    summary: str
+    selected_claims: list[TailoredClaim]
+    skill_ids: list[str]
+    selected_sections: list[str]
+
+
+class AuditResult(_Strict):
+    # evidence_coverage range per §6.2 "constrained numerical values".
+    passed: bool
+    violations: list[str]
+    warnings: list[str]
+    evidence_coverage: float = Field(ge=0, le=1)
+    review_status: str

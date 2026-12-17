@@ -40,11 +40,13 @@ M2 milestone round-2 revision done 2026-12-17 (uncommitted): reviewer FAIL fix �
 
 M2 round-2b revision done 2026-12-17 (uncommitted, Daniel "Fix + waive cap"): Sol holdout found round-2's lookaround helper treated `+` as a delimiter (`C` matched mandatory `C++`). Fix: token-sequence containment in `_contains_phrase` (`c++`/`c#`/`node.js`/`.net` are single tokens; both twins; spec.md:410). Locked tests RED first (5 negatives), then GREEN 109/109 in `test_matching.py` (full suite 164/164); both ruff gates exit 0; own probes quoted (NoSQL unregressed, C-vs-C++ unknown+gap, C++ matched); evidence addendum in `tasks/todo.md`.
 
+M3-1 TailoredCV models + strict assembly done 2026-12-17 (uncommitted): strict `TailoredClaim`/`TailoredCV`/`AuditResult` appended to `models.py` (frozen §6.2:315–317) + `pipeline.assemble_strict` (matched/partial evidence only, rank order, fact-exact text, `modified=false`, summary omitted per Q-03). Locked tests RED first (`test_verify.py` new), then GREEN 49/49 (full suite 213/213); both ruff gates exit 0; evidence in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M3-1 TailoredCV models + strict assembly.
+M3-2 verification engine (E001–E012 mutation matrix appended to `tests/test_verify.py` via test-engineer re-sign; ledger M3-2).
 
 ## Verified
 
