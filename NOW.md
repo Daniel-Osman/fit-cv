@@ -26,11 +26,13 @@ M2 ledger written 2026-12-17 (uncommitted): `tasks/todo.md` now carries M2-1 ing
 
 M3–M5 ledgers written 2026-12-17 (uncommitted, planning only): `tasks/todo.md` now carries the full M2–M5 ledger (M3 tailoring/guardrails, M4 end-to-end pipeline, M5 testing/release) — all unticked, awaiting Daniel's approval of the full plan. Q-03/Q-04 closed 2026-12-17 (0 open rows; adopted omit-summary and overflow-ranking rules). M2-1 tests are locked RED (`Tests: shipwright/incubator/fit-cv/tests/test_ingest.py 52487892e02504003571fdfd019946cbec83c88f`); M2-1 implementation is held until that approval, after which M2–M5 run autonomously slice-to-slice.
 
+M2-1 ingestion done 2026-12-17 (uncommitted): `src/fit_cv/ingest.py` (frozen-dataclass `IngestedJob`, `IngestError`, file/stdin, HTML via trafilatura, 30k truncation, raw-byte SHA-256). Locked tests RED first, then GREEN 14/14 (full suite 42/42); both ruff gates exit 0; evidence in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-Awaiting Daniel's approval of the full M2–M5 ledger (`tasks/todo.md`, M3–M5 written 2026-12-17); on approval, M2-1 implementation resumes (tests already locked RED) and slices run autonomously. Q-03/Q-04 closed 2026-12-17 (0 open rows; adopted omit-summary and overflow-ranking rules named in the M3/M4 ledgers).
+M2-2 JobSpec models + source-quote gate (full M2–M5 ledger approved by Daniel 2026-12-17, commit `0f29ad2`; M2-1 done thereafter).
 
 ## Verified
 
