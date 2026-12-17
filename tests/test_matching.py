@@ -1937,3 +1937,226 @@ def test_boundary_multiword_alias_irregular_whitespace_still_matches():
     match = fit.matches[0]
     assert match.status == "matched"
     assert match.evidence_ids == ["fact_ml"]
+
+
+# ---------------------------------------------------------------------------
+# M2 round-2b — token-sequence phrase containment (bug retrofit) — locked tests
+# ---------------------------------------------------------------------------
+#
+# Frozen spec.md §410 requires exact or explicitly mapped requirement matches.
+# Phrase containment must compare tokens, not regex lookaround boundaries: a
+# token is an [a-z0-9] run joined by internal +, #, ., or - (so c++, c#,
+# node.js, ci-cd, and leading-dot .net are each single tokens); trailing
+# sentence punctuation is excluded. A needle token sequence matches only when
+# it occurs contiguously in the haystack token sequence. Both twins (skill/
+# alias containment and fact-tag overlap) share this one rule. In particular
+# a bare "C" skill must not match a "C++" or "C#" requirement, "Node" must not
+# match "Node.js", and "NET" must not match ".NET", while "C++", "C#",
+# "Node.js", and ".NET" still match themselves.
+
+
+def _boundary2_skill_profile(skill_name, *, skill_id="skill_lang", fact_id="fact_lang"):
+    """Minimal profile: one skill named *skill_name* and a fact referencing it."""
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Riley Chen", email="riley.chen@example.test"),
+        skills=[Skill(id=skill_id, name=skill_name, aliases=[])],
+        experience=[
+            Experience(
+                id="exp_lang",
+                role="Engineer",
+                company="Northwind Robotics",
+                start_date="2020-01",
+                end_date="2025-01",
+                achievements=[
+                    EvidenceFact(
+                        id=fact_id,
+                        text="Shipped language tooling",
+                        skill_ids=[skill_id],
+                    ),
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def test_boundary2_bare_c_skill_does_not_match_cpp_requirement():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile("C")
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_cpp",
+                "C++ experience required",
+                category="technical_skill",
+                priority="mandatory",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", (
+        "bare C is a different token from C++ and must not match it"
+    )
+    assert match.evidence_ids == []
+    assert fit.mandatory_gaps == ["req_cpp"]
+    assert fit.score == 0.0, "a token-rejected requirement credits no score"
+    assert fit.coverage == 0.0
+
+
+def test_boundary2_cpp_skill_matches_cpp_requirement():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile("C++")
+    spec = _m24_spec([_m24_requirement("req_cpp_positive", "C++ experience required")])
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_lang"]
+
+
+def test_boundary2_cpp_skill_matches_before_sentence_final_period():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile("C++")
+    spec = _m24_spec([_m24_requirement("req_cpp_period", "Experience with C++.")])
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_lang"]
+
+
+def test_boundary2_csharp_skill_matches_csharp_requirement():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile("C#")
+    spec = _m24_spec([_m24_requirement("req_csharp", "C# development required")])
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_lang"]
+
+
+def test_boundary2_bare_c_skill_does_not_match_csharp_requirement():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile("C")
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_csharp_negative",
+                "C# experience required",
+                category="technical_skill",
+                priority="mandatory",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", (
+        "bare C is a different token from C# and must not match it"
+    )
+    assert match.evidence_ids == []
+    assert fit.mandatory_gaps == ["req_csharp_negative"]
+    assert fit.score == 0.0
+    assert fit.coverage == 0.0
+
+
+def test_boundary2_node_skill_does_not_match_nodejs_requirement():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile("Node")
+    spec = _m24_spec(
+        [_m24_requirement("req_nodejs_negative", "Node.js experience required")]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", (
+        "Node is a different token from Node.js and must not match it"
+    )
+    assert match.evidence_ids == []
+
+
+def test_boundary2_nodejs_skill_matches_nodejs_requirement():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile("Node.js")
+    spec = _m24_spec(
+        [_m24_requirement("req_nodejs_positive", "Node.js experience required")]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_lang"]
+
+
+def test_boundary2_dotnet_skill_matches_dotnet_requirement():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile(".NET")
+    spec = _m24_spec(
+        [_m24_requirement("req_dotnet_positive", ".NET experience required")]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_lang"]
+
+
+def test_boundary2_bare_net_skill_does_not_match_dotnet_requirement():
+    matching = _matching_module()
+    profile = _boundary2_skill_profile("NET")
+    spec = _m24_spec(
+        [_m24_requirement("req_dotnet_negative", ".NET experience required")]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", (
+        "bare NET is a different token from .NET and must not match it"
+    )
+    assert match.evidence_ids == []
+
+
+def test_boundary2_tag_c_does_not_match_inside_cpp_requirement():
+    matching = _matching_module()
+    profile = _boundary_tag_profile("c")
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_tag_cpp",
+                "C++ tooling experience",
+                category="responsibility",
+                priority="required",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", "a fact tag c must not match inside the C++ token"
+    assert match.evidence_ids == []
+    assert fit.mandatory_gaps == []

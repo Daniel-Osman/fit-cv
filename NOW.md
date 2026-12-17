@@ -38,11 +38,13 @@ M2-5 score CLI done 2026-12-17 (uncommitted): `fit-cv score` wired in `cli.py` (
 
 M2 milestone round-2 revision done 2026-12-17 (uncommitted): reviewer FAIL fix — token-boundary phrase containment (one `_contains_phrase` helper for both the skill/alias and fact-tag twins) so "SQL" no longer matches inside "NoSQL" (spec.md:410). Locked tests RED first (3 boundary negatives), then GREEN 99/99 in `test_matching.py` (full suite 154/154); both ruff gates exit 0; reviewer probe reproduced (unknown + mandatory gap + score 0.0); evidence addendum in `tasks/todo.md`.
 
+M2 round-2b revision done 2026-12-17 (uncommitted, Daniel "Fix + waive cap"): Sol holdout found round-2's lookaround helper treated `+` as a delimiter (`C` matched mandatory `C++`). Fix: token-sequence containment in `_contains_phrase` (`c++`/`c#`/`node.js`/`.net` are single tokens; both twins; spec.md:410). Locked tests RED first (5 negatives), then GREEN 109/109 in `test_matching.py` (full suite 164/164); both ruff gates exit 0; own probes quoted (NoSQL unregressed, C-vs-C++ unknown+gap, C++ matched); evidence addendum in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M2 milestone re-review, round 2 (same fresh Sol reviewer): M2-1..M2-5 done under the approved full M2–M5 ledger (commit `0f29ad2`); round-2 boundary fix above — see `tasks/todo.md` evidence.
+M2 confirmation re-review of the round-2b delta (same fresh Sol reviewer, under Daniel's cap waiver — no broader round 3): M2-1..M2-5 done under the approved full M2–M5 ledger (commit `0f29ad2`); round-2b token fix above — see `tasks/todo.md` evidence.
 
 ## Verified
 

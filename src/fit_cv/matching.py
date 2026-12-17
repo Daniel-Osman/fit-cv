@@ -14,8 +14,8 @@ requirement, in JobSpec order):
   delimited phrase and a fact references that skill.
 - ``partial`` (adopted Q-01): no skill match, but a fact tag appears in the
   description as a delimited phrase — carries those fact ids and a
-  tag/metadata reason. (Delimited = not flanked by alphanumerics; see
-  ``_contains_phrase``.)
+  tag/metadata reason. (Delimited = whole token(s): skill-significant
+  punctuation is part of a token, not a delimiter; see ``_contains_phrase``.)
 - ``unknown``: no deterministic support (evidence is never fabricated).
 
 Scoring (adopted Q-02): ``CATEGORY_WEIGHTS`` is the one named constant
@@ -59,18 +59,37 @@ def _normalize(text: str) -> str:
     return " ".join(text.casefold().split())
 
 
-def _contains_phrase(normalized_description: str, normalized_needle: str) -> bool:
-    """True if the needle occurs delimited by non-alphanumeric boundaries.
+# A token is an [a-z0-9] run with skill-significant punctuation (+ # . -)
+# internal to it, plus an optional leading dot: "c++", "c#", "node.js",
+# "ci-cd" and ".net" are each ONE token. Trailing sentence punctuation is
+# stripped in _tokens ("," and ")" never enter a token; a final "." or "-"
+# is removed), so "C++." tokenizes to "c++" and "SQL," to "sql".
+_TOKEN_RE = re.compile(r"\.?[a-z0-9][a-z0-9+#.\-]*")
 
-    Both twins (skill/alias match and fact-tag overlap) use this one helper:
-    containment on normalized text, but an occurrence flanked by [a-z0-9]
-    does not count — "sql" inside "nosql" is a different word (spec.md 410:
-    exact or explicitly mapped matches only).
+
+def _tokens(normalized_text: str) -> list[str]:
+    return [token.rstrip(".-") for token in _TOKEN_RE.findall(normalized_text)]
+
+
+def _contains_phrase(normalized_description: str, normalized_needle: str) -> bool:
+    """True if the needle's token sequence occurs contiguously in the text.
+
+    Both twins (skill/alias match and fact-tag overlap) use this one helper.
+    Match is on whole tokens, never substrings: "sql" inside "nosql", "c"
+    inside "c++"/"c#", "node" inside "node.js" and "net" inside ".net" are
+    different tokens and do not count (spec.md 410: exact or explicitly
+    mapped matches only). Skill-significant punctuation is part of a token,
+    not a delimiter — the round-2 lookaround regex failed exactly there.
     """
-    if not normalized_needle:
+    needle_tokens = _tokens(normalized_needle)
+    if not needle_tokens:
         return False
-    pattern = rf"(?<![a-z0-9]){re.escape(normalized_needle)}(?![a-z0-9])"
-    return re.search(pattern, normalized_description) is not None
+    haystack_tokens = _tokens(normalized_description)
+    width = len(needle_tokens)
+    return any(
+        haystack_tokens[i : i + width] == needle_tokens
+        for i in range(len(haystack_tokens) - width + 1)
+    )
 
 
 def _month_index(yyyymm: str) -> int:
