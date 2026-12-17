@@ -21,9 +21,8 @@ _UNICODE_FACT_TEXT = "Shipped Python API \u2014 cut p99 latency 40%"
 
 def _new_api():
     """Import the M3-1 surface lazily so every test reports the same failure."""
-    from fit_cv.pipeline import assemble_strict
-
     from fit_cv.models import AuditResult, TailoredClaim, TailoredCV
+    from fit_cv.pipeline import assemble_strict
 
     return TailoredClaim, TailoredCV, AuditResult, assemble_strict
 
@@ -572,3 +571,559 @@ def test_dangling_evidence_id_in_matched_match_ignored():
 
     assert [c.evidence_ids for c in cv.selected_claims] == [["fact_a"]]
     assert cv.skill_ids == ["skill_python"]
+
+
+# ---------------------------------------------------------------------------
+# 11. Verification engine (M3-2): deterministic rules E001-E012, coverage,
+# purity. Contract: docs/specs/05-strict-assembly-verification.md, frozen
+# spec.md FR-06 (lines 493-514); tasks/todo.md M3-2.
+# Public API under test:
+#     fit_cv.verify.verify_cv(profile, cv, *, job_spec=None,
+#         cleaned_text=None, approved_evidence_ids=()) -> AuditResult
+# ---------------------------------------------------------------------------
+
+
+def _verify_api():
+    """Import the M3-2 surface lazily so every new test reports one failure."""
+    from fit_cv.verify import verify_cv
+
+    return verify_cv
+
+
+def _tailored_claim(
+    text=_UNICODE_FACT_TEXT,
+    evidence_ids=("fact_a",),
+    modified=False,
+):
+    from fit_cv.models import TailoredClaim
+
+    return TailoredClaim(
+        text=text,
+        evidence_ids=list(evidence_ids),
+        modified=modified,
+    )
+
+
+def _tailored_cv(
+    claims,
+    *,
+    title="Senior Engineer",
+    summary="",
+    skill_ids=("skill_python",),
+    selected_sections=("experience",),
+):
+    from fit_cv.models import TailoredCV
+
+    return TailoredCV(
+        title=title,
+        summary=summary,
+        selected_claims=list(claims),
+        skill_ids=list(skill_ids),
+        selected_sections=list(selected_sections),
+    )
+
+
+def _mutated_cv(cv, **overrides):
+    from fit_cv.models import TailoredCV
+
+    data = cv.model_dump()
+    data.update(overrides)
+    return TailoredCV(**data)
+
+
+def _valid_assembled_cv(profile):
+    _, _, _, assemble_strict = _new_api()
+    fit = _fit(
+        [
+            _match("req_001", "matched", ["fact_a"]),
+            _match("req_002", "partial", ["fact_b"]),
+        ]
+    )
+    return assemble_strict(profile, fit)
+
+
+def _violations_text(audit):
+    return "\n".join(audit.violations)
+
+
+def _two_employer_profile():
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Ada Example", email="ada@example.test"),
+        professional_titles=["Senior Engineer"],
+        skills=[Skill(id="skill_python", name="Python")],
+        experience=[
+            Experience(
+                id="exp_a",
+                role="Backend Engineer",
+                company="Northwind Robotics",
+                start_date="2020-01",
+                end_date="2023-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_ev_a",
+                        text="Built Python APIs.",
+                        skill_ids=["skill_python"],
+                    )
+                ],
+            ),
+            Experience(
+                id="exp_b",
+                role="Platform Engineer",
+                company="OtherCorp Ltd",
+                start_date="2023-02",
+                end_date="2025-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_ev_b",
+                        text="Ran Python services.",
+                        skill_ids=["skill_python"],
+                    )
+                ],
+            ),
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def _metric_profile():
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Ada Example", email="ada@example.test"),
+        professional_titles=["Senior Engineer"],
+        skills=[Skill(id="skill_python", name="Python")],
+        experience=[
+            Experience(
+                id="exp_metric",
+                role="Backend Engineer",
+                company="Acme Analytics",
+                start_date="2020-01",
+                end_date="2023-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_rest",
+                        text="Built 3 REST APIs using FastAPI.",
+                        skill_ids=["skill_python"],
+                    )
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def _job_spec(quote="Strong Python development skills"):
+    from fit_cv.models import JobRequirement, JobSpec
+
+    return JobSpec(
+        title="Backend Developer",
+        company="Northwind Robotics",
+        requirements=[
+            JobRequirement(
+                id="req_001",
+                description="Python development",
+                category="technical_skill",
+                priority="required",
+                source_quote=quote,
+            )
+        ],
+        source_hash="a" * 64,
+    )
+
+
+def test_verify_valid_strict_cv_passes():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _valid_assembled_cv(profile)
+    profile_before = profile.model_dump()
+    cv_before = cv.model_dump()
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.passed is True
+    assert audit.violations == []
+    assert audit.evidence_coverage == 1.0
+    assert audit.review_status == "verified"
+    assert audit.warnings == []
+    assert profile.model_dump() == profile_before
+    assert cv.model_dump() == cv_before
+
+
+def test_verify_t09_unsupported_skill_rejected_e002():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _valid_assembled_cv(profile)
+    mutated = _mutated_cv(cv, skill_ids=[*cv.skill_ids, "skill_bogus"])
+
+    audit = verify_cv(profile, mutated)
+
+    assert audit.passed is False
+    assert "E002:" in _violations_text(audit)
+    assert audit.review_status == "failed"
+
+
+def test_verify_t10_modified_metric_rejected_e003():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 30 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False
+    assert "E003:" in text
+    assert "E010:" not in text
+
+
+def test_verify_t11_fabricated_evidence_id_rejected_e001():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=_UNICODE_FACT_TEXT,
+                evidence_ids=("fact_bogus",),
+                modified=False,
+            )
+        ]
+    )
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.passed is False
+    assert "E001:" in _violations_text(audit)
+
+
+def test_verify_t11_empty_evidence_ids_rejected_e001():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=_UNICODE_FACT_TEXT,
+                evidence_ids=(),
+                modified=False,
+            )
+        ]
+    )
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.passed is False
+    assert "E001:" in _violations_text(audit)
+
+
+def test_verify_t12_modified_title_rejected_e006():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _mutated_cv(_valid_assembled_cv(profile), title="Chief Wizard")
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.passed is False
+    assert "E006:" in _violations_text(audit)
+
+
+def test_verify_e004_claim_naming_different_profile_employer_rejected():
+    verify_cv = _verify_api()
+    profile = _two_employer_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built Python APIs at OtherCorp Ltd.",
+                evidence_ids=("fact_ev_a",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_ev_a",),
+    )
+
+    assert audit.passed is False
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_claim_naming_own_employer_passes():
+    verify_cv = _verify_api()
+    profile = _two_employer_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built Python APIs at Northwind Robotics.",
+                evidence_ids=("fact_ev_a",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_ev_a",),
+    )
+
+    assert audit.passed is True
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e005_claim_with_changed_date_rejected():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=_UNICODE_FACT_TEXT + " Since 2021-07.",
+                evidence_ids=("fact_a",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_a",),
+    )
+
+    assert audit.passed is False
+    assert "E005:" in _violations_text(audit)
+
+
+def test_verify_e007_education_section_rejected():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _mutated_cv(_valid_assembled_cv(profile), selected_sections=["education"])
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.passed is False
+    assert "E007:" in _violations_text(audit)
+
+
+def test_verify_t13_tampered_strict_claim_rejected_e009():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _mutated_cv(
+        _valid_assembled_cv(profile),
+        selected_claims=[
+            _tailored_claim(
+                text="Delivered Python API \u2014 cut p99 latency 40%",
+                evidence_ids=("fact_a",),
+                modified=False,
+            )
+        ],
+    )
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.passed is False
+    assert "E009:" in _violations_text(audit)
+
+
+def test_verify_e009_unmodified_claim_with_multiple_evidence_ids_rejected():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=_UNICODE_FACT_TEXT,
+                evidence_ids=("fact_a", "fact_b"),
+                modified=False,
+            )
+        ]
+    )
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.passed is False
+    assert "E009:" in _violations_text(audit)
+
+
+def test_verify_e010_modified_claim_without_approval_rejected():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=_UNICODE_FACT_TEXT,
+                evidence_ids=("fact_a",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(profile, cv, approved_evidence_ids=())
+
+    assert audit.passed is False
+    assert "E010:" in _violations_text(audit)
+
+
+def test_verify_e010_modified_claim_with_approval_accepted():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=_UNICODE_FACT_TEXT,
+                evidence_ids=("fact_a",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(profile, cv, approved_evidence_ids=("fact_a",))
+
+    assert "E010:" not in _violations_text(audit)
+
+
+def test_verify_e011_broken_cv_schema_reported_not_raised():
+    verify_cv = _verify_api()
+    profile = _profile()
+    from fit_cv.models import TailoredCV
+
+    broken = TailoredCV.model_construct(
+        title="Senior Engineer",
+        summary="",
+        selected_claims="junk",
+        skill_ids=[],
+        selected_sections=[],
+    )
+
+    audit = verify_cv(profile, broken)
+
+    assert audit.passed is False
+    assert "E011:" in _violations_text(audit)
+    assert audit.evidence_coverage == 0.0
+
+
+def test_verify_e012_missing_source_quote_rejected():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _valid_assembled_cv(profile)
+
+    audit = verify_cv(
+        profile,
+        cv,
+        job_spec=_job_spec(),
+        cleaned_text="We are hiring a backend developer.",
+    )
+
+    assert audit.passed is False
+    assert "E012:" in _violations_text(audit)
+
+
+def test_verify_e012_present_source_quote_accepted():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _valid_assembled_cv(profile)
+
+    audit = verify_cv(
+        profile,
+        cv,
+        job_spec=_job_spec(),
+        cleaned_text=(
+            "We need someone with Strong Python development skills to join the team."
+        ),
+    )
+
+    assert audit.passed is True
+    assert "E012:" not in _violations_text(audit)
+
+
+def test_verify_e012_gate_closed_when_cleaned_text_missing():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _valid_assembled_cv(profile)
+
+    audit = verify_cv(profile, cv, job_spec=_job_spec(), cleaned_text=None)
+
+    assert audit.passed is True
+    assert "E012:" not in _violations_text(audit)
+
+
+def test_verify_e008_pure_and_deterministic_on_failing_path():
+    verify_cv = _verify_api()
+    profile = _profile()
+    failing_cv = _mutated_cv(_valid_assembled_cv(profile), title="Chief Wizard")
+    profile_before = profile.model_dump()
+    cv_before = failing_cv.model_dump()
+
+    first = verify_cv(profile, failing_cv)
+    second = verify_cv(profile, failing_cv)
+
+    assert first.passed is False
+    assert profile.model_dump() == profile_before
+    assert failing_cv.model_dump() == cv_before
+    assert first == second
+
+
+def test_verify_coverage_half_when_one_of_two_claims_resolves():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=_UNICODE_FACT_TEXT,
+                evidence_ids=("fact_a",),
+                modified=False,
+            ),
+            _tailored_claim(
+                text="Built something unsupported.",
+                evidence_ids=("fact_bogus",),
+                modified=False,
+            ),
+        ]
+    )
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.passed is False
+    assert audit.evidence_coverage == 0.5
+
+
+def test_verify_coverage_zero_for_empty_claims():
+    verify_cv = _verify_api()
+    profile = _profile()
+    cv = _tailored_cv([], skill_ids=[], selected_sections=[])
+
+    audit = verify_cv(profile, cv)
+
+    assert audit.evidence_coverage == 0.0

@@ -1,0 +1,230 @@
+"""Deterministic verification engine (FR-06; contract spec 05, E001-E012).
+
+Pure, offline, no LLM: ``verify_cv`` reads a profile and a TailoredCV and
+returns an ``AuditResult`` — it never mutates either input and never raises
+for rule violations. Violations are strings prefixed ``E0xx: ``; ``passed``
+is true only when the list is empty. ``warnings`` is always empty here
+(assisted-mode warnings are M3-3's surface) and ``review_status`` is
+``"verified"``/``"failed"`` (assisted labels are M3-3's).
+
+Recorded rule choices (spec 05 leaves these to the engine):
+- E003 compares number tokens by value after stripping ``,``/``%``/``$``
+  adornments (``1,000`` == ``1000``, ``40%`` == ``40``).
+- E004 is skipped for claims whose evidence is only project facts (projects
+  have no employer to check against, spec 05 rule table).
+- E008 is an internal before/after ``model_dump`` self-check; byte-identity
+  after verification is its regression assertion (spec 05), and no input
+  constructible here can trip it because the engine writes nothing.
+- E012's requirement-existence half has no carrier field on ``TailoredCV``
+  (claims reference facts, not requirements) and is unconstructible here;
+  only the source-quote half is enforced, when both ``job_spec`` and
+  ``cleaned_text`` are supplied.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+
+from pydantic import ValidationError
+
+from fit_cv.models import (
+    AuditResult,
+    CareerProfile,
+    EvidenceFact,
+    Experience,
+    JobSpec,
+    Project,
+    SourceQuoteError,
+    TailoredCV,
+    validate_source_quotes,
+)
+
+_NUMBER_RE = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
+_DATE_TOKEN_RE = re.compile(r"\d{4}-\d{2}")
+_ALLOWED_SECTIONS = {"experience", "projects"}
+
+
+def _number_values(text: str) -> set[float]:
+    return {
+        float(match.group(0).replace(",", "")) for match in _NUMBER_RE.finditer(text)
+    }
+
+
+def verify_cv(
+    profile: CareerProfile,
+    cv: TailoredCV,
+    *,
+    job_spec: JobSpec | None = None,
+    cleaned_text: str | None = None,
+    approved_evidence_ids: Iterable[str] = (),
+) -> AuditResult:
+    """Verify *cv* against *profile* under rules E001-E012; never raises."""
+    profile_before = profile.model_dump()
+
+    # E011 first, on a revalidated copy: a schema-broken cv (e.g. built via
+    # model_construct) must report E011 instead of crashing the claim loop.
+    try:
+        checked = TailoredCV.model_validate(cv.model_dump())
+    except (ValidationError, AttributeError) as exc:
+        return AuditResult(
+            passed=False,
+            violations=[
+                f"E011: TailoredCV schema revalidation failed ({type(exc).__name__})"
+            ],
+            warnings=[],
+            evidence_coverage=0.0,
+            review_status="failed",
+        )
+
+    facts_by_id: dict[str, EvidenceFact] = {}
+    parent_by_fact_id: dict[str, Experience | Project] = {}
+    for experience in profile.experience:
+        for fact in experience.achievements:
+            facts_by_id[fact.id] = fact
+            parent_by_fact_id[fact.id] = experience
+    for project in profile.projects:
+        for fact in project.achievements:
+            facts_by_id[fact.id] = fact
+            parent_by_fact_id[fact.id] = project
+
+    profile_skill_ids = {skill.id for skill in profile.skills}
+    all_employers = {experience.company for experience in profile.experience}
+    approved = set(approved_evidence_ids)
+    violations: list[str] = []
+
+    # E002: every included skill exists in the profile.
+    for skill_id in dict.fromkeys(checked.skill_ids):
+        if skill_id not in profile_skill_ids:
+            violations.append(f"E002: skill {skill_id!r} not in profile")
+
+    # E006: title is an approved professional title ("" when none approved).
+    titles = profile.professional_titles
+    if titles:
+        if checked.title not in titles:
+            violations.append(
+                f"E006: title {checked.title!r} not an approved professional title"
+            )
+    elif checked.title != "":
+        violations.append(
+            f"E006: title {checked.title!r} but profile has no approved titles"
+        )
+
+    # E007: sections subset; evidence facts are experience/project facts by
+    # construction of the index above (unresolved ids are E001, not E007).
+    bad_sections = [s for s in checked.selected_sections if s not in _ALLOWED_SECTIONS]
+    if bad_sections:
+        violations.append(
+            f"E007: selected_sections outside experience/projects: {bad_sections!r}"
+        )
+
+    resolved_claims = 0
+    for index, claim in enumerate(checked.selected_claims):
+        evidence_ids = claim.evidence_ids
+        resolved_facts = [
+            facts_by_id[evidence_id]
+            for evidence_id in evidence_ids
+            if evidence_id in facts_by_id
+        ]
+
+        # E001: evidence non-empty and every id resolves.
+        if not evidence_ids or len(resolved_facts) != len(evidence_ids):
+            violations.append(
+                f"E001: claim {index} evidence_ids {evidence_ids!r} do not all resolve"
+            )
+        else:
+            resolved_claims += 1
+
+        # E003: every number in claim text appears in its evidence facts.
+        evidence_numbers: set[float] = set()
+        for fact in resolved_facts:
+            evidence_numbers |= _number_values(fact.text)
+        stray_numbers = sorted(_number_values(claim.text) - evidence_numbers)
+        if stray_numbers:
+            violations.append(
+                f"E003: claim {index} numbers {stray_numbers!r} not in evidence facts"
+            )
+
+        # E004: a profile employer named in claim text must be the parent
+        # employer of its (experience) evidence; project-only claims skip.
+        parent_employers = {
+            parent.company
+            for fact in resolved_facts
+            if isinstance((parent := parent_by_fact_id[fact.id]), Experience)
+        }
+        if parent_employers or resolved_facts:
+            folded_text = claim.text.casefold()
+            foreign = sorted(
+                employer
+                for employer in all_employers - parent_employers
+                if employer and employer.casefold() in folded_text
+            )
+            # Project-only evidence: no employer check (recorded choice).
+            experience_evidence = any(
+                isinstance(parent_by_fact_id[fact.id], Experience)
+                for fact in resolved_facts
+            )
+            if foreign and experience_evidence:
+                violations.append(
+                    f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
+                )
+
+        # E005: YYYY-MM tokens must appear in fact text or parent dates.
+        allowed_dates: set[str] = set()
+        for fact in resolved_facts:
+            allowed_dates |= set(_DATE_TOKEN_RE.findall(fact.text))
+            parent = parent_by_fact_id[fact.id]
+            if isinstance(parent, Experience):
+                allowed_dates.add(parent.start_date)
+                if parent.end_date is not None:
+                    allowed_dates.add(parent.end_date)
+        stray_dates = [
+            token
+            for token in _DATE_TOKEN_RE.findall(claim.text)
+            if token not in allowed_dates
+        ]
+        if stray_dates:
+            violations.append(
+                f"E005: claim {index} dates {sorted(set(stray_dates))!r} not in evidence"
+            )
+
+        # E009: unmodified claims are strict rebuilds of a single fact.
+        if not claim.modified:
+            if len(evidence_ids) > 1:
+                violations.append(
+                    f"E009: claim {index} unmodified with multiple evidence ids {evidence_ids!r}"
+                )
+            elif len(resolved_facts) == 1 and claim.text != resolved_facts[0].text:
+                violations.append(
+                    f"E009: claim {index} strict text differs from source fact"
+                )
+
+        # E010 twin: rewritten claims require approval of their evidence.
+        if claim.modified and not set(evidence_ids) <= approved:
+            violations.append(f"E010: claim {index} rewritten without approval")
+
+    # E012: source quotes verify against the cleaned job text (both inputs).
+    if job_spec is not None and cleaned_text is not None:
+        try:
+            validate_source_quotes(job_spec, cleaned_text)
+        except SourceQuoteError as exc:
+            violations.append(f"E012: {exc}")
+
+    # E008 self-check: the engine writes nothing, so this cannot trip on any
+    # constructible input; it guards the invariant if that ever changes.
+    if profile.model_dump() != profile_before:
+        violations.append("E008: profile mutated during verification")
+
+    coverage = (
+        resolved_claims / len(checked.selected_claims)
+        if checked.selected_claims
+        else 0.0
+    )
+    passed = not violations
+    return AuditResult(
+        passed=passed,
+        violations=violations,
+        warnings=[],
+        evidence_coverage=coverage,
+        review_status="verified" if passed else "failed",
+    )

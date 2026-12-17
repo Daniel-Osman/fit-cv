@@ -42,11 +42,13 @@ M2 round-2b revision done 2026-12-17 (uncommitted, Daniel "Fix + waive cap"): So
 
 M3-1 TailoredCV models + strict assembly done 2026-12-17 (uncommitted): strict `TailoredClaim`/`TailoredCV`/`AuditResult` appended to `models.py` (frozen §6.2:315–317) + `pipeline.assemble_strict` (matched/partial evidence only, rank order, fact-exact text, `modified=false`, summary omitted per Q-03). Locked tests RED first (`test_verify.py` new), then GREEN 49/49 (full suite 213/213); both ruff gates exit 0; evidence in `tasks/todo.md`.
 
+M3-2 verification engine done 2026-12-17 (uncommitted): `verify.verify_cv` enforces E001–E012 deterministically (mutation matrix: T09/E002, T10/E003, T11/E001, T12/E006+E004, T13/E009, plus E005/E007/E010/E011/E012); never raises, never mutates. Locked tests RED first (21 appended), then GREEN 70/70 in `test_verify.py` (full suite 234/234); both ruff gates exit 0; evidence in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M3-2 verification engine (E001–E012 mutation matrix appended to `tests/test_verify.py` via test-engineer re-sign; ledger M3-2).
+M3-3 assisted rewriting + approval (ledger M3-3; E010 approval gate live there).
 
 ## Verified
 
