@@ -119,6 +119,18 @@ Recorded rule choices (spec 05 leaves these to the engine):
   rejected — any token difference degrades to strict fallback
   (deletion-only positive superseded into a rejection lock).
   Residual: none under the frozen claim shape.
+  Round-2k extension (Daniel raw-verbatim waiver #10): token
+  identity is superseded by RAW VERBATIM for modified claims —
+  claim text (strip ends only; no case/punct/internal-whitespace/
+  numeric normalization) must EQUAL its evidence facts' texts
+  joined by a single space in ``evidence_ids`` order, so a sign
+  flip (``+30%`` vs ``-30%``) fails though token-equal
+  (spec.md:489/:999). The E004 violation keeps its message shape:
+  symmetric token difference when non-empty, otherwise both first
+  differing whitespace-delimited raw tokens. Unmodified claims
+  keep E009 exactness (no strip — recorded asymmetry; no locked
+  case exercises it); the known-employer check stays.
+  Residual: none under the frozen claim shape.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -316,35 +328,37 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun; identity-or-reject, round-2j,
-        # Daniel waiver #9 — supersedes round-2i subsequence
-        # containment): a MODIFIED claim's token sequence
-        # (_sequence_tokens: reading-order _WORD_RE/_NUMBER_RE merge,
-        # casefolded, possessive stripped, numerics comma-normalized)
-        # must EQUAL the concatenation of its resolved evidence facts'
-        # token sequences (evidence_ids order) — additions AND
-        # deletions rejected, so deleting `never` from "I never built
-        # ..." fails just as adding `without` or an invented employer
-        # does. The violation below names the symmetric token
-        # difference (added claim tokens + missing fact tokens; first
-        # differing token for pure reorders) in the existing E004
-        # message shape. Unmodified claims are untouched here (E009
-        # enforces raw-text exactness); the known-employer check above
-        # stays (employer identity is not expressible by token
-        # equality). Spec.md:489 prohibits new employers. Conservative
-        # direction unchanged: a false positive only degrades assisted
-        # to strict fallback, it never passes a rewrite.
+        # E004 (invented proper noun; raw-verbatim, round-2k,
+        # Daniel waiver #10 — supersedes round-2j token identity):
+        # a MODIFIED claim's raw text (strip ends only; no case/
+        # punct/internal-whitespace/numeric normalization) must
+        # EQUAL its resolved evidence facts' raw texts joined by a
+        # single space (evidence_ids order) — additions, deletions
+        # AND sign flips rejected, so deleting `never`, adding
+        # `without`/an invented employer, and `+30%` for `-30%`
+        # all fail. The violation below keeps the existing E004
+        # message shape: symmetric token difference (added claim
+        # tokens + missing fact tokens) when non-empty, otherwise
+        # both first differing whitespace-delimited raw tokens
+        # (the sign case has empty token difference). Unmodified
+        # claims are untouched here (E009 enforces raw exactness);
+        # the known-employer check above stays. Spec.md:489
+        # prohibits new employers. Conservative direction
+        # unchanged: a false positive only degrades assisted to
+        # strict fallback, it never passes a rewrite.
         if resolved_facts and claim.modified:
-            claim_tokens = _sequence_tokens(claim.text)
-            target_tokens = [
-                token
-                for fact in resolved_facts
-                for token in _sequence_tokens(fact.text)
-            ]
-            claim_norm = [normalized for normalized, _d in claim_tokens]
-            target_norm = [normalized for normalized, _d in target_tokens]
+            claim_raw = claim.text.strip()
+            target_raw = " ".join(fact.text.strip() for fact in resolved_facts)
             invented: set[str] = set()
-            if claim_norm != target_norm:
+            if claim_raw != target_raw:
+                claim_tokens = _sequence_tokens(claim.text)
+                target_tokens = [
+                    token
+                    for fact in resolved_facts
+                    for token in _sequence_tokens(fact.text)
+                ]
+                claim_norm = [normalized for normalized, _d in claim_tokens]
+                target_norm = [normalized for normalized, _d in target_tokens]
                 excess = Counter(claim_norm) - Counter(target_norm)
                 missing = Counter(target_norm) - Counter(claim_norm)
                 claim_display: dict[str, str] = {}
@@ -356,23 +370,39 @@ def verify_cv(
                 invented |= {claim_display[token] for token in excess}
                 invented |= {fact_display[token] for token in missing}
                 if not invented:
-                    # Same token multiset, different order: name the
-                    # first position where the sequences differ.
-                    for idx in range(max(len(claim_tokens), len(target_tokens))):
+                    # Token-equal but raw-different (sign/case/punct/
+                    # reorder): name both first differing raw tokens.
+                    claim_raw_tokens = claim_raw.split()
+                    target_raw_tokens = target_raw.split()
+                    for idx in range(
+                        max(len(claim_raw_tokens), len(target_raw_tokens))
+                    ):
                         claim_tok = (
-                            claim_tokens[idx] if idx < len(claim_tokens) else None
+                            claim_raw_tokens[idx]
+                            if idx < len(claim_raw_tokens)
+                            else None
                         )
                         fact_tok = (
-                            target_tokens[idx] if idx < len(target_tokens) else None
+                            target_raw_tokens[idx]
+                            if idx < len(target_raw_tokens)
+                            else None
                         )
-                        if (
-                            claim_tok is None
-                            or fact_tok is None
-                            or claim_tok[0] != fact_tok[0]
-                        ):
-                            pick = claim_tok or fact_tok
-                            assert pick is not None
-                            invented.add(pick[1])
+                        if claim_tok != fact_tok:
+                            if claim_tok is not None:
+                                invented.add(claim_tok)
+                            if fact_tok is not None:
+                                invented.add(fact_tok)
+                            break
+                if not invented:
+                    # Split tokens identical: only internal
+                    # whitespace differs — name first differing char.
+                    for idx in range(max(len(claim_raw), len(target_raw))):
+                        claim_char = claim_raw[idx] if idx < len(claim_raw) else ""
+                        fact_char = target_raw[idx] if idx < len(target_raw) else ""
+                        if claim_char != fact_char:
+                            invented.add(
+                                f"raw character {idx} {claim_char!r} != {fact_char!r}"
+                            )
                             break
 
             if invented:

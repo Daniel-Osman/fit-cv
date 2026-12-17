@@ -2366,3 +2366,86 @@ def test_verify_e004_never_deletion_invented_rejected():
         f"E004 must name the missing fact token 'never', got {audit.violations!r}"
     )
     assert "E003:" not in text
+
+
+# ---------------------------------------------------------------------------
+# 22. M3 milestone round-2k fix: E004 raw-verbatim identity for modified
+# claims (Daniel waiver #10). Contract: frozen spec.md:489, :999; spec 05
+# rule table. A modified claim's text must equal its evidence facts' text
+# verbatim after outer-whitespace strip (no case/sign/punct/numeric
+# normalization); token-equal sign flips must fail E004 naming both first
+# differing raw tokens.
+# ---------------------------------------------------------------------------
+
+SIGN_FACT_TEXT = "Revenue changed by -30%."
+SIGN_CLAIM_TEXT = "Revenue changed by +30%."
+
+
+def test_verify_e004_sign_flip_invented_rejected():
+    # Confirmation-9 holdout: "-30%" fact vs "+30%" modified claim is
+    # token-equal under round-2j _sequence_tokens (signs are not tokenized),
+    # so raw-verbatim identity must reject it and name both differing raw
+    # tokens.
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    verify_cv = _verify_api()
+    profile = CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Ada Example", email="ada@example.test"),
+        professional_titles=["Senior Engineer"],
+        skills=[Skill(id="skill_python", name="Python")],
+        experience=[
+            Experience(
+                id="exp_sign",
+                role="Backend Engineer",
+                company="Acme Analytics",
+                start_date="2020-01",
+                end_date="2023-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_sign",
+                        text=SIGN_FACT_TEXT,
+                        skill_ids=["skill_python"],
+                    )
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=SIGN_CLAIM_TEXT,
+                evidence_ids=("fact_sign",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_sign",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"sign-flipped claim must fail raw-verbatim verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "+30%." in text, (
+        f"E004 must name the differing claim token '+30%.', got {audit.violations!r}"
+    )
+    assert "-30%." in text, (
+        f"E004 must name the differing fact token '-30%.', got {audit.violations!r}"
+    )
+    assert "E003:" not in text
