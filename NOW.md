@@ -18,11 +18,13 @@ M1-2 uv project scaffold done 2026-12-17 (uncommitted): the spike `pyproject.tom
 
 M1-3 profile schema + fictional fixture done 2026-12-17 (uncommitted): strict pydantic models (`src/fit_cv/models.py`) + safe YAML loader (`src/fit_cv/profile.py`, `ProfileError` naming offending ids/fields) + fictional `examples/profile.yaml`. Locked tests (helm/test-engineer, hash in todo) went RED first, then GREEN 15/15; test file unedited.
 
+M1-4 CLI shell done 2026-12-17 (uncommitted): typer/rich stubs for all five commands (`src/fit_cv/cli.py`, console script `fit-cv`) over a validated §8.4 config resolver (`src/fit_cv/config.py`, CLI > env > defaults, bad config exits 2). No pipeline, no writes. Locked black-box tests RED first, then GREEN 7/7 (full suite 22/22); evidence in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M1-4 CLI shell + terminal design (pending Helm brief): typer/rich shell with the five commands as wired stubs, config precedence skeleton, bad-config exits 2 (probe in CLI tests). Then Typst template. Daniel to answer the four `open` rows in `docs/gate/decisions.md` (2026-12-16) — none blocks M1; partial-match/weights gate M2 scoring, overflow ranking gates M4 rendering.
+M1-5 Typst resume template (pending Helm brief): single fixed template receiving structured data only (Libertinus built-ins, A4/one-page per FR-08); smoke render test is its gate. Gated on the M1-1 spike, which passed. Daniel to answer the four `open` rows in `docs/gate/decisions.md` (2026-12-16) — none blocks M1; partial-match/weights gate M2 scoring, overflow ranking gates M4 rendering.
 
 ## Verified
 
@@ -33,3 +35,4 @@ M1-4 CLI shell + terminal design (pending Helm brief): typer/rich shell with the
 - 2026-12-16: M1-1 Typst spike PASS — typst 0.15.2 (win_amd64 wheel) compiles a 1-page PDF (13733 bytes, marker verified via pypdf 7.4.0) on Windows-11 (uv Python 3.14.0); minimal no-package uv env only, still pre-scaffold.
 - 2026-12-17: M1-2 scaffold PASS — `uv sync --locked` (62-package lock) + import `0.1.0` on CPython 3.13.18, clean-temp-copy sync proven, `ruff check .` clean, spike regression PASS on 3.13 (13733 bytes). No console script until M1-4.
 - 2026-12-17: M1-3 profile loader PASS — locked tests RED (15 failed, missing API) then GREEN `15 passed` (`uv run pytest -q tests/test_profile.py`); `ruff check .` clean; locked test hash re-verified unchanged.
+- 2026-12-17: M1-4 CLI shell PASS — locked tests RED (7 failed, missing `fit_cv.cli`) then GREEN `7 passed` CLI + full suite `22 passed`; manual `FIT_CV_MODE=bogus` probe exits 2; `ruff check .` clean; locked test hash re-verified unchanged.

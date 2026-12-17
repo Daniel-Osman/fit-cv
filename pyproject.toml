@@ -1,7 +1,7 @@
 # fit-cv project metadata. Started as the M1-1 spike env; M1-2 flipped it to a
 # src-layout package while preserving the locked typst/pypdf versions.
-# NOTE (M1-2): no [project.scripts] `fit-cv` entry point yet — deliberate deferral;
-# cli.py and the console script land in M1-4 (CLI shell).
+# Console script `fit-cv` added in M1-4 (CLI shell; commands are stubs until
+# the pipeline slices). Locked versions from M1-2 are unchanged.
 [project]
 name = "fit-cv"
 version = "0.1.0"
@@ -20,6 +20,9 @@ dependencies = [
     "pytest",
     "ruff",
 ]
+
+[project.scripts]
+fit-cv = "fit_cv.cli:main"
 
 [build-system]
 requires = ["hatchling"]
