@@ -10,6 +10,7 @@ from pathlib import Path
 import pypdf
 import typst
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 MARKER = "FITCV-SPIKE-MARKER-001"
 OUT = Path(__file__).parent / "out.pdf"
@@ -40,7 +41,8 @@ def main() -> int:
         if MARKER not in text:
             raise AssertionError(f"marker {MARKER!r} not in extracted text")
         size = OUT.stat().st_size
-    except Exception as exc:  # compile error, unreadable PDF, or failed check
+    except (AssertionError, OSError, PyPdfError, typst.TypstError) as exc:
+        # compile error, unreadable PDF, or failed check
         print(f"SPIKE FAIL: {exc!r}", file=sys.stderr)
         OUT.unlink(missing_ok=True)
         return 1

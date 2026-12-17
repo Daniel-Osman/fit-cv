@@ -1,15 +1,29 @@
-# Minimal M1-1 spike environment (no package yet).
-# M1-2 extends this file: flip packaging metadata (remove [tool.uv] package=false,
-# add build-system + src/ package) while preserving the locked typst/pypdf versions.
+# fit-cv project metadata. Started as the M1-1 spike env; M1-2 flipped it to a
+# src-layout package while preserving the locked typst/pypdf versions.
+# NOTE (M1-2): no [project.scripts] `fit-cv` entry point yet — deliberate deferral;
+# cli.py and the console script land in M1-4 (CLI shell).
 [project]
 name = "fit-cv"
 version = "0.1.0"
-description = "fit-cv spike environment (M1-1); full scaffold lands in M1-2"
+description = "Evidence-grounded resume compiler (local-first Python CLI)"
 requires-python = ">=3.12"
 dependencies = [
+    "pydantic-ai-slim[google]>=2,<3",
+    "pydantic>=2,<3",
+    "typer",
+    "rich",
+    "httpx",
+    "trafilatura",
+    "PyYAML",
     "typst==0.15.2",
-    "pypdf",
+    "pypdf==7.4.0",
+    "pytest",
+    "ruff",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fit_cv"]
