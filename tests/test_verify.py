@@ -9,6 +9,8 @@ Public API under test:
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from pydantic import ValidationError
 
@@ -646,6 +648,10 @@ def _violations_text(audit):
     return "\n".join(audit.violations)
 
 
+def _names_token(text, token):
+    return re.search(rf"\b{re.escape(token)}\b", text.casefold()) is not None
+
+
 def _two_employer_profile():
     from fit_cv.models import (
         CareerProfile,
@@ -881,7 +887,9 @@ def test_verify_e004_claim_naming_different_profile_employer_rejected():
     assert "E004:" in _violations_text(audit)
 
 
-def test_verify_e004_claim_naming_own_employer_passes():
+def test_verify_e004_claim_naming_own_employer_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive, now rejection lock (first miss: at).
     verify_cv = _verify_api()
     profile = _two_employer_profile()
     cv = _tailored_cv(
@@ -900,8 +908,14 @@ def test_verify_e004_claim_naming_own_employer_passes():
         approved_evidence_ids=("fact_ev_a",),
     )
 
-    assert audit.passed is True
-    assert "E004:" not in _violations_text(audit)
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"own-employer claim must fail pure containment, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert _names_token(text, "at"), (
+        f"E004 must name the first non-embedding token 'at', got {audit.violations!r}"
+    )
 
 
 def test_verify_e005_claim_with_changed_date_rejected():
@@ -1184,7 +1198,9 @@ def test_verify_e004_metric_preserving_claim_without_invented_org_passes():
     assert "E004:" not in _violations_text(audit)
 
 
-def test_verify_e004_assisted_claim_naming_own_employer_passes():
+def test_verify_e004_assisted_claim_naming_own_employer_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive, now rejection lock (first miss: with).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1203,8 +1219,14 @@ def test_verify_e004_assisted_claim_naming_own_employer_passes():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True
-    assert "E004:" not in _violations_text(audit)
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"own-employer rewrite must fail pure containment, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert _names_token(text, "with"), (
+        f"E004 must name the first non-embedding token 'with', got {audit.violations!r}"
+    )
 
 
 def test_verify_e004_sentence_initial_capitalized_word_not_flagged():
@@ -1230,7 +1252,9 @@ def test_verify_e004_sentence_initial_capitalized_word_not_flagged():
     assert "E004:" not in _violations_text(audit)
 
 
-def test_verify_e004_pronoun_i_mid_sentence_passes():
+def test_verify_e004_pronoun_i_mid_sentence_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive, now rejection lock (first miss: with).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1249,8 +1273,14 @@ def test_verify_e004_pronoun_i_mid_sentence_passes():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True
-    assert "E004:" not in _violations_text(audit)
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"mid-sentence pronoun claim must fail pure containment, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert _names_token(text, "with"), (
+        f"E004 must name the first non-embedding token 'with', got {audit.violations!r}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1394,9 +1424,10 @@ def test_verify_e004_sentence_initial_capitalized_run_invented_employer_rejected
     assert "E003:" not in text
 
 
-def test_verify_e004_whitelisted_token_after_with_passes():
-    # "Python" is whitelisted via the profile skill name ("Python") in
-    # _metric_profile, not via the fact text.
+def test_verify_e004_whitelisted_token_after_with_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive (Python is profile-whitelisted), now
+    # rejection lock (first miss: with).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1415,13 +1446,19 @@ def test_verify_e004_whitelisted_token_after_with_passes():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        f"whitelisted token after preposition must pass, got {audit.violations!r}"
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"whitelisted token after with must fail pure containment, got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert _names_token(text, "with"), (
+        f"E004 must name the first non-embedding token 'with', got {audit.violations!r}"
+    )
 
 
-def test_verify_e004_numeric_token_after_preposition_skips_occurrence():
+def test_verify_e004_numeric_token_after_preposition_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive, now rejection lock (first miss: for).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1440,10 +1477,14 @@ def test_verify_e004_numeric_token_after_preposition_skips_occurrence():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        f"numeric token after preposition must not be flagged, got {audit.violations!r}"
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"numeric token after preposition must fail pure containment, got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert _names_token(text, "for"), (
+        f"E004 must name the first non-embedding token 'for', got {audit.violations!r}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1540,8 +1581,9 @@ def test_verify_e004_hired_by_invented_employer_boundary_control_rejected():
     assert "E004:" in _violations_text(audit)
 
 
-def test_verify_e004_joined_generic_head_team_passes():
-    # Generic-head exemption: no specific employer is named after "Joined the".
+def test_verify_e004_joined_generic_head_team_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive, now rejection lock (first miss: with).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1560,10 +1602,14 @@ def test_verify_e004_joined_generic_head_team_passes():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        f"joined + generic head must pass, got {audit.violations!r}"
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"generic-head claim must fail pure containment, got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert _names_token(text, "with"), (
+        f"E004 must name the first non-embedding token 'with', got {audit.violations!r}"
+    )
 
 
 def test_verify_e004_joined_invented_employer_modifier_before_generic_head_rejected():
@@ -1593,7 +1639,9 @@ def test_verify_e004_joined_invented_employer_modifier_before_generic_head_rejec
     assert "E004:" in _violations_text(audit)
 
 
-def test_verify_e004_joined_own_employer_passes():
+def test_verify_e004_joined_own_employer_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive, now rejection lock (first miss: at).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1612,10 +1660,14 @@ def test_verify_e004_joined_own_employer_passes():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        f"joined + own profile employer must pass, got {audit.violations!r}"
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"own profile employer claim must fail pure containment, got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert _names_token(text, "at"), (
+        f"E004 must name the first non-embedding token 'at', got {audit.violations!r}"
+    )
 
 
 def test_verify_e004_joined_article_invented_employer_rejected():
@@ -1904,7 +1956,9 @@ def test_verify_e004_sentence_span_continues_past_conjunction_after_content():
     assert "E003:" not in text
 
 
-def test_verify_e004_duration_and_numeric_tokens_continue_sentence_span_passes():
+def test_verify_e004_duration_and_numeric_tokens_continue_sentence_span_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive, now rejection lock (first miss: for).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1923,11 +1977,15 @@ def test_verify_e004_duration_and_numeric_tokens_continue_sentence_span_passes()
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        "numeric token, duration unit, and own employer in the sentence span "
-        f"must pass, got {audit.violations!r}"
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "duration and own-employer claim must fail pure containment, "
+        f"got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert _names_token(text, "for"), (
+        f"E004 must name the first non-embedding token 'for', got {audit.violations!r}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1970,10 +2028,9 @@ def test_verify_e004_second_sentence_invented_employer_rejected():
     assert "brackenforge" in text
 
 
-def test_verify_e004_skip_set_words_whitelisted_content_passes():
-    # Skip-set function words (preposition "with", conjunction "and") plus
-    # whitelisted content tokens only: the universal scan must not flag any
-    # token, and metrics stay safe against fact_rest.
+def test_verify_e004_skip_set_words_whitelisted_content_now_rejected():
+    # Superseded under Daniel's pure-containment decision (round-2i waiver
+    # #8): formerly allowance positive, now rejection lock (first miss: with).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1992,10 +2049,14 @@ def test_verify_e004_skip_set_words_whitelisted_content_passes():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        f"skip-set-only rewrite must pass verification, got {audit.violations!r}"
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"skip-set-only rewrite must fail pure containment, got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert _names_token(text, "with"), (
+        f"E004 must name the first non-embedding token 'with', got {audit.violations!r}"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -2162,3 +2223,65 @@ def test_verify_e004_shipped_action_verb_invented_rejected():
     )
     assert "E004:" in text
     assert "shipped" in text.casefold()
+
+
+# ---------------------------------------------------------------------------
+# 20. M3 milestone round-2i fix: E004 pure token containment (Daniel A(i),
+# waiver #8). Contract: frozen spec.md:489 (assisted mode must not introduce
+# new employers), :502 (E004 employer names remain unchanged); spec 05 rule
+# table. A claim's token sequence must embed in order in its evidence facts.
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_without_negation_invented_rejected():
+    # Confirmation-7 holdout: "without FastAPI" contradicts the fact's
+    # "using FastAPI"; word allowance alone must not pass a non-embedded claim.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs without FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"negated fact claim must fail containment verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "without" in text.casefold()
+
+
+def test_verify_e004_fact_subsequence_deletion_passes():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        f"deletion-only fact subsequence must pass verification, got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)

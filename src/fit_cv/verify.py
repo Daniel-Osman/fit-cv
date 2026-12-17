@@ -87,6 +87,25 @@ Recorded rule choices (spec 05 leaves these to the engine):
   untouched; the round-2g duplicate-id payload literal now references
   the aligned constant). Residual: employers asserted only with
   remaining skip-set words (e.g. generic heads) stay unexamined.
+  Round-2i extension (Daniel pure-containment waiver #8): the universal
+  whitelist scan is superseded by PURE SUBSEQUENCE CONTAINMENT — a
+  resolved-evidence claim's token sequence (reading-order ``_WORD_RE`` /
+  ``_NUMBER_RE`` merge, casefolded, possessive stripped, numerics
+  comma-normalized) must embed in-order in the concatenation of its
+  evidence facts' token sequences (``evidence_ids`` order), with NO
+  exemptions (variant (i); the articles-exempt variant was
+  break-identical in simulation). Every greedily-unmatched token is
+  named in the E004 violation (message shape unchanged). The
+  capitalized/pair checks are subsumed (a token they flag is
+  non-whitelisted, hence absent from the fact, hence unmatched) and
+  removed with their whitelist; the known-other-employer check stays
+  (employer identity is not expressible by embedding). Recorded
+  consequence: assisted rewrites are fact-subsequence-only — deletions
+  pass, added words never do, including profile-whitelisted employer
+  names absent from the fact (``FAITHFUL_REST_TEXT`` aligned to
+  fact-verbatim; 9 allowance probes superseded into rejection locks).
+  Residual: none under the frozen claim shape — any token not in the
+  evidence facts in order fails.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -98,7 +117,6 @@ Recorded rule choices (spec 05 leaves these to the engine):
 
 from __future__ import annotations
 
-import itertools
 import re
 from collections.abc import Iterable
 
@@ -130,128 +148,38 @@ def _number_values(text: str) -> set[float]:
 _WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[-'’][A-Za-z0-9]+)*")
 
 
-def _word_tokens(text: str) -> list[str]:
-    return _WORD_RE.findall(text)
+def _sequence_tokens(text: str) -> list[tuple[str, str]]:
+    """Reading-order ``(normalized, display)`` tokens for containment.
 
-
-def _is_sentence_initial(text: str, start: int) -> bool:
-    prefix = text[:start].rstrip().rstrip("\"'“‘([{")
-    return not prefix or prefix[-1] in ".!?"
+    Non-overlapping merge of ``_WORD_RE`` and ``_NUMBER_RE`` matches by
+    start offset (earliest start wins; on an alphanumeric token like
+    ``p99`` the word match starts first and the inner number match is
+    dropped). Words: possessive stripped, casefolded for matching.
+    Numbers: commas removed (``1,000`` == ``1000``).
+    """
+    matches = [(m.start(), m.end(), m.group(0), True) for m in _WORD_RE.finditer(text)]
+    matches += [
+        (m.start(), m.end(), m.group(0), False) for m in _NUMBER_RE.finditer(text)
+    ]
+    matches.sort(key=lambda item: (item[0], -(item[1] - item[0])))
+    tokens: list[tuple[str, str]] = []
+    covered_end = -1
+    for start, end, raw, is_word in matches:
+        if start < covered_end:
+            continue
+        covered_end = end
+        if is_word:
+            display = _POSSESSIVE_RE.sub("", raw)
+            tokens.append((display.casefold(), display))
+        else:
+            tokens.append((raw.replace(",", ""), raw))
+    return tokens
 
 
 _POSSESSIVE_RE = re.compile(r"['’]s$", re.IGNORECASE)
-_ARTICLES = {"a", "an", "the"}
-_GENERIC_HEADS = {"team", "company", "group", "firm", "organization", "organisation"}
-_DURATION_UNITS = {
-    "year",
-    "years",
-    "month",
-    "months",
-    "week",
-    "weeks",
-    "day",
-    "days",
-    "hour",
-    "hours",
-}
-# Round-2f (universal token scan, Daniel waiver #5): every token of a
-# resolved-evidence claim is examined; tokens in these closed skip sets
-# (plus numerics, which _WORD_RE never matches) are never flagged, every
-# other token must whitelist-match. (CLAIM_VERBS emptied round-2h, #7.)
-_CONJUNCTION_WORDS = {"and", "or", "but", "nor", "yet", "so"}
-_PREPOSITION_WORDS = {
-    "at",
-    "for",
-    "with",
-    "by",
-    "in",
-    "on",
-    "of",
-    "to",
-    "from",
-    "over",
-    "under",
-    "after",
-    "before",
-    "during",
-    "between",
-    "into",
-    "upon",
-    "about",
-    "against",
-    "within",
-    "without",
-    "across",
-    "behind",
-    "beyond",
-    "through",
-    "per",
-    "via",
-    "as",
-    "than",
-}
-_PRONOUN_WORDS = {
-    "i",
-    "me",
-    "my",
-    "we",
-    "our",
-    "you",
-    "your",
-    "he",
-    "she",
-    "it",
-    "they",
-    "them",
-    "their",
-    "his",
-    "her",
-    "its",
-    "who",
-    "whom",
-    "whose",
-    "which",
-    "that",
-    "this",
-    "these",
-    "those",
-}
-_COPULA_AUX_WORDS = {
-    "is",
-    "am",
-    "are",
-    "was",
-    "were",
-    "be",
-    "been",
-    "being",
-    "has",
-    "have",
-    "had",
-    "do",
-    "does",
-    "did",
-    "will",
-    "would",
-    "can",
-    "could",
-    "shall",
-    "should",
-    "may",
-    "might",
-    "must",
-}
-# Round-2h (Daniel waiver #7): CLAIM_VERBS emptied — no verb skip set
-# remains; verb tokens are whitelist-or-flag like any content token.
-_UNIVERSAL_SKIP_TOKENS = (
-    _ARTICLES
-    | _CONJUNCTION_WORDS
-    | _PREPOSITION_WORDS
-    | _PRONOUN_WORDS
-    | _COPULA_AUX_WORDS
-    | _DURATION_UNITS
-    | _GENERIC_HEADS
-)
+# Round-2i (Daniel waiver #8): the round-2f/2h universal-scan skip sets
+# are removed with the scan — pure subsequence containment (see the E004
+# block) has no exemptions.
 
 
 def verify_cv(
@@ -293,49 +221,6 @@ def verify_cv(
 
     profile_skill_ids = {skill.id for skill in profile.skills}
     all_employers = {experience.company for experience in profile.experience}
-    # E004 invented-proper-noun whitelist (profile side, casefolded tokens):
-    # every employer/role, professional title, skill name/alias, project
-    # name, and education/certification/language proper nouns. Per-claim
-    # evidence fact tokens are added in the claim loop.
-    profile_proper_tokens: set[str] = set()
-    for experience in profile.experience:
-        profile_proper_tokens |= {
-            token.casefold() for token in _word_tokens(experience.company)
-        }
-        profile_proper_tokens |= {
-            token.casefold() for token in _word_tokens(experience.role)
-        }
-    for title in profile.professional_titles:
-        profile_proper_tokens |= {token.casefold() for token in _word_tokens(title)}
-    for skill in profile.skills:
-        profile_proper_tokens |= {
-            token.casefold() for token in _word_tokens(skill.name)
-        }
-        for alias in skill.aliases:
-            profile_proper_tokens |= {token.casefold() for token in _word_tokens(alias)}
-    for project in profile.projects:
-        profile_proper_tokens |= {
-            token.casefold() for token in _word_tokens(project.name)
-        }
-    for education in profile.education:
-        profile_proper_tokens |= {
-            token.casefold() for token in _word_tokens(education.institution)
-        }
-        profile_proper_tokens |= {
-            token.casefold() for token in _word_tokens(education.qualification)
-        }
-    for certification in profile.certifications:
-        profile_proper_tokens |= {
-            token.casefold() for token in _word_tokens(certification.name)
-        }
-        if certification.issuer:
-            profile_proper_tokens |= {
-                token.casefold() for token in _word_tokens(certification.issuer)
-            }
-    for language in profile.languages:
-        profile_proper_tokens |= {
-            token.casefold() for token in _word_tokens(language.name)
-        }
     approved = set(approved_evidence_ids)
     violations: list[str] = []
 
@@ -417,68 +302,36 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun, M3 round-2/2b/2c/2d/2e extensions; the
-        # trigger-span loop is superseded round-2f, Daniel waiver #5): (a) a
-        # capitalized token that is not sentence-initial, not the pronoun
-        # "I", and not whitelisted is an invented name; (b) UNIVERSAL scan —
-        # every _WORD_RE token of the claim (all sentences; numerics never
-        # match _WORD_RE) whose casefold (possessive 's stripped) is outside
-        # the closed skip sets (_UNIVERSAL_SKIP_TOKENS: articles,
-        # conjunctions, prepositions, pronouns, copulas/auxiliaries,
-        # duration units, generic heads) must whitelist-match
-        # or E004 fires — this subsumes most of (a)/(c) for non-skip tokens,
-        # which are kept because they still flag capitalized skip-word
-        # names; so "at novalume", "Joined vellumworks …", "Joined the firm
-        # sablemesh …", "at 3 lanternworks", and "The employer was
-        # brackenforge." cannot slip past any detector; (c) a
-        # sentence-initial consecutive pair of capitalized tokens both
-        # non-whitelisted is an invented name at sentence start. Whitelist =
-        # evidence fact tokens (incl. numeric) + profile proper tokens +
-        # parent names. Spec.md:489 prohibits new employers. Conservative
-        # direction: a false positive only degrades assisted to strict
-        # fallback, it never passes a rewrite.
+        # E004 (invented proper noun; pure subsequence containment,
+        # round-2i, Daniel waiver #8 — supersedes the round-2f..2h
+        # universal whitelist scan): the claim's token sequence
+        # (_sequence_tokens: reading-order _WORD_RE/_NUMBER_RE merge,
+        # casefolded, possessive stripped, numerics comma-normalized)
+        # must embed in-order in the concatenation of its resolved
+        # evidence facts' token sequences (evidence_ids order) with NO
+        # exemptions; every greedily-unmatched token is named below, so
+        # "Built 3 REST APIs without FastAPI." fails against "using
+        # FastAPI" evidence and all round-2 employer/verb variants stay
+        # rejected. The former capitalized/pair checks are subsumed (a
+        # token they flag is non-whitelisted, hence absent from the
+        # fact, hence unmatched) and removed; the known-employer check
+        # above stays (employer identity is not expressible by
+        # embedding). Spec.md:489 prohibits new employers. Conservative
+        # direction unchanged: a false positive only degrades assisted
+        # to strict fallback, it never passes a rewrite.
         if resolved_facts:
-            whitelist = set(profile_proper_tokens)
-            for fact in resolved_facts:
-                whitelist |= {token.casefold() for token in _word_tokens(fact.text)}
-                whitelist |= {
-                    match.group(0).casefold()
-                    for match in _NUMBER_RE.finditer(fact.text)
-                }
-                parent = parent_by_fact_id[fact.id]
-                parent_name = (
-                    parent.company if isinstance(parent, Experience) else parent.name
-                )
-                whitelist |= {token.casefold() for token in _word_tokens(parent_name)}
-
-            word_matches = list(_WORD_RE.finditer(claim.text))
-            invented: set[str] = {
-                match.group(0)
-                for match in word_matches
-                if match.group(0)[0].isupper()
-                and match.group(0) != "I"
-                and match.group(0).casefold() not in whitelist
-                and not _is_sentence_initial(claim.text, match.start())
-            }
-
-            for match in word_matches:
-                stripped = _POSSESSIVE_RE.sub("", match.group(0))
-                folded = stripped.casefold()
-                if folded in _UNIVERSAL_SKIP_TOKENS:
-                    continue
-                if folded not in whitelist:
-                    invented.add(stripped)
-
-            for first, second in itertools.pairwise(word_matches):
-                if (
-                    _is_sentence_initial(claim.text, first.start())
-                    and first.group(0)[0].isupper()
-                    and second.group(0)[0].isupper()
-                    and not claim.text[first.end() : second.start()].strip()
-                    and first.group(0).casefold() not in whitelist
-                    and second.group(0).casefold() not in whitelist
-                ):
-                    invented.update({first.group(0), second.group(0)})
+            target = [
+                normalized
+                for fact in resolved_facts
+                for normalized, _display in _sequence_tokens(fact.text)
+            ]
+            invented: set[str] = set()
+            cursor = 0
+            for normalized, display in _sequence_tokens(claim.text):
+                try:
+                    cursor = target.index(normalized, cursor) + 1
+                except ValueError:
+                    invented.add(display)
 
             if invented:
                 violations.append(
