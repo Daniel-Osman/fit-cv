@@ -1721,3 +1721,219 @@ def test_m2_4_match_requirements_is_deterministic():
     second = matching.match_requirements(profile, spec)
 
     assert first == second
+
+
+# ---------------------------------------------------------------------------
+# M2 round-2 — token-boundary phrase containment (bug retrofit) — locked tests
+# ---------------------------------------------------------------------------
+#
+# Frozen spec.md §7 FR-04 requires exact or explicitly mapped requirement
+# matches. Phrase containment must not match inside a larger word: "SQL" does
+# not match "NoSQL", and a fact tag does not match inside a word. Both twins
+# (skill/alias containment and fact-tag overlap) delimit on token boundaries
+# (no flanking alphanumeric characters); start/end of text, punctuation and
+# collapsed whitespace remain valid boundaries, and multiword phrases work.
+
+
+def _boundary_tag_profile(tag, *, fact_id="fact_boundary_tag"):
+    """Minimal profile: an unrelated Python skill and one fact tagged *tag*."""
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Taylor Quinn", email="taylor.quinn@example.test"),
+        skills=[Skill(id="skill_python", name="Python", aliases=[])],
+        experience=[
+            Experience(
+                id="exp_boundary",
+                role="Analyst",
+                company="Northwind Robotics",
+                start_date="2020-01",
+                end_date="2025-01",
+                achievements=[
+                    EvidenceFact(
+                        id=fact_id,
+                        text="Maintained reporting deliverables",
+                        tags=[tag],
+                    ),
+                    EvidenceFact(
+                        id="fact_boundary_python",
+                        text="Wrote Python tooling",
+                        skill_ids=["skill_python"],
+                    ),
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def _boundary_multiword_alias_profile():
+    """Minimal profile whose only skill is reached through a multiword alias."""
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Morgan Reyes", email="morgan.reyes@example.test"),
+        skills=[Skill(id="skill_ml", name="ML", aliases=["machine learning"])],
+        experience=[
+            Experience(
+                id="exp_alias",
+                role="Data Engineer",
+                company="Northwind Robotics",
+                start_date="2020-01",
+                end_date="2025-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_ml",
+                        text="Shipped machine learning pipelines",
+                        skill_ids=["skill_ml"],
+                    )
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def test_boundary_nosql_does_not_match_sql_skill_or_credit_score():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_nosql",
+                "NoSQL experience required",
+                category="technical_skill",
+                priority="mandatory",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", (
+        "SQL inside NoSQL is a different word and must not match the SQL skill"
+    )
+    assert match.evidence_ids == []
+    assert fit.mandatory_gaps == ["req_nosql"]
+    assert fit.score == 0.0, "a boundary-rejected requirement credits no score"
+    assert fit.coverage == 0.0
+
+
+def test_boundary_tag_sql_does_not_match_inside_nosql():
+    matching = _matching_module()
+    profile = _boundary_tag_profile("sql")
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_tag_nosql",
+                "NoSQL databases experience",
+                category="responsibility",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", (
+        "a fact tag must not match inside a larger word (sql inside NoSQL)"
+    )
+    assert match.evidence_ids == []
+    assert fit.mandatory_gaps == []
+
+
+def test_boundary_tag_api_does_not_match_inside_capital():
+    matching = _matching_module()
+    profile = _boundary_tag_profile("api")
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_tag_capital",
+                "Capital markets experience preferred",
+                category="preferred_qualification",
+                priority="preferred",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", (
+        "a fact tag must not match inside a larger word (api inside Capital)"
+    )
+    assert match.evidence_ids == []
+    assert fit.mandatory_gaps == []
+
+
+def test_boundary_skill_at_start_of_description_still_matches():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec([_m24_requirement("req_start", "Python required for analytics")])
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_python"]
+
+
+def test_boundary_skill_at_end_of_description_still_matches():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec([_m24_requirement("req_end", "Build services with Python")])
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_python"]
+
+
+@pytest.mark.parametrize(
+    "description",
+    ["Strong SQL, plus dashboards", "Strong SQL."],
+)
+def test_boundary_punctuation_flanked_skill_still_matches(description):
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec([_m24_requirement("req_punct", description)])
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_sql"]
+
+
+def test_boundary_multiword_alias_irregular_whitespace_still_matches():
+    matching = _matching_module()
+    profile = _boundary_multiword_alias_profile()
+    spec = _m24_spec([_m24_requirement("req_alias_ml", "Machine   Learning role")])
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "matched"
+    assert match.evidence_ids == ["fact_ml"]

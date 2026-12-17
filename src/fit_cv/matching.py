@@ -10,10 +10,12 @@ requirement, in JobSpec order):
   minimum years bound (``8+ years`` / ``at least 5 years`` / ``minimum 10
   years``) exceeding the profile's total experience date-span in months.
   Mere absence is never ``unmet``.
-- ``matched``: a profile skill name/alias appears in the description and a
-  fact references that skill.
+- ``matched``: a profile skill name/alias appears in the description as a
+  delimited phrase and a fact references that skill.
 - ``partial`` (adopted Q-01): no skill match, but a fact tag appears in the
-  description — carries those fact ids and a tag/metadata reason.
+  description as a delimited phrase — carries those fact ids and a
+  tag/metadata reason. (Delimited = not flanked by alphanumerics; see
+  ``_contains_phrase``.)
 - ``unknown``: no deterministic support (evidence is never fabricated).
 
 Scoring (adopted Q-02): ``CATEGORY_WEIGHTS`` is the one named constant
@@ -55,6 +57,20 @@ _AT_LEAST_YEARS_RE = re.compile(r"(?:at least|minimum)\s+(\d+)\s*years?", re.IGN
 
 def _normalize(text: str) -> str:
     return " ".join(text.casefold().split())
+
+
+def _contains_phrase(normalized_description: str, normalized_needle: str) -> bool:
+    """True if the needle occurs delimited by non-alphanumeric boundaries.
+
+    Both twins (skill/alias match and fact-tag overlap) use this one helper:
+    containment on normalized text, but an occurrence flanked by [a-z0-9]
+    does not count — "sql" inside "nosql" is a different word (spec.md 410:
+    exact or explicitly mapped matches only).
+    """
+    if not normalized_needle:
+        return False
+    pattern = rf"(?<![a-z0-9]){re.escape(normalized_needle)}(?![a-z0-9])"
+    return re.search(pattern, normalized_description) is not None
 
 
 def _month_index(yyyymm: str) -> int:
@@ -130,7 +146,10 @@ def match_requirements(profile: CareerProfile, job_spec: JobSpec) -> FitScore:
         matched: RequirementMatch | None = None
         for skill in profile.skills:
             names = [skill.name, *skill.aliases]
-            if any(_normalize(name) in normalized_description for name in names):
+            if any(
+                _contains_phrase(normalized_description, _normalize(name))
+                for name in names
+            ):
                 evidence_ids = facts_by_skill.get(skill.id, [])
                 if evidence_ids:
                     matched = RequirementMatch(
@@ -148,7 +167,7 @@ def match_requirements(profile: CareerProfile, job_spec: JobSpec) -> FitScore:
         matched_tag = ""
         for fact in facts:
             for tag in fact.tags:
-                if _normalize(tag) in normalized_description:
+                if _contains_phrase(normalized_description, _normalize(tag)):
                     partial_facts.append(fact.id)
                     matched_tag = tag
                     break

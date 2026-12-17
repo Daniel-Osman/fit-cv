@@ -36,11 +36,13 @@ M2-4 matching/scoring/ranking done 2026-12-17 (uncommitted): `src/fit_cv/matchin
 
 M2-5 score CLI done 2026-12-17 (uncommitted): `fit-cv score` wired in `cli.py` (profile → ingest → extract → match → reproducible report; exits 0/2/3/4/7). Locked tests RED first (`test_score.py` new + `test_cli.py` re-signed, one help pin), then GREEN 18/18 both files (full suite 146/146); both ruff gates exit 0; two-run probe byte-identical; evidence in `tasks/todo.md`. M2 implementation complete pending milestone review.
 
+M2 milestone round-2 revision done 2026-12-17 (uncommitted): reviewer FAIL fix — token-boundary phrase containment (one `_contains_phrase` helper for both the skill/alias and fact-tag twins) so "SQL" no longer matches inside "NoSQL" (spec.md:410). Locked tests RED first (3 boundary negatives), then GREEN 99/99 in `test_matching.py` (full suite 154/154); both ruff gates exit 0; reviewer probe reproduced (unknown + mandatory gap + score 0.0); evidence addendum in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M2 milestone review (M2-1..M2-5 done thereafter under the approved full M2–M5 ledger, commit `0f29ad2`; M2-5 re-sign caution discharged via test-engineer — see `tasks/todo.md` evidence).
+M2 milestone re-review, round 2 (same fresh Sol reviewer): M2-1..M2-5 done under the approved full M2–M5 ledger (commit `0f29ad2`); round-2 boundary fix above — see `tasks/todo.md` evidence.
 
 ## Verified
 
