@@ -1,12 +1,16 @@
-"""fit-cv command line shell (M1-4; contract docs/specs/08-...md).
+"""fit-cv command line shell (M1-4 + M2-5 + M4-3; contract
+docs/specs/08-...md).
 
 Typer app with the five spec.md §8.1 commands: ``score`` is wired (M2-5:
-resolve config → load profile → ingest → extract → match → report); the
-other four resolve configuration (CLI > env > defaults, spec.md §8.4) and
-print stub previews — no file writes yet (those land in M4). Terminal output
-carries a TEXT status label on every line ([stub] / error:) so colour is
-never the sole status indicator (spec.md §13). Invalid configuration exits
-2 (spec.md §8.3); typer's own option errors also exit 2 and are left alone.
+resolve config → load profile → ingest → extract → match → report),
+``apply`` and ``verify`` are wired (M4-3: pipeline sequences the stages,
+this module only resolves config, maps typed errors to spec 08 exits
+0-7, prompts the assisted approver, and prints status lines), and
+``init``/``eval`` remain preview stubs resolving configuration
+(CLI > env > defaults, spec.md §8.4). Terminal output carries a TEXT
+status label on every line ([stub] / error:) so colour is never the
+sole status indicator (spec.md §13). Invalid configuration exits 2
+(spec.md §8.3); typer's own option errors also exit 2 and are left alone.
 """
 
 from __future__ import annotations
@@ -15,13 +19,23 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+import typst
 from rich.console import Console
 
 from fit_cv.config import ConfigError, Settings, resolve_settings
 from fit_cv.ingest import IngestError, ingest_source
 from fit_cv.llm import AiError, BudgetError, extract_job_requirements
 from fit_cv.matching import match_requirements
+from fit_cv.pipeline import (
+    AssistedAuditError,
+    PipelineAuditError,
+    RunDirError,
+    RunHashMismatchError,
+    run_apply,
+    verify_run_dir,
+)
 from fit_cv.profile import ProfileError, load_profile
+from fit_cv.render import PdfVerificationError, RenderOverflowError
 
 # markup=False: labels like [stub] are literal text, never rich style tags.
 console = Console(markup=False)
@@ -29,8 +43,8 @@ err_console = Console(stderr=True, markup=False)
 
 app = typer.Typer(
     add_completion=False,
-    help="fit-cv — evidence-grounded resume compiler. score is wired; the "
-    "other commands are stubs that resolve config and preview.",
+    help="fit-cv — evidence-grounded resume compiler. score, apply and "
+    "verify are wired; init and eval are config-resolving previews.",
 )
 
 
@@ -43,9 +57,7 @@ def _resolve(**overrides) -> Settings:
 
 
 def _preview(title: str, settings: Settings, extra: list[str]) -> None:
-    console.print(
-        f"[stub] {title} — no pipeline yet (M1-4 shell, preview only, nothing written)"
-    )
+    console.print(f"[stub] {title} — preview only, nothing written")
     console.print(f"  mode={settings.mode}")
     console.print(f"  model={settings.model}")
     console.print(f"  profile={settings.profile}")
@@ -137,6 +149,17 @@ def score(
     console.print(f"Mandatory gaps: {gaps}", soft_wrap=True)
 
 
+def _terminal_approver(pairs) -> bool:
+    """CLI assisted approver: show each pair, default No, never auto-approve."""
+    for original, proposed in pairs:
+        console.print(f"original: {original.text}", soft_wrap=True)
+        console.print(f"proposed: {proposed.text}", soft_wrap=True)
+    try:
+        return typer.confirm("Approve assisted rewrites?", default=False)
+    except typer.Abort:
+        return False
+
+
 @app.command()
 def apply(
     source: str = typer.Argument(
@@ -163,28 +186,92 @@ def apply(
         typer.Option("--output", help="Output destination directory."),
     ] = None,
 ) -> None:
-    """Generate and verify a resume (stub preview)."""
+    """Generate and verify a resume, publishing one isolated run directory."""
     settings = _resolve(
         mode=mode, model=model, profile=profile, output=output, max_cost=max_cost
     )
-    _preview(
-        "apply",
-        settings,
-        [
-            f"source={source}",
-            f"dry_run={dry_run}",
-            f"max_cost_usd={settings.max_cost_usd}",
-        ],
-    )
+    try:
+        career_profile = load_profile(settings.profile)
+    except ProfileError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    if dry_run:
+        console.print("dry-run: no artifacts written")
+        console.print(f"  mode={settings.mode}")
+        console.print(f"  model={settings.model}")
+        console.print(f"  profile={settings.profile}")
+        console.print(f"  output={settings.output}")
+        console.print(f"  source={source}")
+        return
+    try:
+        result = run_apply(
+            career_profile,
+            source,
+            mode=settings.mode,
+            approver=_terminal_approver if settings.mode == "assisted" else None,
+            settings=settings,
+            output_dir=settings.output,
+            profile_path=settings.profile,
+        )
+    except BudgetError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(7) from exc
+    except AiError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(4) from exc
+    except (PipelineAuditError, AssistedAuditError) as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(5) from exc
+    except (RenderOverflowError, PdfVerificationError, typst.TypstError) as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(6) from exc
+    except IngestError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(3) from exc
+    except ProfileError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    except Exception:  # noqa: BLE001 - exit 1 is the spec-08 catch-all
+        err_console.print("error: unexpected application error")
+        raise typer.Exit(1) from None
+    console.print(f"run: {result.run_dir}", soft_wrap=True)
+    if result.report.status == "assisted-reviewed":
+        console.print(
+            "status: assisted-reviewed (structurally validated + human-reviewed)",
+            soft_wrap=True,
+        )
+    else:
+        console.print(f"status: {result.report.status}", soft_wrap=True)
 
 
 @app.command()
 def verify(
     run_dir: str = typer.Argument(..., help="Previous run directory to revalidate."),
 ) -> None:
-    """Revalidate previous output (stub preview)."""
-    settings = _resolve()
-    _preview("verify", settings, [f"run_dir={run_dir}"])
+    """Revalidate a previous run directory against its stored hashes."""
+    _resolve()
+    try:
+        report = verify_run_dir(run_dir)
+    except RunDirError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    except RunHashMismatchError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(5) from exc
+    except PdfVerificationError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(6) from exc
+    except ProfileError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    console.print(f"verify: ok {run_dir}", soft_wrap=True)
+    if report.status == "assisted-reviewed":
+        console.print(
+            "status: assisted-reviewed (structurally validated + human-reviewed)",
+            soft_wrap=True,
+        )
+    else:
+        console.print(f"status: {report.status}", soft_wrap=True)
 
 
 @app.command()

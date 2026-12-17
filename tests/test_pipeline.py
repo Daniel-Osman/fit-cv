@@ -1879,3 +1879,383 @@ def test_assemble_assisted_sign_flip_triggers_corrective_then_faithful():
     assert audit.passed is True
     assert audit.review_status == "assisted-reviewed"
     assert audit.warnings == []
+
+
+# ---------------------------------------------------------------------------
+# M4-3 run_apply + verify_run_dir (spec 08; RunReport spec.md §6.2; FR-10)
+# ---------------------------------------------------------------------------
+
+
+def _apply_api():
+    """Import the M4-3 pipeline surface lazily (same seam for all cases)."""
+    from fit_cv import pipeline
+
+    return pipeline
+
+
+def _apply_settings(tmp_path, **overrides):
+    from pathlib import Path
+
+    from fit_cv.config import Settings
+
+    values = {
+        "model": "fake:test",
+        "profile": Path("profile.yaml"),
+        "output": tmp_path / "out",
+        "mode": "strict",
+        "max_requests": 3,
+        "max_retries": 1,
+        "timeout_seconds": 30,
+        "max_cost_usd": 0.05,
+    }
+    values.update(overrides)
+    return Settings(**values)
+
+
+def _expected_run_identity(profile_path, source_bytes, title="Backend Developer"):
+    import hashlib
+    import re
+
+    profile_hash = hashlib.sha256(profile_path.read_bytes()).hexdigest()
+    source_hash = hashlib.sha256(source_bytes).hexdigest()
+    slug = re.sub(r"[^a-z0-9]+", "-", title.casefold()).strip("-")[:40] or "job"
+    hash8 = hashlib.sha256(f"{profile_hash}:{source_hash}".encode()).hexdigest()[:8]
+    return f"{slug}-{hash8}", profile_hash, source_hash
+
+
+def _assert_nothing_published(out_dir, root):
+    if out_dir.exists():
+        entries = list(out_dir.iterdir())
+        assert entries == [], f"failed run must publish nothing, found {entries}"
+    leftovers = sorted(root.rglob(".fit-cv-staging-*"))
+    assert leftovers == [], f"failed run left staging directories: {leftovers}"
+
+
+def _write_apply_profile(tmp_path):
+    import yaml
+
+    profile = _profile()
+    profile_path = tmp_path / "profile.yaml"
+    profile_path.write_text(
+        yaml.safe_dump(profile.model_dump(mode="json")), encoding="utf-8"
+    )
+    return profile, profile_path
+
+
+def _publish_strict_run(tmp_path):
+    profile, profile_path = _write_apply_profile(tmp_path)
+    out_dir = tmp_path / "out"
+    settings = _apply_settings(
+        tmp_path, output=out_dir, model="fake:test", mode="strict"
+    )
+    fake, calls = _fake_model(lambda n, c: _strict_extraction_json())
+    pipeline = _apply_api()
+    result = pipeline.run_apply(
+        profile,
+        "-",
+        mode="strict",
+        model=fake,
+        settings=settings,
+        stdin_text=_STRICT_JOB_TEXT,
+        profile_path=profile_path,
+    )
+    return {
+        "profile": profile,
+        "profile_path": profile_path,
+        "out_dir": out_dir,
+        "settings": settings,
+        "result": result,
+        "calls": calls,
+    }
+
+
+def test_run_apply_strict_publishes_verified_six_artifacts(tmp_path):
+    import hashlib
+    import json
+
+    from pypdf import PdfReader
+
+    from fit_cv.render import build_resume_data
+
+    published = _publish_strict_run(tmp_path)
+    result = published["result"]
+    profile = published["profile"]
+    profile_path = published["profile_path"]
+    out_dir = published["out_dir"]
+
+    run_id, profile_hash, source_hash = _expected_run_identity(
+        profile_path, _STRICT_JOB_TEXT.encode("utf-8")
+    )
+    run_dir = out_dir / run_id
+    assert result.run_dir == run_dir
+    assert sorted(p.name for p in out_dir.iterdir()) == [run_id]
+    assert sorted(p.name for p in run_dir.iterdir()) == [
+        "audit.json",
+        "fit-report.md",
+        "job.json",
+        "resume.json",
+        "resume.pdf",
+        "run.json",
+    ]
+    assert len(published["calls"]) == 1
+
+    report = result.report
+    assert report.run_id == run_id
+    assert report.status == "verified"
+    assert report.model == "fake:test"
+    assert report.duration >= 0
+    assert report.usage == {"requests": 1}
+    assert report.estimated_cost == 0.004
+
+    assert result.audit.passed is True
+    assert result.audit.review_status == "verified"
+    assert result.audit.warnings == []
+
+    pdf_path = run_dir / "resume.pdf"
+    assert pdf_path.read_bytes().startswith(b"%PDF")
+    assert len(PdfReader(str(pdf_path)).pages) == 1
+
+    run = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    assert run == report.model_dump()
+    assert set(run) == {
+        "run_id",
+        "status",
+        "model",
+        "duration",
+        "usage",
+        "estimated_cost",
+    }
+
+    audit = json.loads((run_dir / "audit.json").read_text(encoding="utf-8"))
+    assert audit == result.audit.model_dump()
+
+    pipeline = _apply_api()
+    strict_cv = pipeline.assemble_strict(profile, result.fit)
+    resume = json.loads((run_dir / "resume.json").read_text(encoding="utf-8"))
+    assert set(resume) == {
+        "resume",
+        "tailored",
+        "claims",
+        "dropped_evidence_ids",
+        "profile_hash",
+        "source_hash",
+    }
+    assert resume["tailored"] == strict_cv.model_dump()
+    assert resume["claims"] == [
+        claim.model_dump() for claim in strict_cv.selected_claims
+    ]
+    assert [c["evidence_ids"] for c in resume["claims"]] == [
+        ["fact_rest"],
+        ["fact_sql"],
+    ]
+    assert resume["dropped_evidence_ids"] == []
+    assert resume["profile_hash"] == profile_hash
+    assert resume["source_hash"] == source_hash
+    assert resume["resume"] == build_resume_data(profile, strict_cv)
+
+    job = json.loads((run_dir / "job.json").read_text(encoding="utf-8"))
+    assert set(job) == {
+        "job_spec",
+        "source_hash",
+        "profile_hash",
+        "profile_path",
+        "artifact_hashes",
+    }
+    assert job["job_spec"]["title"] == "Backend Developer"
+    assert job["job_spec"]["source_hash"] == source_hash
+    assert job["source_hash"] == source_hash
+    assert job["profile_hash"] == profile_hash
+    assert job["profile_path"] == str(profile_path)
+    hashes = job["artifact_hashes"]
+    assert set(hashes) == {"resume.pdf", "resume.json", "audit.json", "fit-report.md"}
+    for name in ("resume.pdf", "resume.json", "audit.json", "fit-report.md"):
+        assert hashes[name] == hashlib.sha256((run_dir / name).read_bytes()).hexdigest()
+
+    report_md = (run_dir / "fit-report.md").read_text(encoding="utf-8")
+    assert "# Fit report" in report_md
+    assert "Backend Developer" in report_md
+    assert "Fit score: 100.0/100 (documented coverage)" in report_md
+    assert "Coverage: 100.0%" in report_md
+    assert (
+        "- [matched] Python development (evidence: fact_rest, fact_sql) "
+        "— skill Python matched profile evidence"
+    ) in report_md
+    assert "Mandatory gaps: none" in report_md
+
+
+def test_run_apply_strict_extraction_budget_exhaustion_publishes_nothing(tmp_path):
+    _, BudgetError, _, _ = _llm_api()
+    pipeline = _apply_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    out_dir = tmp_path / "out"
+    absent_quote = "This quotation is absent from the job text."
+    assert absent_quote not in _STRICT_JOB_TEXT
+    fake, calls = _fake_model(
+        lambda n, c: _strict_extraction_json(
+            source_quote=absent_quote if n == 1 else _STRICT_QUOTE
+        )
+    )
+
+    with pytest.raises(BudgetError):
+        pipeline.run_apply(
+            profile,
+            str(job_path),
+            mode="strict",
+            model=fake,
+            settings=_apply_settings(tmp_path, output=out_dir, max_requests=1),
+        )
+
+    assert len(calls) == 1, (
+        "max_requests=1 must block the corrective request before any second "
+        f"model call, got {len(calls)} calls"
+    )
+    _assert_nothing_published(out_dir, tmp_path)
+
+
+def test_run_apply_strict_cost_guard_fails_before_extraction(tmp_path):
+    _, BudgetError, _, _ = _llm_api()
+    pipeline = _apply_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    out_dir = tmp_path / "out"
+    fake, calls = _fake_model(lambda n, c: _strict_extraction_json())
+
+    with pytest.raises(BudgetError):
+        pipeline.run_apply(
+            profile,
+            str(job_path),
+            mode="strict",
+            model=fake,
+            settings=_apply_settings(tmp_path, output=out_dir, max_cost_usd=0.001),
+        )
+
+    assert calls == [], "cost guard must fire before any model request"
+    _assert_nothing_published(out_dir, tmp_path)
+
+
+def test_run_apply_assisted_approve_publishes_assisted_reviewed(tmp_path):
+    import json
+
+    pipeline = _apply_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    out_dir = tmp_path / "out"
+    settings = _apply_settings(tmp_path, output=out_dir, mode="assisted")
+
+    def responder(n, captured):
+        if "Rewrite each supplied achievement" in captured["user_content"]:
+            return _rewrite_json(
+                [
+                    ("fact_rest", FAITHFUL_REST_TEXT),
+                    ("fact_sql", FAITHFUL_SQL_TEXT),
+                ]
+            )
+        return _strict_extraction_json()
+
+    fake, calls = _fake_model(responder)
+    approver = _ApproverSpy(result=True)
+
+    result = pipeline.run_apply(
+        profile,
+        str(job_path),
+        mode="assisted",
+        approver=approver,
+        model=fake,
+        settings=settings,
+    )
+
+    assert len(calls) == 2, (
+        f"assisted run must make one extraction + one rewrite request, got {len(calls)}"
+    )
+    assert len(approver.calls) == 1
+    pairs = approver.calls[0]
+    assert [proposed.text for _, proposed in pairs] == [
+        FAITHFUL_REST_TEXT,
+        FAITHFUL_SQL_TEXT,
+    ]
+    assert all(original.modified is False for original, _ in pairs)
+    assert all(proposed.modified is True for _, proposed in pairs)
+    assert result.report.status == "assisted-reviewed"
+    assert result.report.usage == {"requests": 2}
+    assert result.report.estimated_cost == 0.009
+    assert result.report.run_id == result.run_dir.name
+    assert result.audit.review_status == "assisted-reviewed"
+
+    run = json.loads((result.run_dir / "run.json").read_text(encoding="utf-8"))
+    assert run["status"] == "assisted-reviewed"
+    audit = json.loads((result.run_dir / "audit.json").read_text(encoding="utf-8"))
+    assert audit["review_status"] == "assisted-reviewed"
+    resume = json.loads((result.run_dir / "resume.json").read_text(encoding="utf-8"))
+    assert len(resume["claims"]) == 2
+    assert all(claim["modified"] is True for claim in resume["claims"]), (
+        "approved assisted rewrites must be recorded as modified claims"
+    )
+    assert [claim["evidence_ids"] for claim in resume["claims"]] == [
+        ["fact_rest"],
+        ["fact_sql"],
+    ]
+
+
+def test_run_apply_assisted_without_approver_raises_value_error(tmp_path):
+    pipeline = _apply_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    out_dir = tmp_path / "out"
+    settings = _apply_settings(tmp_path, output=out_dir, mode="assisted")
+
+    def responder(n, captured):
+        if "Rewrite each supplied achievement" in captured["user_content"]:
+            return _rewrite_json(
+                [
+                    ("fact_rest", FAITHFUL_REST_TEXT),
+                    ("fact_sql", FAITHFUL_SQL_TEXT),
+                ]
+            )
+        return _strict_extraction_json()
+
+    fake, _ = _fake_model(responder)
+
+    with pytest.raises(ValueError) as excinfo:
+        pipeline.run_apply(
+            profile,
+            str(job_path),
+            mode="assisted",
+            approver=None,
+            model=fake,
+            settings=settings,
+        )
+
+    assert type(excinfo.value) is ValueError, (
+        "assisted mode without an approver must raise plain ValueError, got "
+        f"{type(excinfo.value).__name__}"
+    )
+    _assert_nothing_published(out_dir, tmp_path)
+
+
+def test_verify_run_dir_returns_verified_report(tmp_path):
+    import json
+
+    pipeline = _apply_api()
+    published = _publish_strict_run(tmp_path)
+    run_dir = published["result"].run_dir
+
+    report = pipeline.verify_run_dir(run_dir)
+
+    assert report.run_id == run_dir.name
+    assert report.status == "verified"
+    assert report.model == "fake:test"
+    recorded = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    assert report.model_dump() == recorded
+
+
+def test_verify_run_dir_detects_profile_edit_as_hash_mismatch(tmp_path):
+    pipeline = _apply_api()
+    published = _publish_strict_run(tmp_path)
+    run_dir = published["result"].run_dir
+    profile_path = published["profile_path"]
+    with profile_path.open("a", encoding="utf-8") as handle:
+        handle.write("\n# edited after run\n")
+
+    with pytest.raises(pipeline.RunHashMismatchError):
+        pipeline.verify_run_dir(run_dir)

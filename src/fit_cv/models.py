@@ -276,3 +276,17 @@ class AuditResult(_Strict):
     warnings: list[str]
     evidence_coverage: float = Field(ge=0, le=1)
     review_status: str
+
+
+class RunReport(_Strict):
+    # M4-3 addition: frozen §6.2 names these fields without types; the
+    # shapes here are the recorded builder pin (spec 08 reporting):
+    # duration is wall-clock seconds, usage counts pipeline-stage model
+    # invocations ({"requests": n}), estimated_cost is USD from the
+    # closed flat per-mode estimates (a guard, not a billing guarantee).
+    run_id: str
+    status: str
+    model: str
+    duration: float = Field(ge=0)
+    usage: dict[str, int]
+    estimated_cost: float = Field(ge=0)
