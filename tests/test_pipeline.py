@@ -1462,3 +1462,84 @@ def test_assemble_assisted_second_sentence_invented_triggers_corrective_then_fai
     assert audit.passed is True
     assert audit.review_status == "assisted-reviewed"
     assert audit.warnings == []
+
+
+# ---------------------------------------------------------------------------
+# M3 milestone round-2g fix: E004 responsibility verbs de-skipped from
+# CLAIM_VERBS (assemble_assisted twins). Contract: frozen spec.md:489
+# (no new employers), :502 (E004); spec 06 deterministic validation before
+# review.
+# ---------------------------------------------------------------------------
+
+MANAGED_TEXT = "Managed the team that built 3 REST APIs using FastAPI."
+
+
+def test_assemble_assisted_persistent_managed_responsibility_falls_back_to_strict():
+    _llm_api()
+    assemble_assisted, assemble_strict = _pipeline_api()
+    profile = _profile()
+    fit = _fit_rest()
+    strict = assemble_strict(profile, fit)
+    fake, calls = _fake_model(lambda n, c: _rewrite_json([("fact_rest", MANAGED_TEXT)]))
+    approver = _ApproverSpy(result=True)
+
+    final_cv, audit = assemble_assisted(
+        profile,
+        fit,
+        approver=approver,
+        model=fake,
+        settings=_settings(),
+    )
+
+    assert len(calls) == 2, (
+        "an invented responsibility verb must fail validation and get "
+        f"exactly one corrective request, got {len(calls)} model calls"
+    )
+    assert approver.calls == [], (
+        "invented-responsibility rewrites must never reach the approver"
+    )
+    assert final_cv.model_dump() == strict.model_dump()
+    assert [claim.text for claim in final_cv.selected_claims] == [FACT_REST_TEXT]
+    assert all(claim.modified is False for claim in final_cv.selected_claims)
+    assert "Managed" not in " ".join(claim.text for claim in final_cv.selected_claims)
+    assert audit.passed is True
+    assert audit.warnings == [FALLBACK_WARNING]
+    assert audit.review_status == "verified"
+
+
+def test_assemble_assisted_managed_responsibility_triggers_corrective_then_faithful():
+    _llm_api()
+    assemble_assisted, _ = _pipeline_api()
+    profile = _profile()
+    fit = _fit_rest()
+    fake, calls = _fake_model(
+        lambda n, c: _rewrite_json(
+            [("fact_rest", MANAGED_TEXT if n == 1 else FAITHFUL_REST_TEXT)]
+        )
+    )
+    approver = _ApproverSpy(result=True)
+
+    final_cv, audit = assemble_assisted(
+        profile,
+        fit,
+        approver=approver,
+        model=fake,
+        settings=_settings(),
+    )
+
+    assert len(calls) == 2
+    assert "[Correction]" in calls[1]["user_content"]
+    assert "E004" in calls[1]["user_content"]
+    assert len(approver.calls) == 1, (
+        "the approver must be called once, only after corrective validation "
+        f"passed, got {len(approver.calls)} calls"
+    )
+    assert [proposed.text for _, proposed in approver.calls[0]] == [FAITHFUL_REST_TEXT]
+    assert [
+        (claim.text, claim.evidence_ids, claim.modified)
+        for claim in final_cv.selected_claims
+    ] == [(FAITHFUL_REST_TEXT, ["fact_rest"], True)]
+    assert "Managed" not in " ".join(claim.text for claim in final_cv.selected_claims)
+    assert audit.passed is True
+    assert audit.review_status == "assisted-reviewed"
+    assert audit.warnings == []

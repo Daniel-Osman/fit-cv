@@ -66,6 +66,15 @@ Recorded rule choices (spec 05 leaves these to the engine):
   fact/profile vocabulary plus closed function words; freer paraphrase
   degrades to strict fallback. Residual: an employer asserted only with
   skip-set words (e.g. a generic head) is unexamined by this scan.
+  Round-2g extension (Daniel de-skip waiver #6): CLAIM_VERBS loses the
+  responsibility class {led, managed} — verbs asserting supervision over
+  people (siblings {supervised, oversaw, directed, mentored, headed}
+  were never skip and stay whitelist-or-flag); final CLAIM_VERBS exactly
+  {built, created, developed, delivered, shipped, using, joined,
+  joining, expanded, designed, implemented, launched}. Fact-supported
+  responsibility verbs still pass via the fact-token whitelist. Residual
+  probe surface: generic heads, the remaining action verbs, and function
+  words in the skip sets.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -230,8 +239,6 @@ _CLAIM_VERBS = {
     "joined",
     "joining",
     "expanded",
-    "led",
-    "managed",
     "designed",
     "implemented",
     "launched",

@@ -1998,3 +1998,131 @@ def test_verify_e004_skip_set_words_whitelisted_content_passes():
         f"skip-set-only rewrite must pass verification, got {audit.violations!r}"
     )
     assert "E004:" not in _violations_text(audit)
+
+
+# ---------------------------------------------------------------------------
+# 18. M3 milestone round-2g fix: de-skip responsibility verbs from
+# E004 CLAIM_VERBS. Contract: frozen spec.md:489 (assisted mode must not
+# introduce new employers), :502 (E004 employer names remain unchanged);
+# spec 05 rule table. `led`/`managed` leave CLAIM_VERBS; responsibility
+# assertions are ordinary content tokens (whitelist-or-E004).
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_managed_responsibility_invented_employer_rejected():
+    # Confirmation-5 holdout: "Managed the team…" asserted supervision absent
+    # from evidence; `team` is a generic-head skip, so `managed` itself must
+    # be checked as content and fail E004 when not whitelisted.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Managed the team that built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"invented responsibility verb must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "managed" in text.casefold()
+    assert "E003:" not in text
+
+
+def test_verify_e004_led_responsibility_invented_employer_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Led the team that built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"invented led responsibility must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "led" in text.casefold()
+    assert "E003:" not in text
+
+
+def test_verify_e004_fact_supported_responsibility_verb_passes():
+    # Fact-supported usage: the fact text itself contains "Managed", so the
+    # token is whitelisted and the de-skipped verb must not fire E004.
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    verify_cv = _verify_api()
+    profile = CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Ada Example", email="ada@example.test"),
+        professional_titles=["Senior Engineer"],
+        skills=[Skill(id="skill_python", name="Python")],
+        experience=[
+            Experience(
+                id="exp_managed",
+                role="Backend Engineer",
+                company="Acme Analytics",
+                start_date="2020-01",
+                end_date="2023-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_managed",
+                        text="Managed a team of 3 engineers.",
+                        skill_ids=["skill_python"],
+                    )
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Managed a team of 3 engineers.",
+                evidence_ids=("fact_managed",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_managed",),
+    )
+
+    assert audit.passed is True, (
+        f"fact-supported managed usage must pass verification, got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
