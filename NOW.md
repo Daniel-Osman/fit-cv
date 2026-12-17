@@ -22,11 +22,13 @@ M1-4 CLI shell done 2026-12-17 (uncommitted): typer/rich stubs for all five comm
 
 M1-5 Typst resume template done 2026-12-17 (uncommitted): one fixed template (`src/fit_cv/templates/resume.typ`, A4/Libertinus/10pt, ALL-CAPS headings) receiving structured data only via a JSON file (`json()`), driven by `src/fit_cv/render.py` (`build_resume_data` + `render_resume`, temp-compile-then-publish). Sample PDF from the fictional fixture is exactly one page with extractable text. Locked tests RED first, then GREEN 6/6 (full suite 28/28); evidence in `tasks/todo.md`. All M1 implementation tasks (M1-1..M1-5) are now done.
 
+M2 ledger written 2026-12-17 (uncommitted): `tasks/todo.md` now carries M2-1 ingestion, conditional M2-1b URL ingestion, M2-2 JobSpec models + source-quote gate, M2-3 extraction adapter, M2-4 matching/scoring/evidence ranking, M2-5 score CLI + reproducible fit report — all unticked, one in flight. Next = M2-1 ingestion on Daniel's go.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M2 planning (ledger) is unblocked — Q-01/Q-02 closed 2026-12-17 (SPEC-map approved by Daniel); Q-03/Q-04 remain open (block M3/M4 respectively).
+M2-1 ingestion on Daniel's go (M2 ledger written 2026-12-17 in `tasks/todo.md`); Q-03/Q-04 remain open (block M3/M4 respectively).
 
 ## Verified
 
