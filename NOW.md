@@ -28,11 +28,13 @@ M3–M5 ledgers written 2026-12-17 (uncommitted, planning only): `tasks/todo.md`
 
 M2-1 ingestion done 2026-12-17 (uncommitted): `src/fit_cv/ingest.py` (frozen-dataclass `IngestedJob`, `IngestError`, file/stdin, HTML via trafilatura, 30k truncation, raw-byte SHA-256). Locked tests RED first, then GREEN 14/14 (full suite 42/42); both ruff gates exit 0; evidence in `tasks/todo.md`.
 
+M2-2 JobSpec models + source-quote gate done 2026-12-17 (uncommitted): strict `JobRequirement`/`JobSpec`/`RequirementMatch`/`FitScore` + `quote_in_text`/`validate_source_quotes` appended to `src/fit_cv/models.py` (M1-3 models untouched). Locked tests RED first, then GREEN 54/54 (full suite 96/96); both ruff gates exit 0; evidence in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M2-2 JobSpec models + source-quote gate (full M2–M5 ledger approved by Daniel 2026-12-17, commit `0f29ad2`; M2-1 done thereafter).
+M2-3 extraction adapter (full M2–M5 ledger approved by Daniel 2026-12-17, commit `0f29ad2`; M2-1 and M2-2 done thereafter).
 
 ## Verified
 

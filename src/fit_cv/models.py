@@ -155,3 +155,99 @@ class CareerProfile(_Strict):
                 raise ValueError(
                     f"evidence fact {fact.id!r} references unknown skill id {ref!r}"
                 )
+
+
+# --- JobSpec family (spec.md §6.2/§6.3, FR-04; contracts
+# docs/specs/03-job-extraction.md and docs/specs/04-matching-scoring.md) ---
+
+# Category membership: "technical_skill" is attested verbatim in the frozen
+# §6.3 example; the other four are the FR-04 scoring categories snake_cased.
+RequirementCategory = Literal[
+    "technical_skill",
+    "responsibility",
+    "experience_seniority",
+    "preferred_qualification",
+    "domain_familiarity",
+]
+
+# "required"/"preferred" attested in §6.3; "mandatory" from §9.2 rule 3.
+RequirementPriority = Literal["mandatory", "required", "preferred"]
+
+# Requirement statuses attested in FR-04.
+MatchStatus = Literal["matched", "partial", "unknown", "unmet"]
+
+
+class SourceQuoteError(ValueError):
+    """A requirement's source_quote does not exist in the ingested job text."""
+
+
+class JobRequirement(_Strict):
+    id: str
+    description: str
+    category: RequirementCategory
+    priority: RequirementPriority
+    source_quote: str
+
+    @field_validator("source_quote", mode="after")
+    @classmethod
+    def _non_empty_quote(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("source_quote must be a non-empty quotation")
+        return value
+
+
+class JobSpec(_Strict):
+    # title/company are required fields; None is the explicit unknown value
+    # (never invented, never an empty-string stand-in).
+    title: str | None
+    company: str | None
+    requirements: list[JobRequirement]
+    source_hash: str
+
+
+class RequirementMatch(_Strict):
+    requirement_id: str
+    status: MatchStatus
+    evidence_ids: list[str]
+    reason: str
+
+
+class FitScore(_Strict):
+    # score None = unavailable (no evaluable requirements), distinct from 0.
+    # Ranges per §6.2 "constrained numerical values": score on the frozen
+    # 0-100 example scale, coverage as a 0-1 fraction.
+    score: float | None = Field(ge=0, le=100)
+    coverage: float = Field(ge=0, le=1)
+    matches: list[RequirementMatch]
+    mandatory_gaps: list[str]
+
+
+def _collapse_whitespace(text: str) -> str:
+    return " ".join(text.split())
+
+
+def quote_in_text(quote: str, text: str) -> bool:
+    """Source-quote rule: whitespace-collapsed, case-sensitive substring test."""
+    collapsed_quote = _collapse_whitespace(quote)
+    if not collapsed_quote:
+        return False
+    return collapsed_quote in _collapse_whitespace(text)
+
+
+def validate_source_quotes(job_spec: JobSpec, cleaned_text: str) -> JobSpec:
+    """Return *job_spec* unchanged if every quote verifies, else raise.
+
+    Raises SourceQuoteError naming the offending requirement id(s); a
+    requirement with an unverified quote never reaches matching (T06).
+    """
+    offending = [
+        requirement.id
+        for requirement in job_spec.requirements
+        if not quote_in_text(requirement.source_quote, cleaned_text)
+    ]
+    if offending:
+        raise SourceQuoteError(
+            "source quote not found in job text for requirement(s): "
+            + ", ".join(offending)
+        )
+    return job_spec
