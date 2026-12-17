@@ -14,15 +14,18 @@ Fixed template: src/fit_cv/templates/resume.typ
 from __future__ import annotations
 
 import json
+import tempfile
 from pathlib import Path
 
 import pytest
+import typst
 from pypdf import PdfReader
 
 import fit_cv.render
 from fit_cv.models import (
     AuditResult,
     CareerProfile,
+    Certification,
     EvidenceFact,
     Experience,
     FitScore,
@@ -470,3 +473,367 @@ def test_audited_hostile_claim_text_renders_as_data(tmp_path: Path):
     assert outcome.audit.passed is True
     assert "café" in text, f"unicode text must survive extraction:\n{text}"
     assert "#now" in text, f"Typst-hostile text must be data, not source:\n{text}"
+
+
+# --- M4-2 PDF verification (FR-09) -------------------------------------------
+
+_SENTINEL_BYTES = b"prior published artifact bytes"
+
+
+def _core_overflow_profile_and_tailored() -> tuple[
+    CareerProfile, TailoredCV, AuditResult
+]:
+    long_text = (_LONG_CLAIM_SENTENCE * 6).strip()
+    facts = [
+        EvidenceFact(
+            id=f"efact_{index:02d}",
+            text=f"COREFACT{index:02d} {long_text}.",
+            skill_ids=["skill_001"],
+        )
+        for index in range(1, 9)
+    ]
+    profile = CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Overflow Candidate", email="overflow@example.com"),
+        professional_titles=[],
+        skills=[Skill(id="skill_001", name="Python")],
+        experience=[
+            Experience(
+                id="exp_001",
+                role="Engineer",
+                company="Core Co",
+                start_date="2020-01",
+                end_date="2021-01",
+                achievements=facts,
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+    tailored, audit = _strict_tailored(profile, [fact.id for fact in facts])
+    return profile, tailored, audit
+
+
+def _single_fact_profile(
+    fact_text: str,
+    *,
+    certifications: list[Certification] | None = None,
+) -> tuple[CareerProfile, TailoredCV, AuditResult]:
+    profile = CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Custom Candidate", email="custom@example.com"),
+        professional_titles=[],
+        skills=[Skill(id="skill_001", name="Python")],
+        experience=[
+            Experience(
+                id="exp_001",
+                role="Developer",
+                company="Custom Co",
+                start_date="2024-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_001",
+                        text=fact_text,
+                        skill_ids=["skill_001"],
+                    )
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=list(certifications or []),
+        languages=[],
+    )
+    tailored, audit = _strict_tailored(profile, ["fact_001"])
+    return profile, tailored, audit
+
+
+def test_verify_resume_pdf_valid_render_passes_all_checks(tmp_path: Path):
+    profile = load_profile(FIXTURE_PATH)
+    tailored, _audit = _strict_tailored(profile, ["fact_001", "fact_002", "fact_003"])
+    data = fit_cv.render.build_resume_data(profile, tailored)
+    pdf_path = fit_cv.render.render_resume(data, tmp_path / "resume.pdf")
+
+    result = fit_cv.render.verify_resume_pdf(pdf_path, profile, tailored)
+
+    assert isinstance(result, fit_cv.render.PdfVerification)
+    assert result.passed is True, f"valid resume must pass: {result.violations}"
+    assert result.failed_checks == ()
+    assert result.violations == ()
+
+
+def test_audited_render_publishes_and_replaces_prior_only_on_success(
+    tmp_path: Path,
+):
+    profile = load_profile(FIXTURE_PATH)
+    tailored, audit = _strict_tailored(profile, ["fact_001", "fact_002", "fact_003"])
+    output_path = tmp_path / "resume.pdf"
+    output_path.write_bytes(_SENTINEL_BYTES)
+
+    outcome = fit_cv.render.render_audited_resume(profile, tailored, audit, output_path)
+
+    assert Path(outcome.pdf_path) == output_path
+    published = output_path.read_bytes()
+    assert published != _SENTINEL_BYTES, (
+        "successful audited render must publish over any prior artifact"
+    )
+    assert published.startswith(b"%PDF"), "published artifact must be a PDF"
+    pages, _text = _pdf_pages_and_text(output_path)
+    assert pages == 1, f"audited resume must be exactly one page, got {pages}"
+    assert outcome.dropped_evidence_ids == ()
+
+
+def test_verification_mismatch_publishes_nothing_prior_untouched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    profile = load_profile(FIXTURE_PATH)
+    tailored, audit = _strict_tailored(profile, ["fact_001", "fact_002", "fact_003"])
+    output_path = tmp_path / "resume.pdf"
+    output_path.write_bytes(_SENTINEL_BYTES)
+
+    original_build = fit_cv.render.build_resume_data
+
+    def tampering_build(profile_arg, tailored_arg):
+        data = original_build(profile_arg, tailored_arg)
+        data["experience"][0]["facts"][0] = "Tampered unrelated sentence."
+        return data
+
+    monkeypatch.setattr(fit_cv.render, "build_resume_data", tampering_build)
+
+    with pytest.raises(fit_cv.render.PdfVerificationError) as excinfo:
+        fit_cv.render.render_audited_resume(profile, tailored, audit, output_path)
+
+    exc = excinfo.value
+    assert "ATS readiness" in str(exc), (
+        f"verification failure must name ATS readiness, got {exc!r}"
+    )
+    assert "guarantee" not in str(exc).lower(), (
+        f"wording must never guarantee ATS compatibility, got {exc!r}"
+    )
+    assert exc.verification is not None
+    assert "claims" in exc.verification.failed_checks, (
+        f"expected a claims failure, got {exc.verification.failed_checks!r}"
+    )
+    assert output_path.read_bytes() == _SENTINEL_BYTES, (
+        "failed verification must leave any prior artifact byte-identical"
+    )
+
+
+def test_verify_resume_pdf_multipage_fails_pages_check(tmp_path: Path):
+    profile, tailored, _audit = _core_overflow_profile_and_tailored()
+    data = fit_cv.render.build_resume_data(profile, tailored)
+    pdf_path = fit_cv.render.render_resume(data, tmp_path / "multipage.pdf")
+
+    pages, _text = _pdf_pages_and_text(pdf_path)
+    assert pages >= 2, f"fixture must compile to multiple pages, got {pages}"
+
+    result = fit_cv.render.verify_resume_pdf(pdf_path, profile, tailored)
+
+    assert result.passed is False, "a multi-page PDF must fail verification"
+    assert "pages" in result.failed_checks, (
+        f"expected a pages failure, got {result.failed_checks!r}"
+    )
+
+
+def test_still_overflow_publish_guard_prior_untouched(tmp_path: Path):
+    profile, tailored, audit = _core_overflow_profile_and_tailored()
+    output_path = tmp_path / "core_only.pdf"
+    output_path.write_bytes(_SENTINEL_BYTES)
+
+    with pytest.raises(fit_cv.render.RenderOverflowError):
+        fit_cv.render.render_audited_resume(profile, tailored, audit, output_path)
+
+    assert output_path.read_bytes() == _SENTINEL_BYTES, (
+        "still-overflow failure must leave any prior artifact byte-identical"
+    )
+
+
+def test_compile_failure_wrapped_and_cleans_up(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    profile = load_profile(FIXTURE_PATH)
+    tailored, audit = _strict_tailored(profile, ["fact_001", "fact_002", "fact_003"])
+    output_path = tmp_path / "resume.pdf"
+    output_path.write_bytes(_SENTINEL_BYTES)
+
+    def failing_compile(data, output):
+        raise typst.TypstError("induced compile failure")
+
+    monkeypatch.setattr(fit_cv.render, "_compile_data", failing_compile)
+    temp_root = Path(tempfile.gettempdir())
+    before = {path.name for path in temp_root.glob("fit-cv-render-*")}
+
+    with pytest.raises(fit_cv.render.PdfVerificationError) as excinfo:
+        fit_cv.render.render_audited_resume(profile, tailored, audit, output_path)
+
+    exc = excinfo.value
+    assert "compile" in str(exc).lower(), (
+        f"compile failure message must mention compile, got {exc!r}"
+    )
+    assert "ATS readiness" in str(exc), (
+        f"compile failure message must name ATS readiness, got {exc!r}"
+    )
+    assert exc.verification is None
+    assert output_path.read_bytes() == _SENTINEL_BYTES, (
+        "compile failure must leave any prior artifact byte-identical"
+    )
+
+    after = {path.name for path in temp_root.glob("fit-cv-render-*")}
+    assert after == before, (
+        f"compile failure must leave no temp leftovers: before={before!r} "
+        f"after={after!r}"
+    )
+
+
+def test_verify_resume_pdf_extraction_failure_detected(tmp_path: Path):
+    profile = load_profile(FIXTURE_PATH)
+    tailored, _audit = _strict_tailored(profile, ["fact_001", "fact_002", "fact_003"])
+    pdf_path = tmp_path / "not_a_pdf.pdf"
+    pdf_path.write_bytes(b"this is not a pdf")
+
+    result = fit_cv.render.verify_resume_pdf(pdf_path, profile, tailored)
+
+    assert result.passed is False, "a non-PDF must fail verification"
+    assert "extraction" in result.failed_checks, (
+        f"expected an extraction failure, got {result.failed_checks!r}"
+    )
+
+
+def test_verify_resume_pdf_missing_heading_fails_headings_check(tmp_path: Path):
+    profile, tailored, _audit = _single_fact_profile(
+        "Built internal deployment tools.",
+        certifications=[
+            Certification(
+                id="cert_001",
+                name="Certified Cloud Practitioner",
+                issuer="Example Org",
+                year=2024,
+            )
+        ],
+    )
+    data = fit_cv.render.build_resume_data(profile, tailored)
+    data["certifications"] = []
+    pdf_path = fit_cv.render.render_resume(data, tmp_path / "no_cert.pdf")
+
+    result = fit_cv.render.verify_resume_pdf(pdf_path, profile, tailored)
+
+    assert result.passed is False, "missing certifications heading must fail"
+    assert "headings" in result.failed_checks, (
+        f"expected a headings failure, got {result.failed_checks!r}"
+    )
+
+
+def test_verify_resume_pdf_contact_mismatch_fails_contact_check(tmp_path: Path):
+    profile = load_profile(FIXTURE_PATH)
+    tailored, _audit = _strict_tailored(profile, ["fact_001", "fact_002", "fact_003"])
+    data = fit_cv.render.build_resume_data(profile, tailored)
+    data["identity"]["email"] = "someone-else@example.com"
+    pdf_path = fit_cv.render.render_resume(data, tmp_path / "wrong_contact.pdf")
+
+    result = fit_cv.render.verify_resume_pdf(pdf_path, profile, tailored)
+
+    assert result.passed is False, "wrong contact email must fail verification"
+    assert "contact" in result.failed_checks, (
+        f"expected a contact failure, got {result.failed_checks!r}"
+    )
+
+
+def test_verify_resume_pdf_missing_metric_fails_metrics_check(tmp_path: Path):
+    profile, tailored, _audit = _single_fact_profile(
+        "Delivered 47 weekly reports to stakeholders."
+    )
+    data = fit_cv.render.build_resume_data(profile, tailored)
+    data["experience"][0]["facts"][0] = "Delivered weekly reports to stakeholders."
+    pdf_path = fit_cv.render.render_resume(data, tmp_path / "no_metric.pdf")
+
+    result = fit_cv.render.verify_resume_pdf(pdf_path, profile, tailored)
+
+    assert result.passed is False, "missing expected numerical metric must fail"
+    assert "metrics" in result.failed_checks, (
+        f"expected a metrics failure, got {result.failed_checks!r}"
+    )
+
+
+def test_verify_resume_pdf_claim_mismatch_fails_claims_check(tmp_path: Path):
+    profile, tailored, _audit = _single_fact_profile("Built internal deployment tools.")
+    data = fit_cv.render.build_resume_data(profile, tailored)
+    data["experience"][0]["facts"][0] = "Built unrelated weekend things."
+    pdf_path = fit_cv.render.render_resume(data, tmp_path / "wrong_claim.pdf")
+
+    result = fit_cv.render.verify_resume_pdf(pdf_path, profile, tailored)
+
+    assert result.passed is False, "missing expected claim content must fail"
+    assert "claims" in result.failed_checks, (
+        f"expected a claims failure, got {result.failed_checks!r}"
+    )
+
+
+def test_verify_resume_pdf_excludes_dropped_claims(tmp_path: Path):
+    long_text = (_LONG_CLAIM_SENTENCE * 4).strip()
+    project_facts = [
+        EvidenceFact(
+            id=f"pfact_{index:02d}",
+            text=f"PROJECTFACT{index:02d} {long_text}.",
+            skill_ids=["skill_001"],
+        )
+        for index in range(1, 7)
+    ]
+    profile = CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Overflow Candidate", email="overflow@example.com"),
+        professional_titles=[],
+        skills=[Skill(id="skill_001", name="Python")],
+        experience=[
+            Experience(
+                id="exp_001",
+                role="Engineer",
+                company="Core Co",
+                start_date="2020-01",
+                end_date="2021-01",
+                achievements=[
+                    EvidenceFact(
+                        id="core_001",
+                        text="COREFACT delivered core work.",
+                        skill_ids=["skill_001"],
+                    )
+                ],
+            )
+        ],
+        projects=[
+            Project(
+                id="proj_001",
+                name="Overflow Project",
+                url=None,
+                achievements=project_facts,
+            )
+        ],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+    tailored, audit = _strict_tailored(
+        profile, ["core_001", *(fact.id for fact in project_facts)]
+    )
+    output_path = tmp_path / "overflow.pdf"
+    outcome = fit_cv.render.render_audited_resume(profile, tailored, audit, output_path)
+    assert outcome.dropped_evidence_ids, "overflow fixture must drop optional claims"
+
+    with_drops = fit_cv.render.verify_resume_pdf(
+        outcome.pdf_path,
+        profile,
+        tailored,
+        dropped_evidence_ids=outcome.dropped_evidence_ids,
+    )
+    assert with_drops.passed is True, (
+        f"dropped M4-1 claims must not be expected: {with_drops.violations}"
+    )
+
+    without_drops = fit_cv.render.verify_resume_pdf(outcome.pdf_path, profile, tailored)
+    assert without_drops.passed is False, (
+        "dropped claims must fail verification when not excluded"
+    )
+    assert "claims" in without_drops.failed_checks, (
+        f"expected a claims failure, got {without_drops.failed_checks!r}"
+    )
