@@ -1127,3 +1127,129 @@ def test_verify_coverage_zero_for_empty_claims():
     audit = verify_cv(profile, cv)
 
     assert audit.evidence_coverage == 0.0
+
+
+# ---------------------------------------------------------------------------
+# 12. M3 milestone round-2 fix: E004 invented-employer detection
+# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# employers), :502 (E004 employer names remain unchanged).
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_invented_employer_in_assisted_claim_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI at Juniper Observatory.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"invented employer must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_metric_preserving_claim_without_invented_org_passes():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e004_assisted_claim_naming_own_employer_passes():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Created 3 REST APIs with FastAPI at Acme Analytics.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e004_sentence_initial_capitalized_word_not_flagged():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Delivered 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e004_pronoun_i_mid_sentence_passes():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=(
+                    "Created 3 REST APIs with FastAPI that I built at Acme Analytics."
+                ),
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True
+    assert "E004:" not in _violations_text(audit)

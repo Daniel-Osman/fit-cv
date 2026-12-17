@@ -10,8 +10,10 @@ is true only when the list is empty. ``warnings`` is always empty here
 Recorded rule choices (spec 05 leaves these to the engine):
 - E003 compares number tokens by value after stripping ``,``/``%``/``$``
   adornments (``1,000`` == ``1000``, ``40%`` == ``40``).
-- E004 is skipped for claims whose evidence is only project facts (projects
-  have no employer to check against, spec 05 rule table).
+- E004's known-other-employer check is skipped for claims whose evidence is
+  only project facts (projects have no employer to check against, spec 05
+  rule table); the invented-proper-noun check applies to any claim with
+  resolved evidence (recorded M3 round-2 extension).
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -49,6 +51,18 @@ def _number_values(text: str) -> set[float]:
     return {
         float(match.group(0).replace(",", "")) for match in _NUMBER_RE.finditer(text)
     }
+
+
+_WORD_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:[-'’][A-Za-z0-9]+)*")
+
+
+def _word_tokens(text: str) -> list[str]:
+    return _WORD_RE.findall(text)
+
+
+def _is_sentence_initial(text: str, start: int) -> bool:
+    prefix = text[:start].rstrip().rstrip("\"'“‘([{")
+    return not prefix or prefix[-1] in ".!?"
 
 
 def verify_cv(
@@ -90,6 +104,49 @@ def verify_cv(
 
     profile_skill_ids = {skill.id for skill in profile.skills}
     all_employers = {experience.company for experience in profile.experience}
+    # E004 invented-proper-noun whitelist (profile side, casefolded tokens):
+    # every employer/role, professional title, skill name/alias, project
+    # name, and education/certification/language proper nouns. Per-claim
+    # evidence fact tokens are added in the claim loop.
+    profile_proper_tokens: set[str] = set()
+    for experience in profile.experience:
+        profile_proper_tokens |= {
+            token.casefold() for token in _word_tokens(experience.company)
+        }
+        profile_proper_tokens |= {
+            token.casefold() for token in _word_tokens(experience.role)
+        }
+    for title in profile.professional_titles:
+        profile_proper_tokens |= {token.casefold() for token in _word_tokens(title)}
+    for skill in profile.skills:
+        profile_proper_tokens |= {
+            token.casefold() for token in _word_tokens(skill.name)
+        }
+        for alias in skill.aliases:
+            profile_proper_tokens |= {token.casefold() for token in _word_tokens(alias)}
+    for project in profile.projects:
+        profile_proper_tokens |= {
+            token.casefold() for token in _word_tokens(project.name)
+        }
+    for education in profile.education:
+        profile_proper_tokens |= {
+            token.casefold() for token in _word_tokens(education.institution)
+        }
+        profile_proper_tokens |= {
+            token.casefold() for token in _word_tokens(education.qualification)
+        }
+    for certification in profile.certifications:
+        profile_proper_tokens |= {
+            token.casefold() for token in _word_tokens(certification.name)
+        }
+        if certification.issuer:
+            profile_proper_tokens |= {
+                token.casefold() for token in _word_tokens(certification.issuer)
+            }
+    for language in profile.languages:
+        profile_proper_tokens |= {
+            token.casefold() for token in _word_tokens(language.name)
+        }
     approved = set(approved_evidence_ids)
     violations: list[str] = []
 
@@ -145,28 +202,61 @@ def verify_cv(
                 f"E003: claim {index} numbers {stray_numbers!r} not in evidence facts"
             )
 
-        # E004: a profile employer named in claim text must be the parent
-        # employer of its (experience) evidence; project-only claims skip.
+        # E004 (known employer): a profile employer named in claim text must
+        # be the parent employer of its (experience) evidence; project-only
+        # claims skip this check (recorded choice).
         parent_employers = {
             parent.company
             for fact in resolved_facts
             if isinstance((parent := parent_by_fact_id[fact.id]), Experience)
         }
-        if parent_employers or resolved_facts:
-            folded_text = claim.text.casefold()
-            foreign = sorted(
+        experience_evidence = any(
+            isinstance(parent_by_fact_id[fact.id], Experience)
+            for fact in resolved_facts
+        )
+        foreign = (
+            sorted(
                 employer
                 for employer in all_employers - parent_employers
-                if employer and employer.casefold() in folded_text
+                if employer and employer.casefold() in claim.text.casefold()
             )
-            # Project-only evidence: no employer check (recorded choice).
-            experience_evidence = any(
-                isinstance(parent_by_fact_id[fact.id], Experience)
-                for fact in resolved_facts
+            if experience_evidence
+            else []
+        )
+        if foreign:
+            violations.append(
+                f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
-            if foreign and experience_evidence:
+
+        # E004 (invented proper noun, M3 round-2 extension): a capitalized
+        # token that is not sentence-initial, not the pronoun "I", and not
+        # whitelisted (evidence fact tokens + profile proper tokens) is an
+        # invented name — spec.md:489 prohibits new employers. Conservative
+        # direction: a false positive only degrades assisted to strict
+        # fallback, it never passes a rewrite.
+        if resolved_facts:
+            whitelist = set(profile_proper_tokens)
+            for fact in resolved_facts:
+                whitelist |= {token.casefold() for token in _word_tokens(fact.text)}
+                parent = parent_by_fact_id[fact.id]
+                parent_name = (
+                    parent.company if isinstance(parent, Experience) else parent.name
+                )
+                whitelist |= {token.casefold() for token in _word_tokens(parent_name)}
+            invented = sorted(
+                {
+                    match.group(0)
+                    for match in _WORD_RE.finditer(claim.text)
+                    if match.group(0)[0].isupper()
+                    and match.group(0) != "I"
+                    and match.group(0).casefold() not in whitelist
+                    and not _is_sentence_initial(claim.text, match.start())
+                }
+            )
+            if invented:
                 violations.append(
-                    f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
+                    f"E004: claim {index} names invented proper noun(s) {invented!r} "
+                    "not in evidence or profile"
                 )
 
         # E005: YYYY-MM tokens must appear in fact text or parent dates.
