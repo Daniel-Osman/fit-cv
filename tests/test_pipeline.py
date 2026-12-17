@@ -666,3 +666,267 @@ def test_rewrite_claims_provider_failure_raises_ai_error_with_no_corrective():
     )
     assert "sentinel-secret-body" not in str(excinfo.value)
     assert str(excinfo.value).strip()
+
+
+# ---------------------------------------------------------------------------
+# M3-4 strict pipeline (tests/todo.md M3-4; spec 08 stage order, exit 3/4/5/7)
+# ---------------------------------------------------------------------------
+
+_STRICT_JOB_TEXT = (
+    "Backend Developer at Northwind Robotics.\n"
+    "Strong Python development skills are required.\n"
+    "Built REST APIs for internal tooling.\n"
+)
+_STRICT_QUOTE = "Strong Python development skills are required."
+
+
+def _strict_pipeline_api():
+    """Import the M3-4 strict pipeline surface lazily (same seam for all cases)."""
+    from fit_cv.pipeline import PipelineAuditError, run_pipeline_strict
+
+    return PipelineAuditError, run_pipeline_strict
+
+
+def _strict_extraction_json(*, source_quote=_STRICT_QUOTE):
+    import json
+
+    return json.dumps(
+        {
+            "title": "Backend Developer",
+            "company": "Northwind Robotics",
+            "requirements": [
+                {
+                    "id": "req_001",
+                    "description": "Python development",
+                    "category": "technical_skill",
+                    "priority": "required",
+                    "source_quote": source_quote,
+                }
+            ],
+        }
+    )
+
+
+def _strict_job_file(tmp_path):
+    job_path = tmp_path / "job.txt"
+    job_path.write_text(_STRICT_JOB_TEXT, encoding="utf-8")
+    return job_path
+
+
+def _fact_texts_by_id(profile):
+    facts = [fact for exp in profile.experience for fact in exp.achievements]
+    facts += [fact for project in profile.projects for fact in project.achievements]
+    return {fact.id: fact.text for fact in facts}
+
+
+def test_run_pipeline_strict_happy_path_returns_verified_audited_cv(tmp_path):
+    _, run_pipeline_strict = _strict_pipeline_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    fake, calls = _fake_model(lambda n, c: _strict_extraction_json())
+
+    cv, audit = run_pipeline_strict(
+        profile,
+        str(job_path),
+        model=fake,
+        settings=_settings(),
+    )
+
+    assert len(calls) == 1, (
+        f"strict pipeline must make exactly one extraction request, got {len(calls)}"
+    )
+    assert audit.passed is True
+    assert audit.review_status == "verified"
+    assert audit.violations == []
+    assert audit.warnings == []
+
+    fact_texts = _fact_texts_by_id(profile)
+    assert [claim.evidence_ids for claim in cv.selected_claims] == [
+        ["fact_rest"],
+        ["fact_sql"],
+    ]
+    assert [claim.text for claim in cv.selected_claims] == [
+        FACT_REST_TEXT,
+        FACT_SQL_TEXT,
+    ]
+    for claim in cv.selected_claims:
+        assert len(claim.evidence_ids) == 1
+        assert claim.text == fact_texts[claim.evidence_ids[0]]
+        assert claim.modified is False
+    assert cv.title == "Senior Engineer"
+    assert cv.summary == ""
+    assert cv.skill_ids == ["skill_python", "skill_sql"]
+    assert cv.selected_sections == ["experience"]
+
+
+def test_run_pipeline_strict_is_deterministic_across_fresh_model_instances(tmp_path):
+    _, run_pipeline_strict = _strict_pipeline_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    fake1, calls1 = _fake_model(lambda n, c: _strict_extraction_json())
+    fake2, calls2 = _fake_model(lambda n, c: _strict_extraction_json())
+
+    cv1, audit1 = run_pipeline_strict(
+        profile, str(job_path), model=fake1, settings=_settings()
+    )
+    cv2, audit2 = run_pipeline_strict(
+        profile, str(job_path), model=fake2, settings=_settings()
+    )
+
+    assert len(calls1) == len(calls2) == 1
+    assert cv1 == cv2
+    assert audit1 == audit2
+
+
+def test_run_pipeline_strict_tampered_strict_claim_fails_audit_t13(
+    tmp_path, monkeypatch
+):
+    PipelineAuditError, run_pipeline_strict = _strict_pipeline_api()
+    from fit_cv.pipeline import assemble_strict as real_assemble_strict
+
+    def tamper_wrapper(profile, fit):
+        cv = real_assemble_strict(profile, fit)
+        claims = list(cv.selected_claims)
+        claims[0] = claims[0].model_copy(
+            update={"text": claims[0].text + " Extra fabricated wording."}
+        )
+        assert claims[0].modified is False
+        return cv.model_copy(update={"selected_claims": claims})
+
+    monkeypatch.setattr("fit_cv.pipeline.assemble_strict", tamper_wrapper)
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    fake, calls = _fake_model(lambda n, c: _strict_extraction_json())
+
+    with pytest.raises(PipelineAuditError) as excinfo:
+        run_pipeline_strict(
+            profile,
+            str(job_path),
+            model=fake,
+            settings=_settings(),
+        )
+
+    assert isinstance(excinfo.value, ValueError)
+    audit = excinfo.value.audit
+    assert audit.passed is False
+    assert audit.review_status == "failed"
+    assert any(v.startswith("E009:") for v in audit.violations), (
+        f"tampered strict claim must fail E009, got {audit.violations!r}"
+    )
+    assert len(calls) == 1
+
+
+def test_run_pipeline_strict_missing_job_file_propagates_ingest_error(tmp_path):
+    _, run_pipeline_strict = _strict_pipeline_api()
+    from fit_cv.ingest import IngestError
+
+    profile = _profile()
+    missing = tmp_path / "nope.txt"
+    fake, calls = _fake_model(lambda n, c: _strict_extraction_json())
+
+    with pytest.raises(IngestError) as excinfo:
+        run_pipeline_strict(
+            profile,
+            str(missing),
+            model=fake,
+            settings=_settings(),
+        )
+
+    assert str(excinfo.value).strip()
+    assert calls == [], "ingestion failure must not call the extraction model"
+
+
+def test_run_pipeline_strict_url_source_propagates_ingest_error(tmp_path):
+    _, run_pipeline_strict = _strict_pipeline_api()
+    from fit_cv.ingest import IngestError
+
+    profile = _profile()
+    fake, calls = _fake_model(lambda n, c: _strict_extraction_json())
+
+    with pytest.raises(IngestError) as excinfo:
+        run_pipeline_strict(
+            profile,
+            "https://example.test/job.txt",
+            model=fake,
+            settings=_settings(),
+        )
+
+    assert str(excinfo.value).strip()
+    assert calls == [], "unbuilt URL ingestion must not call the extraction model"
+
+
+def test_run_pipeline_strict_provider_failure_propagates_sanitized_ai_error(tmp_path):
+    AiError, _, _, _ = _llm_api()
+    _, run_pipeline_strict = _strict_pipeline_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+
+    def responder(_n, _captured):
+        raise RuntimeError("provider down sentinel-secret-body")
+
+    fake, calls = _fake_model(responder)
+
+    with pytest.raises(AiError) as excinfo:
+        run_pipeline_strict(
+            profile,
+            str(job_path),
+            model=fake,
+            settings=_settings(),
+        )
+
+    assert len(calls) == 1, (
+        f"a provider failure must not fan out extra requests, got {len(calls)}"
+    )
+    assert str(excinfo.value).strip()
+    assert "sentinel" not in str(excinfo.value)
+
+
+def test_run_pipeline_strict_zero_budget_fails_before_first_model_call(tmp_path):
+    # Probe (2026-12-17): Settings(max_requests=0) constructs (frozen dataclass,
+    # no __post_init__); the guard must fire before any request is made.
+    _, BudgetError, _, _ = _llm_api()
+    _, run_pipeline_strict = _strict_pipeline_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    fake, calls = _fake_model(lambda n, c: _strict_extraction_json())
+
+    with pytest.raises(BudgetError) as excinfo:
+        run_pipeline_strict(
+            profile,
+            str(job_path),
+            model=fake,
+            settings=_settings(max_requests=0),
+        )
+
+    assert str(excinfo.value).strip()
+    assert calls == [], "zero request budget must fail before the first model call"
+
+
+def test_run_pipeline_strict_quote_gate_exhausts_corrective_and_raises_ai_error(
+    tmp_path,
+):
+    AiError, _, _, _ = _llm_api()
+    _, run_pipeline_strict = _strict_pipeline_api()
+    profile = _profile()
+    job_path = _strict_job_file(tmp_path)
+    absent_quote = "This quotation is absent from the job text."
+    assert absent_quote not in _STRICT_JOB_TEXT
+    fake, calls = _fake_model(
+        lambda n, c: _strict_extraction_json(source_quote=absent_quote)
+    )
+
+    with pytest.raises(AiError) as excinfo:
+        run_pipeline_strict(
+            profile,
+            str(job_path),
+            model=fake,
+            settings=_settings(),
+        )
+
+    assert len(calls) == 2, (
+        "quote-gate failure must get exactly one corrective request, "
+        f"got {len(calls)} model calls"
+    )
+    assert "[Correction]" in calls[1]["user_content"]
+    assert str(excinfo.value).strip()
+    assert absent_quote not in str(excinfo.value)

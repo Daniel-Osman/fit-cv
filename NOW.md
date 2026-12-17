@@ -46,11 +46,13 @@ M3-2 verification engine done 2026-12-17 (uncommitted): `verify.verify_cv` enfor
 
 M3-3 assisted rewriting + approval done 2026-12-17 (uncommitted): `llm.rewrite_claims` (verbatim §9.3 instructions, shared request budget, sanitized errors, selected-evidence-only payloads) + `pipeline.assemble_assisted` (validate → one corrective → warned strict fallback; approver seam, never auto-approved; accepted output labelled `assisted-reviewed`). Locked tests RED first (`test_pipeline.py` new + injection twin appended), then GREEN 18/18 both files (trio 88/88, full suite 250/250); both ruff gates exit 0; call counts locked (provider 1, corrective 2, budget-blocked 1); evidence in `tasks/todo.md`.
 
+M3-4 strict pipeline done 2026-12-17 (uncommitted): `pipeline.run_pipeline_strict` orchestrates ingest → extract → match → strict assemble → verify (§10 order) returning an audited `(TailoredCV, AuditResult)`; typed errors propagate (IngestError/AiError/BudgetError), failed final audit raises `PipelineAuditError` carrying `.audit` with nothing returned. Locked tests RED first (8 appended), then GREEN 23/23 in `test_pipeline.py` (full suite 258/258); both ruff gates exit 0; evidence in `tasks/todo.md`. M3 implementation complete pending milestone review.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M3-4 pipeline strict path, internal (ledger M3-4; no CLI wiring until M4).
+M3 milestone review (M3-1..M3-4 done; fresh-context reviewer on the frozen tree, both ruff gates + full suite quoted in `tasks/todo.md`).
 
 ## Verified
 

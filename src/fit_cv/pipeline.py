@@ -11,10 +11,13 @@ never constructed) and no generated career claims are created. Verification
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
 from fit_cv import llm
 from fit_cv.config import Settings
-from fit_cv.matching import rank_evidence
+from fit_cv.ingest import ingest_source
+from fit_cv.llm import extract_job_requirements
+from fit_cv.matching import match_requirements, rank_evidence
 from fit_cv.models import (
     AuditResult,
     CareerProfile,
@@ -197,3 +200,51 @@ def assemble_assisted(
     return candidate, final_audit.model_copy(
         update={"review_status": "assisted-reviewed"}
     )
+
+
+# --- Strict pipeline path (M3-4; spec.md §10 stage order) --------------------
+
+
+class PipelineAuditError(ValueError):
+    """The final audit failed; carries the failed ``AuditResult`` as ``.audit``.
+
+    Raised by ``run_pipeline_strict`` INSTEAD of returning a pair, so no
+    partial success is published. CLI exit-5 mapping lands with M4 wiring.
+    """
+
+    def __init__(self, audit: AuditResult):
+        super().__init__("final audit failed")
+        self.audit = audit
+
+
+def run_pipeline_strict(
+    profile: CareerProfile,
+    source: str | Path,
+    *,
+    stdin_text: str | None = None,
+    model=None,
+    settings: Settings | None = None,
+) -> tuple[TailoredCV, AuditResult]:
+    """Run the strict pipeline end to end (internal; no rendering/artifacts).
+
+    Stage order (spec.md §10): ingest → extract → match → strict assemble →
+    verify. Error mapping (spec 08; CLI wiring is M4): ``IngestError``
+    propagates unchanged (exit 3), ``AiError`` from extraction propagates
+    (exit 4), ``BudgetError`` propagates (exit 7, checked before any
+    additional request inside the adapter), and a failed final audit raises
+    ``PipelineAuditError`` carrying the ``AuditResult`` (exit 5) with no
+    partial success returned. Config errors (exit 2) are the caller's layer.
+    """
+    ingested = ingest_source(source, stdin_text=stdin_text)
+    job_spec = extract_job_requirements(
+        ingested.text,
+        source_hash=ingested.source_hash,
+        model=model,
+        settings=settings,
+    )
+    fit = match_requirements(profile, job_spec)
+    cv = assemble_strict(profile, fit)
+    audit = verify_cv(profile, cv, job_spec=job_spec, cleaned_text=ingested.text)
+    if not audit.passed:
+        raise PipelineAuditError(audit)
+    return cv, audit
