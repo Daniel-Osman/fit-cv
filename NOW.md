@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-Helm commits post-M5 README quick-start fix (closes M-M5 FOLLOW-UP residual; local only, no push authorized). M5 closed PASS (`M-M5`); CI green run 50116858249 on `9bdea5c`; live eval BLOCKED (no paid-tier approval). M2-1b URL-ingestion schedule call remains conditional/unrecorded; does not block M5.
+Helm commits live-eval evidence (one approved live run 2026-12-17: exit 4, `error: AI provider request failed`, zero case rows — recorded as-is in `tasks/todo.md` M5-4). M5 closed PASS (`M-M5`); CI green 50116858249 on `9bdea5c`. Residuals: dependency audit NOT VERIFIED; M2-1b URL ingestion undecided; publish Daniel-gated.
 
 ## Verified
 
