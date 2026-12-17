@@ -34,11 +34,13 @@ M2-3 extraction adapter done 2026-12-17 (uncommitted): `src/fit_cv/llm.py` (pyda
 
 M2-4 matching/scoring/ranking done 2026-12-17 (uncommitted): `src/fit_cv/matching.py` (deterministic Q-01/Q-02 semantics, one weights table) + approved one-line `FitScore.coverage: float | None` reconciliation in `models.py`. Locked tests RED first, then GREEN 91/91 in `test_matching.py` (full suite 135/135); both ruff gates exit 0; evidence in `tasks/todo.md`.
 
+M2-5 score CLI done 2026-12-17 (uncommitted): `fit-cv score` wired in `cli.py` (profile → ingest → extract → match → reproducible report; exits 0/2/3/4/7). Locked tests RED first (`test_score.py` new + `test_cli.py` re-signed, one help pin), then GREEN 18/18 both files (full suite 146/146); both ruff gates exit 0; two-run probe byte-identical; evidence in `tasks/todo.md`. M2 implementation complete pending milestone review.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M2-5 score CLI + reproducible fit report (full M2–M5 ledger approved by Daniel 2026-12-17, commit `0f29ad2`; M2-1..M2-4 done thereafter). Caution carried from the ledger: wiring `score` changes M1-4-locked `tests/test_cli.py` stub assertions — test-engineer re-sign required, no silent edits.
+M2 milestone review (M2-1..M2-5 done thereafter under the approved full M2–M5 ledger, commit `0f29ad2`; M2-5 re-sign caution discharged via test-engineer — see `tasks/todo.md` evidence).
 
 ## Verified
 

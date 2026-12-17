@@ -1,8 +1,9 @@
 """fit-cv command line shell (M1-4; contract docs/specs/08-...md).
 
-Typer app with the five spec.md §8.1 commands as wired stubs: each resolves
-configuration (CLI > env > defaults, spec.md §8.4) and prints a preview —
-no pipeline logic, no file writes yet (those land in M2+). Terminal output
+Typer app with the five spec.md §8.1 commands: ``score`` is wired (M2-5:
+resolve config → load profile → ingest → extract → match → report); the
+other four resolve configuration (CLI > env > defaults, spec.md §8.4) and
+print stub previews — no file writes yet (those land in M4). Terminal output
 carries a TEXT status label on every line ([stub] / error:) so colour is
 never the sole status indicator (spec.md §13). Invalid configuration exits
 2 (spec.md §8.3); typer's own option errors also exit 2 and are left alone.
@@ -17,6 +18,10 @@ import typer
 from rich.console import Console
 
 from fit_cv.config import ConfigError, Settings, resolve_settings
+from fit_cv.ingest import IngestError, ingest_source
+from fit_cv.llm import AiError, BudgetError, extract_job_requirements
+from fit_cv.matching import match_requirements
+from fit_cv.profile import ProfileError, load_profile
 
 # markup=False: labels like [stub] are literal text, never rich style tags.
 console = Console(markup=False)
@@ -24,8 +29,8 @@ err_console = Console(stderr=True, markup=False)
 
 app = typer.Typer(
     add_completion=False,
-    help="fit-cv — evidence-grounded resume compiler. M1-4 shell: commands are "
-    "stubs that resolve config and preview; the pipeline lands in M2+.",
+    help="fit-cv — evidence-grounded resume compiler. score is wired; the "
+    "other commands are stubs that resolve config and preview.",
 )
 
 
@@ -79,9 +84,57 @@ def score(
         None, "--model", help="Model id as provider:model."
     ),
 ) -> None:
-    """Analyse job fit without creating a PDF (stub preview)."""
+    """Analyse job fit without creating a PDF."""
     settings = _resolve(mode=mode, model=model, profile=profile)
-    _preview("score", settings, [f"source={source}"])
+    try:
+        career_profile = load_profile(settings.profile)
+    except ProfileError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    try:
+        ingested = ingest_source(source)
+    except IngestError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(3) from exc
+    try:
+        job_spec = extract_job_requirements(
+            ingested.text,
+            source_hash=ingested.source_hash,
+            settings=settings,
+        )
+    except AiError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(4) from exc
+    except BudgetError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(7) from exc
+
+    fit = match_requirements(career_profile, job_spec)
+    if fit.score is None:
+        console.print(
+            "Fit score: unavailable (no evaluable requirements)", soft_wrap=True
+        )
+    else:
+        console.print(
+            f"Fit score: {fit.score:.1f}/100 (documented coverage)",
+            soft_wrap=True,
+        )
+    if fit.coverage is None:
+        console.print("Coverage: unavailable", soft_wrap=True)
+    else:
+        console.print(f"Coverage: {fit.coverage * 100:.1f}%", soft_wrap=True)
+    requirements_by_id = {
+        requirement.id: requirement for requirement in job_spec.requirements
+    }
+    for match in fit.matches:
+        description = requirements_by_id[match.requirement_id].description
+        evidence = ", ".join(match.evidence_ids) if match.evidence_ids else "none"
+        console.print(
+            f"- [{match.status}] {description} (evidence: {evidence}) — {match.reason}",
+            soft_wrap=True,
+        )
+    gaps = ", ".join(fit.mandatory_gaps) if fit.mandatory_gaps else "none"
+    console.print(f"Mandatory gaps: {gaps}", soft_wrap=True)
 
 
 @app.command()

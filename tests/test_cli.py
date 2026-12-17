@@ -59,6 +59,15 @@ def test_help_lists_all_five_commands():
         )
 
 
+def test_score_help_does_not_call_itself_a_stub():
+    result = _invoke(["score", "--help"])
+
+    assert result.exit_code == 0, result.output
+    assert "stub" not in result.output.lower(), (
+        f"score is wired (M2-5); help must not say 'stub':\n{result.output}"
+    )
+
+
 def test_apply_help_lists_all_options():
     result = _invoke(["apply", "--help"])
 
