@@ -50,6 +50,22 @@ Recorded rule choices (spec 05 leaves these to the engine):
   novalume …` flags). Residuals: invented content after a conjunction in
   a span that saw no content token yet, and content in later sentences,
   remain unexamined by this rule.
+  Round-2f extension (Daniel universal-scan waiver #5): the trigger-span
+  loop is superseded by a UNIVERSAL scan — every ``_WORD_RE`` token of a
+  resolved-evidence claim (all sentences; tokenizer aligned with the
+  whitelist builder so ``p99`` stays whole) must casefold-match the
+  whitelist (possessive stripped) unless it is in a closed skip set:
+  articles, conjunctions {and, or, but, nor, yet, so}, the recorded
+  preposition list, pronouns, copulas/auxiliaries, duration units,
+  generic heads, or CLAIM_VERBS {built, created, developed, delivered,
+  shipped, using, joined, joining, expanded, led, managed, designed,
+  implemented, launched}; numerics never match ``_WORD_RE``. The
+  round-2d boundary pins are superseded into rejection locks and the
+  ``FAITHFUL_SQL_TEXT`` fixture's invented ``data`` removed (Daniel
+  B+C+D approval). Trade-off: assisted rewrites are confined to
+  fact/profile vocabulary plus closed function words; freer paraphrase
+  degrades to strict fallback. Residual: an employer asserted only with
+  skip-set words (e.g. a generic head) is unexamined by this scan.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -102,25 +118,9 @@ def _is_sentence_initial(text: str, start: int) -> bool:
     return not prefix or prefix[-1] in ".!?"
 
 
-# Round-2b (case-independent E004): tokens for preposition-context scanning,
-# including numeric tokens and possessives ("novalume's").
-_PREP_TOKEN_RE = re.compile(r"[A-Za-z]+(?:['’]s)?|\d+(?:\.\d+)?")
-_PREPOSITIONS = {"at", "for", "with", "by"}
 _POSSESSIVE_RE = re.compile(r"['’]s$", re.IGNORECASE)
-# Round-2c (employment-verb E004): exact direct-object verb set — hired /
-# works / employed already take by/at prepositions covered by _PREPOSITIONS.
-_EMPLOYMENT_VERBS = {"joined", "joining"}
 _ARTICLES = {"a", "an", "the"}
 _GENERIC_HEADS = {"team", "company", "group", "firm", "organization", "organisation"}
-# Round-2d unified employer-context span, extended round-2e (Daniel
-# full-sentence span waiver #4): one span serves both trigger classes and
-# runs to sentence end with no token bound. Skipped inside the span (never
-# flagged, never terminate it): articles, generic heads, duration units,
-# trigger tokens themselves (each starts its own span), the closed pair
-# {i, that}, and numeric tokens (skipped, scan continues). Conjunctions
-# stop the span only before any content token has been examined.
-_EMPLOYER_TRIGGERS = _PREPOSITIONS | _EMPLOYMENT_VERBS
-_BOUNDARY_CONJUNCTIONS = {"and", "or", "but"}
 _DURATION_UNITS = {
     "year",
     "years",
@@ -133,8 +133,118 @@ _DURATION_UNITS = {
     "hour",
     "hours",
 }
-_SPAN_SKIP_TOKENS = (
-    _ARTICLES | _GENERIC_HEADS | _DURATION_UNITS | _EMPLOYER_TRIGGERS | {"i", "that"}
+# Round-2f (universal token scan, Daniel waiver #5): every token of a
+# resolved-evidence claim is examined; tokens in these closed skip sets
+# (plus numerics, which _WORD_RE never matches) are never flagged, every
+# other token must whitelist-match. CLAIM_VERBS is Daniel-approved.
+_CONJUNCTION_WORDS = {"and", "or", "but", "nor", "yet", "so"}
+_PREPOSITION_WORDS = {
+    "at",
+    "for",
+    "with",
+    "by",
+    "in",
+    "on",
+    "of",
+    "to",
+    "from",
+    "over",
+    "under",
+    "after",
+    "before",
+    "during",
+    "between",
+    "into",
+    "upon",
+    "about",
+    "against",
+    "within",
+    "without",
+    "across",
+    "behind",
+    "beyond",
+    "through",
+    "per",
+    "via",
+    "as",
+    "than",
+}
+_PRONOUN_WORDS = {
+    "i",
+    "me",
+    "my",
+    "we",
+    "our",
+    "you",
+    "your",
+    "he",
+    "she",
+    "it",
+    "they",
+    "them",
+    "their",
+    "his",
+    "her",
+    "its",
+    "who",
+    "whom",
+    "whose",
+    "which",
+    "that",
+    "this",
+    "these",
+    "those",
+}
+_COPULA_AUX_WORDS = {
+    "is",
+    "am",
+    "are",
+    "was",
+    "were",
+    "be",
+    "been",
+    "being",
+    "has",
+    "have",
+    "had",
+    "do",
+    "does",
+    "did",
+    "will",
+    "would",
+    "can",
+    "could",
+    "shall",
+    "should",
+    "may",
+    "might",
+    "must",
+}
+_CLAIM_VERBS = {
+    "built",
+    "created",
+    "developed",
+    "delivered",
+    "shipped",
+    "using",
+    "joined",
+    "joining",
+    "expanded",
+    "led",
+    "managed",
+    "designed",
+    "implemented",
+    "launched",
+}
+_UNIVERSAL_SKIP_TOKENS = (
+    _ARTICLES
+    | _CONJUNCTION_WORDS
+    | _PREPOSITION_WORDS
+    | _PRONOUN_WORDS
+    | _COPULA_AUX_WORDS
+    | _DURATION_UNITS
+    | _GENERIC_HEADS
+    | _CLAIM_VERBS
 )
 
 
@@ -301,19 +411,20 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun, M3 round-2/2b/2c/2d/2e extensions): (a) a
+        # E004 (invented proper noun, M3 round-2/2b/2c/2d/2e extensions; the
+        # trigger-span loop is superseded round-2f, Daniel waiver #5): (a) a
         # capitalized token that is not sentence-initial, not the pronoun
-        # "I", and not whitelisted is an invented name; (b) ONE unified
-        # full-sentence employer-context span — from any trigger in
-        # {at, for, with, by, joined, joining} to sentence end, no token
-        # bound: articles, generic heads, duration units, trigger tokens,
-        # {i, that}, and numerics skipped inside (never flagged, never
-        # terminate; numerics never stop the scan); conjunctions
-        # {and, or, but} stop the span only before any content token has
-        # been examined; every other examined token (possessive 's
-        # stripped) must be whitelisted, so lowercase "at novalume",
-        # "Joined vellumworks …", "Joined the firm sablemesh …", and
-        # "at 3 lanternworks" cannot slip past any detector; (c) a
+        # "I", and not whitelisted is an invented name; (b) UNIVERSAL scan —
+        # every _WORD_RE token of the claim (all sentences; numerics never
+        # match _WORD_RE) whose casefold (possessive 's stripped) is outside
+        # the closed skip sets (_UNIVERSAL_SKIP_TOKENS: articles,
+        # conjunctions, prepositions, pronouns, copulas/auxiliaries,
+        # duration units, generic heads, CLAIM_VERBS) must whitelist-match
+        # or E004 fires — this subsumes most of (a)/(c) for non-skip tokens,
+        # which are kept because they still flag capitalized skip-word
+        # names; so "at novalume", "Joined vellumworks …", "Joined the firm
+        # sablemesh …", "at 3 lanternworks", and "The employer was
+        # brackenforge." cannot slip past any detector; (c) a
         # sentence-initial consecutive pair of capitalized tokens both
         # non-whitelisted is an invented name at sentence start. Whitelist =
         # evidence fact tokens (incl. numeric) + profile proper tokens +
@@ -344,32 +455,13 @@ def verify_cv(
                 and not _is_sentence_initial(claim.text, match.start())
             }
 
-            prep_matches = list(_PREP_TOKEN_RE.finditer(claim.text))
-            prep_tokens = [match.group(0) for match in prep_matches]
-            for position, token in enumerate(prep_tokens):
-                if token.casefold() not in _EMPLOYER_TRIGGERS:
+            for match in word_matches:
+                stripped = _POSSESSIVE_RE.sub("", match.group(0))
+                folded = stripped.casefold()
+                if folded in _UNIVERSAL_SKIP_TOKENS:
                     continue
-                seen_content = False
-                for index in range(position + 1, len(prep_tokens)):
-                    gap = claim.text[
-                        prep_matches[index - 1].end() : prep_matches[index].start()
-                    ]
-                    if any(mark in gap for mark in ".!?"):
-                        break
-                    candidate = prep_tokens[index]
-                    if candidate[0].isdigit():
-                        continue
-                    stripped = _POSSESSIVE_RE.sub("", candidate)
-                    folded = stripped.casefold()
-                    if folded in _BOUNDARY_CONJUNCTIONS:
-                        if not seen_content:
-                            break
-                        continue
-                    if folded in _SPAN_SKIP_TOKENS:
-                        continue
-                    seen_content = True
-                    if folded not in whitelist:
-                        invented.add(stripped)
+                if folded not in whitelist:
+                    invented.add(stripped)
 
             for first, second in itertools.pairwise(word_matches):
                 if (

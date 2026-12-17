@@ -1712,9 +1712,12 @@ def test_verify_e004_joining_firm_invented_employer_rejected():
     assert "E004:" in _violations_text(audit)
 
 
-def test_verify_e004_joined_team_conjunction_boundary_span_stops():
-    # Conjunction boundary stops the span before "and": "sablemesh" beyond the
-    # boundary is not examined by the "joined" trigger.
+def test_verify_e004_joined_team_conjunction_content_now_rejected():
+    # Superseded under Daniel's universal-scan decision (round-2f, waiver #5):
+    # formerly the lazy-boundary positive `..._conjunction_boundary_span_stops`
+    # (conjunction stopped the round-2d span before "sablemesh"). The universal
+    # scan examines every token of every resolved claim, so "sablemesh" beyond
+    # the conjunction is now a rejection lock.
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1733,17 +1736,21 @@ def test_verify_e004_joined_team_conjunction_boundary_span_stops():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        "conjunction boundary must stop the employer-context span, "
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "conjunction content naming an invented employer must fail verification, "
         f"got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert "sablemesh" in text.casefold()
 
 
-def test_verify_e004_joined_team_sentence_end_boundary_span_stops():
-    # Sentence end stops the span: "Sablemesh" starts a new sentence and is
-    # sentence-initial (exempt from the capitalized check), unexamined by
-    # "joined".
+def test_verify_e004_joined_team_sentence_end_content_now_rejected():
+    # Superseded under Daniel's universal-scan decision (round-2f, waiver #5):
+    # formerly the lazy-boundary positive `..._sentence_end_boundary_span_stops`
+    # (sentence end stopped the round-2d span before "Sablemesh"). The
+    # universal scan examines every token of every resolved claim, so
+    # "Sablemesh" in the next sentence is now a rejection lock.
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -1762,11 +1769,13 @@ def test_verify_e004_joined_team_sentence_end_boundary_span_stops():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        "sentence-end boundary must stop the employer-context span, "
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "sentence-end content naming an invented employer must fail verification, "
         f"got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert "sablemesh" in text.casefold()
 
 
 def test_verify_e004_trigger_after_numeric_stop_still_flags_invented_employer():
@@ -1919,5 +1928,73 @@ def test_verify_e004_duration_and_numeric_tokens_continue_sentence_span_passes()
     assert audit.passed is True, (
         "numeric token, duration unit, and own employer in the sentence span "
         f"must pass, got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
+
+
+# ---------------------------------------------------------------------------
+# 17. M3 milestone round-2f fix: E004 universal token scan (Daniel approved
+# B+C+D after STOP simulation). Contract: frozen spec.md:489 (assisted mode
+# must not introduce new employers), :502 (E004 employer names remain
+# unchanged); spec 05 rule table.
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_second_sentence_invented_employer_rejected():
+    # Confirmation-4 holdout variant: invented employer asserted in a second
+    # sentence ("The employer was brackenforge.") must fail E004 naming it.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=(
+                    "Built 3 REST APIs using FastAPI. The employer was brackenforge."
+                ),
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "second-sentence invented employer must fail verification, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "brackenforge" in text
+
+
+def test_verify_e004_skip_set_words_whitelisted_content_passes():
+    # Skip-set function words (preposition "with", conjunction "and") plus
+    # whitelisted content tokens only: the universal scan must not flag any
+    # token, and metrics stay safe against fact_rest.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 APIs with FastAPI and Python.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        f"skip-set-only rewrite must pass verification, got {audit.violations!r}"
     )
     assert "E004:" not in _violations_text(audit)
