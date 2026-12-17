@@ -5,8 +5,10 @@ Typer app with the five spec.md §8.1 commands: ``score`` is wired (M2-5:
 resolve config → load profile → ingest → extract → match → report),
 ``apply`` and ``verify`` are wired (M4-3: pipeline sequences the stages,
 this module only resolves config, maps typed errors to spec 08 exits
-0-7, prompts the assisted approver, and prints status lines), and
-``init``/``eval`` remain preview stubs resolving configuration
+0-7, prompts the assisted approver, and prints status lines), ``eval``
+is wired (M5-1: offline fake suite by default, ``--live`` only with
+``GEMINI_API_KEY`` in the environment), and ``init`` remains a preview
+stub resolving configuration
 (CLI > env > defaults, spec.md §8.4). Terminal output carries a TEXT
 status label on every line ([stub] / error:) so colour is never the
 sole status indicator (spec.md §13). Invalid configuration exits 2
@@ -15,6 +17,7 @@ sole status indicator (spec.md §13). Invalid configuration exits 2
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -23,6 +26,7 @@ import typst
 from rich.console import Console
 
 from fit_cv.config import ConfigError, Settings, resolve_settings
+from fit_cv.eval import default_fixtures_dir, run_eval
 from fit_cv.ingest import IngestError, ingest_source
 from fit_cv.llm import AiError, BudgetError, extract_job_requirements
 from fit_cv.matching import match_requirements
@@ -280,9 +284,54 @@ def eval(
         False, "--live", help="Run evaluations against a real model."
     ),
 ) -> None:
-    """Execute the evaluation suite (stub preview)."""
+    """Execute the evaluation suite."""
     settings = _resolve()
-    _preview("eval", settings, [f"live={live}"])
+    if live and not os.environ.get("GEMINI_API_KEY"):
+        err_console.print(
+            "error: --live requires GEMINI_API_KEY in the environment; "
+            "set GEMINI_API_KEY or run `fit-cv eval` offline"
+        )
+        raise typer.Exit(2)
+    try:
+        career_profile = load_profile(settings.profile)
+    except ProfileError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(2) from exc
+    try:
+        results = list(
+            run_eval(
+                career_profile,
+                default_fixtures_dir(),
+                live=live,
+                settings=settings,
+            )
+        )
+    except BudgetError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(7) from exc
+    except AiError as exc:
+        err_console.print(f"error: {exc}")
+        raise typer.Exit(4) from exc
+    passed_count = 0
+    adversarial_passed = 0
+    for result in results:
+        verdict = "PASS" if result.passed else "FAIL"
+        if result.passed:
+            passed_count += 1
+        if result.case == "injection" and result.passed:
+            adversarial_passed += 1
+        console.print(
+            f"eval: {result.case} {verdict} fit={result.fit:.1f} "
+            f"coverage={result.coverage:.3f} time={result.elapsed:.3f}s",
+            soft_wrap=True,
+        )
+    console.print(
+        f"eval: {passed_count}/{len(results)} passed "
+        f"(adversarial {adversarial_passed}/1)",
+        soft_wrap=True,
+    )
+    if passed_count != len(results):
+        raise typer.Exit(1)
 
 
 def main() -> None:
