@@ -1,7 +1,7 @@
 # SPEC-map — fit-cv capability traceability
 
-Status: M1 closed PASS 2026-12-17 (milestone record `M-M1` in `HISTORY.md`, HEAD at review `8d350ad`); M2 not started; this refinement pending reviewer + Daniel approval.
-Approved by Daniel: ☐
+Status: M1 closed PASS 2026-12-17 (milestone record `M-M1` in `HISTORY.md`, HEAD at review `8d350ad`); SPEC-map approved by Daniel 2026-12-17; M2 not started — Next: M2 planning.
+Approved by Daniel: ☑ (2026-12-17)
 Basis: frozen `spec.md` v1.0 pre-build gate PASS 2026-12-03 (`docs/gate/prebuild.md`, `docs/gate/critique.md`); 16 closed rows + 4 open rows in `docs/gate/decisions.md` (open rows 2026-12-16); M0 spec-pass record and M1 milestone record in `HISTORY.md`.
 Source of truth for product and contracts: `docs/product/source/spec.md` v1.0, cited below as `spec.md §<n>`.
 Closed choices live in `docs/gate/decisions.md`; genuinely open points become `open` rows there (see "Open Questions" below) — this map indexes those rows, it never creates decisions. This map never overrides the frozen spec.
@@ -130,12 +130,12 @@ One row per milestone; expected behaviour is the frozen spec.md §14 acceptance 
 
 ## Open Questions
 
-Owner: Daniel (all four). Each question is one `open` row in `docs/gate/decisions.md` (2026-12-16) — this table indexes those rows and creates no new decisions; the interim rule applies until Daniel answers.
+Owner: Daniel. Each question is one row in `docs/gate/decisions.md` (2026-12-16) — this table indexes those rows and creates no new decisions. Q-01/Q-02 closed 2026-12-17 (adopted rules below); Q-03/Q-04 remain open — interim rules apply until Daniel answers.
 
 | ID | Daniel-owned decision | Blocking | Recommended default (interim rule) |
 | --- | --- | --- | --- |
-| Q-01 | Partial-match criteria: what deterministic support short of a full exact/alias skill match earns `partial`, and what positive evidence counts as `unmet`? | Blocks M2 scoring | Interim rule in `04-matching-scoring.md`: tag/metadata overlap without a skill match = `partial` (carrying `evidence_ids` + `reason`); no support = `unknown`; `unmet` requires positive contradiction, never mere absence |
-| Q-02 | Are the FR-04 example weights 40/25/20/10/5 normative? | Blocks M2 scoring | Interim rule in `04-matching-scoring.md`: 40/25/20/10/5 as starting weights held in one named constant table, replaceable by numbers alone |
+| Q-01 | Partial-match criteria: what deterministic support short of a full exact/alias skill match earns `partial`, and what positive evidence counts as `unmet`? | `closed 2026-12-17` | Adopted: tag/metadata overlap without a skill match = `partial` (carrying `evidence_ids` + `reason`); absence = `unknown`; `unmet` requires positive contradiction, never mere absence (normative in `04-matching-scoring.md`) |
+| Q-02 | Are the FR-04 example weights 40/25/20/10/5 normative? | `closed 2026-12-17` | Adopted: 40/25/20/10/5 normative, held in one named constant table, replaceable by numbers alone (normative in `04-matching-scoring.md`) |
 | Q-03 | Construct the strict summary from existing profile content, or omit it? | Non-blocking for M2; blocks M3 strict assembly | Interim in `05-strict-assembly-verification.md`: omit the strict summary (the compliant branch) |
 | Q-04 | Section-selection / overflow ranking: ranking key, which sections are optional, drop order on overflow | Non-blocking until M4 rendering | Interim rule in `07-rendering-pdf-verification.md`: deterministic ranking reusing the M2 evidence ranking, lowest-ranked optional content removed first |
 
