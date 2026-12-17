@@ -1,6 +1,6 @@
 # NOW - fit-cv
 
-Index: incubator/fit-cv. Gate passed; public docs-only repo pushed. Spec pass done 2026-12-16 (docs only, still no code). M1 implementation done (M1-1..M1-5); next is the M1 milestone review.
+Index: incubator/fit-cv. Gate passed; public docs-only repo pushed. Spec pass done 2026-12-16. M1 closed (PASS, round 2); next is targeted SPEC-map refinement before M2 starts.
 
 ## Status
 
@@ -26,7 +26,7 @@ Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 
 
 ## Next
 
-M1 milestone review (pending Helm brief): fresh-context `shipwright-reviewer` PASS over the whole M1 range (M1-1..M1-5) before any M2 work starts. Daniel to answer the four `open` rows in `docs/gate/decisions.md` (2026-12-16) — none blocks M1; partial-match/weights gate M2 scoring, overflow ranking gates M4 rendering.
+Targeted SPEC-map refinement (approval line, Done Criteria table, open-questions table, residual wording fixes) before M2 starts. Four open decision rows remain (partial-match criteria; FR-04 weights normative?; strict-summary construction vs omission; section-selection/overflow ranking); first two gate M2 scoring.
 
 ## Verified
 
@@ -39,3 +39,4 @@ M1 milestone review (pending Helm brief): fresh-context `shipwright-reviewer` PA
 - 2026-12-17: M1-3 profile loader PASS — locked tests RED (15 failed, missing API) then GREEN `15 passed` (`uv run pytest -q tests/test_profile.py`); `ruff check .` clean; locked test hash re-verified unchanged.
 - 2026-12-17: M1-4 CLI shell PASS — locked tests RED (7 failed, missing `fit_cv.cli`) then GREEN `7 passed` CLI + full suite `22 passed`; manual `FIT_CV_MODE=bogus` probe exits 2; `ruff check .` clean; locked test hash re-verified unchanged.
 - 2026-12-17: M1-5 Typst template PASS — locked tests RED (missing `fit_cv.render`) then GREEN `6 passed` render + full suite `28 passed`; sample PDF `pages=1`, 24316 bytes, text extractable; failed-compile probe leaves prior PDF untouched; `ruff check .` clean; locked test hash re-verified unchanged.
+- 2026-12-17: M1 closed (PASS, round 2) — reviewer acceptance gate met: valid profile and sample PDF compiled successfully; evidence in `M-M1` in `HISTORY.md`.
