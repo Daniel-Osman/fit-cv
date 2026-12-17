@@ -38,6 +38,18 @@ Recorded rule choices (spec 05 leaves these to the engine):
   `with FastAPI at Acme Analytics` and `… that I built …` positives.
   Residuals: employer content beyond 4 tokens, after a boundary, or after
   a numeric stop under the same trigger is unexamined.
+  Round-2e extension (Daniel full-sentence span waiver #4): the span now
+  runs from any trigger to SENTENCE END with no token bound and numerics
+  skipped-and-continued (superseding the round-2d 4-token bound, numeric
+  stop, and plain conjunction stop; closes `at 3 lanternworks`). Skip set
+  gains closed duration units {year, years, month, months, week, weeks,
+  day, days, hour, hours} so the locked `for 3 years` positive survives
+  numeric-continue. Conjunctions {and, or, but} are content-gated: they
+  stop the span only before any content token has been examined (locked
+  pin `Joined the team and sablemesh …` survives; `Joined Acme and
+  novalume …` flags). Residuals: invented content after a conjunction in
+  a span that saw no content token yet, and content in later sentences,
+  remain unexamined by this rule.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -100,15 +112,30 @@ _POSSESSIVE_RE = re.compile(r"['’]s$", re.IGNORECASE)
 _EMPLOYMENT_VERBS = {"joined", "joining"}
 _ARTICLES = {"a", "an", "the"}
 _GENERIC_HEADS = {"team", "company", "group", "firm", "organization", "organisation"}
-# Round-2d (unified employer-context span, Daniel structural-rule waiver):
-# one span serves both trigger classes. Skipped inside the span (never
-# flagged, never terminate it): articles, generic heads, trigger tokens
-# themselves (each starts its own span), and the closed pair {i, that}.
-# Stops the span: boundary conjunctions, sentence end, numeric token.
+# Round-2d unified employer-context span, extended round-2e (Daniel
+# full-sentence span waiver #4): one span serves both trigger classes and
+# runs to sentence end with no token bound. Skipped inside the span (never
+# flagged, never terminate it): articles, generic heads, duration units,
+# trigger tokens themselves (each starts its own span), the closed pair
+# {i, that}, and numeric tokens (skipped, scan continues). Conjunctions
+# stop the span only before any content token has been examined.
 _EMPLOYER_TRIGGERS = _PREPOSITIONS | _EMPLOYMENT_VERBS
 _BOUNDARY_CONJUNCTIONS = {"and", "or", "but"}
-_SPAN_SKIP_TOKENS = _ARTICLES | _GENERIC_HEADS | _EMPLOYER_TRIGGERS | {"i", "that"}
-_EMPLOYER_SPAN_MAX = 4
+_DURATION_UNITS = {
+    "year",
+    "years",
+    "month",
+    "months",
+    "week",
+    "weeks",
+    "day",
+    "days",
+    "hour",
+    "hours",
+}
+_SPAN_SKIP_TOKENS = (
+    _ARTICLES | _GENERIC_HEADS | _DURATION_UNITS | _EMPLOYER_TRIGGERS | {"i", "that"}
+)
 
 
 def verify_cv(
@@ -274,19 +301,21 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun, M3 round-2/2b/2c/2d extensions): (a) a
+        # E004 (invented proper noun, M3 round-2/2b/2c/2d/2e extensions): (a) a
         # capitalized token that is not sentence-initial, not the pronoun
         # "I", and not whitelisted is an invented name; (b) ONE unified
-        # employer-context span — up to 4 tokens after any trigger in
-        # {at, for, with, by, joined, joining}: articles, generic heads,
-        # trigger tokens, and {i, that} skipped inside (never flagged,
-        # never terminate); boundary conjunctions {and, or, but}, sentence
-        # end, and numeric tokens stop the span; every other examined
-        # token (possessive 's stripped) must be whitelisted, so lowercase
-        # "at novalume", "Joined vellumworks …", and "Joined the firm
-        # sablemesh …" cannot slip past any detector; (c) a sentence-initial
-        # consecutive pair of capitalized tokens both non-whitelisted is an
-        # invented name at sentence start. Whitelist =
+        # full-sentence employer-context span — from any trigger in
+        # {at, for, with, by, joined, joining} to sentence end, no token
+        # bound: articles, generic heads, duration units, trigger tokens,
+        # {i, that}, and numerics skipped inside (never flagged, never
+        # terminate; numerics never stop the scan); conjunctions
+        # {and, or, but} stop the span only before any content token has
+        # been examined; every other examined token (possessive 's
+        # stripped) must be whitelisted, so lowercase "at novalume",
+        # "Joined vellumworks …", "Joined the firm sablemesh …", and
+        # "at 3 lanternworks" cannot slip past any detector; (c) a
+        # sentence-initial consecutive pair of capitalized tokens both
+        # non-whitelisted is an invented name at sentence start. Whitelist =
         # evidence fact tokens (incl. numeric) + profile proper tokens +
         # parent names. Spec.md:489 prohibits new employers. Conservative
         # direction: a false positive only degrades assisted to strict
@@ -320,10 +349,8 @@ def verify_cv(
             for position, token in enumerate(prep_tokens):
                 if token.casefold() not in _EMPLOYER_TRIGGERS:
                     continue
-                for offset in range(1, _EMPLOYER_SPAN_MAX + 1):
-                    index = position + offset
-                    if index >= len(prep_tokens):
-                        break
+                seen_content = False
+                for index in range(position + 1, len(prep_tokens)):
                     gap = claim.text[
                         prep_matches[index - 1].end() : prep_matches[index].start()
                     ]
@@ -331,13 +358,16 @@ def verify_cv(
                         break
                     candidate = prep_tokens[index]
                     if candidate[0].isdigit():
-                        break
+                        continue
                     stripped = _POSSESSIVE_RE.sub("", candidate)
                     folded = stripped.casefold()
                     if folded in _BOUNDARY_CONJUNCTIONS:
-                        break
+                        if not seen_content:
+                            break
+                        continue
                     if folded in _SPAN_SKIP_TOKENS:
                         continue
+                    seen_content = True
                     if folded not in whitelist:
                         invented.add(stripped)
 

@@ -1795,3 +1795,129 @@ def test_verify_e004_trigger_after_numeric_stop_still_flags_invented_employer():
         f"trigger after numeric stop must still flag novalume, got {audit.violations!r}"
     )
     assert "E004:" in _violations_text(audit)
+
+
+# ---------------------------------------------------------------------------
+# 16. M3 milestone round-2e fix: E004 full-sentence employer-context span.
+# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# employers), :502 (E004 employer names remain unchanged); spec 05 rule table.
+# After a trigger in {at, for, with, by, joined, joining}, the span runs to
+# sentence end (no token bound); numeric tokens and duration units are skipped
+# and the scan continues; conjunctions {and, or, but} stop the span only when
+# no content token has been examined yet (content-gated). Every examined
+# content token (possessive 's stripped, casefold) must be whitelisted.
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_sentence_span_flags_employer_after_numeric_token():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI at 3 lanternworks.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "invented employer after a numeric token in the sentence span must fail "
+        f"verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "E003:" not in text
+
+
+def test_verify_e004_sentence_span_flags_employer_beyond_four_tokens():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=(
+                    "Joined the firm team company sablemesh and built 3 REST APIs "
+                    "using FastAPI."
+                ),
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "invented employer beyond four tokens in the sentence span must fail "
+        f"verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "E003:" not in text
+
+
+def test_verify_e004_sentence_span_continues_past_conjunction_after_content():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined Acme and novalume and built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "invented employer after a conjunction once content was examined must "
+        f"fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "novalume" in text
+    assert "E003:" not in text
+
+
+def test_verify_e004_duration_and_numeric_tokens_continue_sentence_span_passes():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI for 3 years at Acme Analytics.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        "numeric token, duration unit, and own employer in the sentence span "
+        f"must pass, got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
