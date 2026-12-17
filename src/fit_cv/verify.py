@@ -21,6 +21,12 @@ Recorded rule choices (spec 05 leaves these to the engine):
   whitelisted" run rule breaks the locked `Developed SQL …` positive
   (unknown verb + whitelisted SQL), so a whitelisted second token breaks
   the pair; mixed runs like `Juniper FastAPI …` are the recorded residual.
+  Round-2c extension (Daniel second cap waiver): direct-object employment
+  verbs {joined, joining} — the exact pinned set (hired/works/employed
+  already take by/at prepositions covered above) — flag the following token
+  (articles {a, an, the} skipped; closed generic-head set {team, company,
+  group, firm, organization, organisation} exempt so `Joined the team …`
+  names no specific employer, while `Joined the vellumworks team …` flags).
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -78,6 +84,11 @@ def _is_sentence_initial(text: str, start: int) -> bool:
 _PREP_TOKEN_RE = re.compile(r"[A-Za-z]+(?:['’]s)?|\d+(?:\.\d+)?")
 _PREPOSITIONS = {"at", "for", "with", "by"}
 _POSSESSIVE_RE = re.compile(r"['’]s$", re.IGNORECASE)
+# Round-2c (employment-verb E004): exact direct-object verb set — hired /
+# works / employed already take by/at prepositions covered by _PREPOSITIONS.
+_EMPLOYMENT_VERBS = {"joined", "joining"}
+_ARTICLES = {"a", "an", "the"}
+_GENERIC_HEADS = {"team", "company", "group", "firm", "organization", "organisation"}
 
 
 def verify_cv(
@@ -243,14 +254,18 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun, M3 round-2/2b extensions): (a) a
+        # E004 (invented proper noun, M3 round-2/2b/2c extensions): (a) a
         # capitalized token that is not sentence-initial, not the pronoun
         # "I", and not whitelisted is an invented name; (b) case-independent
         # employer context — the token after {at, for, with, by} (possessive
         # 's stripped, numeric token skipped) must be whitelisted, so
         # lowercase "at novalume" cannot slip past the capitalization check;
         # (c) a sentence-initial consecutive pair of capitalized tokens both
-        # non-whitelisted is an invented name at sentence start. Whitelist =
+        # non-whitelisted is an invented name at sentence start; (d) the
+        # token after a direct-object employment verb {joined, joining}
+        # (articles skipped, generic heads exempt) must be whitelisted, so
+        # "Joined vellumworks …" cannot slip past every other detector.
+        # Whitelist =
         # evidence fact tokens (incl. numeric) + profile proper tokens +
         # parent names. Spec.md:489 prohibits new employers. Conservative
         # direction: a false positive only degrades assisted to strict
@@ -290,6 +305,27 @@ def verify_cv(
                     continue
                 stripped = _POSSESSIVE_RE.sub("", following)
                 if stripped.casefold() not in whitelist:
+                    invented.add(stripped)
+
+            for position, token in enumerate(prep_tokens):
+                if token.casefold() not in _EMPLOYMENT_VERBS:
+                    continue
+                candidate_index = position + 1
+                while (
+                    candidate_index < len(prep_tokens)
+                    and prep_tokens[candidate_index].casefold() in _ARTICLES
+                ):
+                    candidate_index += 1
+                if candidate_index >= len(prep_tokens):
+                    continue
+                candidate = prep_tokens[candidate_index]
+                if candidate[0].isdigit():
+                    continue
+                stripped = _POSSESSIVE_RE.sub("", candidate)
+                folded = stripped.casefold()
+                if folded in _GENERIC_HEADS:
+                    continue
+                if folded not in whitelist:
                     invented.add(stripped)
 
             for first, second in itertools.pairwise(word_matches):

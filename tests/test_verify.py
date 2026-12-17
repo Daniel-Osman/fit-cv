@@ -1446,3 +1446,200 @@ def test_verify_e004_numeric_token_after_preposition_skips_occurrence():
         f"numeric token after preposition must not be flagged, got {audit.violations!r}"
     )
     assert "E004:" not in _violations_text(audit)
+
+
+# ---------------------------------------------------------------------------
+# 14. M3 milestone round-2c fix: E004 employment-verb context (direct-object
+# "joined"/"joining" + employer). Contract: frozen spec.md:489 (assisted mode
+# must not introduce new employers), :502 (E004 employer names remain
+# unchanged); spec 05 rule table. Verb set pinned exactly to {joined, joining};
+# token after the verb (skipping articles a/an/the, possessive 's stripped,
+# casefold) is E004 unless whitelisted; generic-head exemption (closed set
+# team/company/group/firm/organization/organisation) lets "Joined the team"
+# pass while "Joined the vellumworks team" still flags vellumworks.
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_joined_direct_object_invented_employer_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined vellumworks and built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        "joined + invented employer direct object must fail verification, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "E003:" not in text
+    assert [claim.evidence_ids for claim in cv.selected_claims] == [["fact_rest"]]
+
+
+def test_verify_e004_joining_variant_invented_employer_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI, joining vellumworks.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        "joining + invented employer direct object must fail verification, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_hired_by_invented_employer_boundary_control_rejected():
+    # Regression control: "hired by X" is already covered today by the
+    # preposition-context rule ("by"); must stay E004 after the verb rule lands.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI, hired by vellumworks.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"hired by + invented employer must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_joined_generic_head_team_passes():
+    # Generic-head exemption: no specific employer is named after "Joined the".
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined the team and built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        f"joined + generic head must pass, got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e004_joined_invented_employer_modifier_before_generic_head_rejected():
+    # Article + verb skip must reach "vellumworks" even though a generic head
+    # ("team") follows it.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined the vellumworks team and built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"joined the vellumworks team must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_joined_own_employer_passes():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined Acme Analytics and built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        f"joined + own profile employer must pass, got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e004_joined_article_invented_employer_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Joined a vellumworks startup and built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"joined a vellumworks startup must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
