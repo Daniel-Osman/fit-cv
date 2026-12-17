@@ -14,7 +14,7 @@ Later module/test area: `src/fit_cv/pipeline.py` (assembly, spec.md §10), `src/
 
 - Original approved wording only: select and reorder facts, deterministic assembly, no generated career claims (spec.md §7 FR-05 strict mode).
 - Strict mode must reconstruct claim text directly from the source fact rather than trusting model-generated text (spec.md §6.4). `TailoredClaim.text` in strict mode is the fact's own `text`; `modified` is `false`.
-- Strict mode uses an approved professional title and constructs its summary from existing profile content or omits the summary; it must never generate new free-text career claims (spec.md §7 FR-05). See Open points for the interim choice.
+- Strict mode uses an approved professional title and omits the summary entirely (adopted 2026-12-17, the compliant branch under spec.md §7 FR-05, which permits constructing the summary from existing profile content or omitting it); it must never generate new free-text career claims (spec.md §7 FR-05). See "Adopted rule — strict summary" below.
 - Only user can modify the authoritative profile (spec.md §6.1); assembly reads facts, never writes them (E008).
 
 ## Normative rules — deterministic verification (FR-06)
@@ -61,6 +61,6 @@ The verification engine enforces (spec.md §7 FR-06):
 - T13 strict-mode claim modified rejected (E009, spec.md §12.2).
 - E005, E007, E008, E011, E012 are covered by the same `tests/test_verify.py` matrix (one mutation per rule, red-before-green).
 
-## Open points (interim behaviour until Daniel answers in `docs/gate/decisions.md`)
+## Adopted rule — strict summary (Q-03, closed 2026-12-17)
 
-- **Strict-summary construction vs omission** (open): spec.md §7 FR-05 permits either constructing the summary from existing profile content or omitting it, and freezes only the prohibition on new free-text claims. No construction recipe is frozen. Interim (safe under both readings): **omit the strict summary** (`TailoredCV.summary` empty) until Daniel answers; construction, if chosen, may only join existing profile strings (approved title, skill names, fact-derived tags) deterministically — never model prose (spec.md §6.2 requires the field; empty satisfies the "omit" branch).
+- **Strict-summary construction vs omission**: spec.md §7 FR-05 permits either constructing the summary from existing profile content or omitting it, and freezes only the prohibition on new free-text claims. No construction recipe is frozen. Adopted by Daniel 2026-12-17: **omit the strict summary entirely** (`TailoredCV.summary` empty — spec.md §6.2 requires the field; empty satisfies the "omit" branch). No summary construction is performed.

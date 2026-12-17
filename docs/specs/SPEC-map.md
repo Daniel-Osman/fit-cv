@@ -101,7 +101,7 @@ Milestone text and acceptance gates are spec.md §14 (2 hours each, 10 hours tot
 | M4 | CLI connection, PDF verification, structured artifacts, runtime/usage reporting | `07-rendering-pdf-verification.md`, `08-pipeline-cli-config-reporting.md` | `cli.py`, `pipeline.py`, `render.py`, `report.py` | A real job description produces a verified resume and audit |
 | M5 | Regression tests, five live evaluations, GitHub Actions CI, README + terminal demo | `08-pipeline-cli-config-reporting.md` (eval surface), all capability specs (their test sections) | `tests/`, `.github/workflows/ci.yml` | CI passes and independent review finds no release blockers |
 
-M1 is the only milestone ledgered so far: `tasks/todo.md`.
+All milestones M1–M5 are ledgered in `tasks/todo.md` (M3–M5 appended 2026-12-17, awaiting Daniel's approval of the full M2–M5 plan).
 
 ## Done Criteria
 
@@ -130,14 +130,14 @@ One row per milestone; expected behaviour is the frozen spec.md §14 acceptance 
 
 ## Open Questions
 
-Owner: Daniel. Each question is one row in `docs/gate/decisions.md` (2026-12-16) — this table indexes those rows and creates no new decisions. Q-01/Q-02 closed 2026-12-17 (adopted rules below); Q-03/Q-04 remain open — interim rules apply until Daniel answers.
+Owner: Daniel. Each question is one row in `docs/gate/decisions.md` (2026-12-16) — this table indexes those rows and creates no new decisions. Q-01..Q-04 all closed 2026-12-17 (adopted rules below); no open rows remain.
 
-| ID | Daniel-owned decision | Blocking | Recommended default (interim rule) |
+| ID | Daniel-owned decision | Blocking | Adopted rule |
 | --- | --- | --- | --- |
 | Q-01 | Partial-match criteria: what deterministic support short of a full exact/alias skill match earns `partial`, and what positive evidence counts as `unmet`? | `closed 2026-12-17` | Adopted: tag/metadata overlap without a skill match = `partial` (carrying `evidence_ids` + `reason`); absence = `unknown`; `unmet` requires positive contradiction, never mere absence (normative in `04-matching-scoring.md`) |
 | Q-02 | Are the FR-04 example weights 40/25/20/10/5 normative? | `closed 2026-12-17` | Adopted: 40/25/20/10/5 normative, held in one named constant table, replaceable by numbers alone (normative in `04-matching-scoring.md`) |
-| Q-03 | Construct the strict summary from existing profile content, or omit it? | Non-blocking for M2; blocks M3 strict assembly | Interim in `05-strict-assembly-verification.md`: omit the strict summary (the compliant branch) |
-| Q-04 | Section-selection / overflow ranking: ranking key, which sections are optional, drop order on overflow | Non-blocking until M4 rendering | Interim rule in `07-rendering-pdf-verification.md`: deterministic ranking reusing the M2 evidence ranking, lowest-ranked optional content removed first |
+| Q-03 | Construct the strict summary from existing profile content, or omit it? | `closed 2026-12-17` | Adopted in `05-strict-assembly-verification.md`: omit the strict summary entirely (the compliant branch; `summary` empty) |
+| Q-04 | Section-selection / overflow ranking: ranking key, which sections are optional, drop order on overflow | `closed 2026-12-17` | Adopted rule in `07-rendering-pdf-verification.md`: ranking reuses the M2 evidence ranking (lowest-ranked first out); core sections never optional; drops reported in the audit; never below 10pt; still-overflow → exit `6` |
 
 ## Cross-capability invariants (owned once, referenced everywhere)
 

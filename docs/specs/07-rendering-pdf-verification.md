@@ -44,6 +44,6 @@ Later module/test area: `src/fit_cv/render.py`, `src/fit_cv/templates/resume.typ
 - T18 PDF overflow reduces optional content or fails actionably (spec.md §12.2).
 - T19 failed verification publishes no successful PDF (spec.md §12.2).
 
-## Open points (interim behaviour until Daniel answers in `docs/gate/decisions.md`)
+## Adopted rule — section-selection / overflow ranking (Q-04, closed 2026-12-17)
 
-- **Section-selection / overflow ranking** (open): spec.md §7 FR-08 freezes the rule "remove lowest-ranked optional content" and spec.md §14 M2 freezes "evidence ranking" as a deliverable, but no ranking formula, and no optional-vs-required section list, is frozen. Interim: ranking is deterministic and must reuse the M2 evidence ranking from `04-matching-scoring.md` (lowest-ranked first out); core sections (identity/contact, experience claims backed by evidence) are not optional content; only ranked-down claims/sections may be dropped, and dropping is reported in the audit. The exact ranking key and per-section optionality are Daniel's to set (see open decision row).
+- **Section-selection / overflow ranking**: spec.md §7 FR-08 freezes the rule "remove lowest-ranked optional content" and spec.md §14 M2 freezes "evidence ranking" as a deliverable. Adopted by Daniel 2026-12-17: ranking is deterministic and reuses the M2 evidence ranking from `04-matching-scoring.md` (lowest-ranked first out); core sections (identity/contact, experience claims backed by evidence) are never optional content; only ranked-down claims/sections may be dropped, and drops are reported in the audit; body text is never shrunk below 10pt; if the document still cannot fit one page, it fails actionably with exit `6`.
