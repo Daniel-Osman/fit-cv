@@ -131,6 +131,18 @@ Recorded rule choices (spec 05 leaves these to the engine):
   keep E009 exactness (no strip — recorded asymmetry; no locked
   case exercises it); the known-employer check stays.
   Residual: none under the frozen claim shape.
+  Round-2l extension (Daniel exactly-one waiver #11): the
+  raw-verbatim target is THE single cited fact — a modified claim
+  citing !=1 evidence ids (cited entries; duplicates count) fails
+  an E004 cardinality violation ("modified with {n} evidence ids
+  {...}; exactly one required") regardless of content, so
+  concatenating two achievements verbatim no longer passes
+  (spec.md:491/:777, spec 06: one original achievement per
+  rewrite). The multi-fact join is removed; single-ID raw/sign
+  naming is unchanged. Unconstructible through the assisted
+  adapter (single ``evidence_id`` output schema) — the verifier
+  gate is the enforcement point (recorded).
+  Residual: none under the frozen claim shape.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -328,15 +340,20 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun; raw-verbatim, round-2k,
-        # Daniel waiver #10 — supersedes round-2j token identity):
-        # a MODIFIED claim's raw text (strip ends only; no case/
-        # punct/internal-whitespace/numeric normalization) must
-        # EQUAL its resolved evidence facts' raw texts joined by a
-        # single space (evidence_ids order) — additions, deletions
-        # AND sign flips rejected, so deleting `never`, adding
+        # E004 (invented proper noun; exactly-one raw-verbatim,
+        # round-2l, Daniel waiver #11 — supersedes round-2k join):
+        # a MODIFIED claim must cite exactly one evidence id
+        # (cited entries; duplicates count as entries) —
+        # spec.md:491/:777 and spec 06 require one original
+        # achievement per rewrite, so concatenating two facts
+        # verbatim fails cardinality regardless of content. With
+        # exactly one cited id and resolved evidence, its raw
+        # text (strip ends only; no case/punct/internal-
+        # whitespace/numeric normalization) must EQUAL that
+        # single fact's raw text — additions, deletions AND sign
+        # flips rejected, so deleting `never`, adding
         # `without`/an invented employer, and `+30%` for `-30%`
-        # all fail. The violation below keeps the existing E004
+        # all fail. That violation keeps the existing E004
         # message shape: symmetric token difference (added claim
         # tokens + missing fact tokens) when non-empty, otherwise
         # both first differing whitespace-delimited raw tokens
@@ -346,9 +363,14 @@ def verify_cv(
         # prohibits new employers. Conservative direction
         # unchanged: a false positive only degrades assisted to
         # strict fallback, it never passes a rewrite.
-        if resolved_facts and claim.modified:
+        if claim.modified and len(evidence_ids) != 1:
+            violations.append(
+                f"E004: claim {index} modified with {len(evidence_ids)} "
+                f"evidence ids {evidence_ids!r}; exactly one required"
+            )
+        elif claim.modified and resolved_facts:
             claim_raw = claim.text.strip()
-            target_raw = " ".join(fact.text.strip() for fact in resolved_facts)
+            target_raw = resolved_facts[0].text.strip()
             invented: set[str] = set()
             if claim_raw != target_raw:
                 claim_tokens = _sequence_tokens(claim.text)

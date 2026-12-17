@@ -2449,3 +2449,176 @@ def test_verify_e004_sign_flip_invented_rejected():
         f"E004 must name the differing fact token '-30%.', got {audit.violations!r}"
     )
     assert "E003:" not in text
+
+
+# ---------------------------------------------------------------------------
+# 23. M3 milestone round-2l fix: exactly-one-evidence cardinality for modified
+# claims (Daniel waiver #11). Contract: frozen spec.md:491/:777 (one original
+# achievement per rewrite) + docs/specs/06-assisted-rewriting-approval.md:17.
+# A modified claim must cite exactly ONE evidence entry (cited entries as
+# cited; duplicates count; zero fails); len != 1 is the pinned E004
+# cardinality violation regardless of resolution, and raw-verbatim equality
+# applies only to the single cited fact. The pipeline twin is
+# unconstructible-through-adapter: llm._RewriteItem.evidence_id is a single
+# str (llm.py:239-253) and rewrite_claims builds evidence_ids=[evidence_id]
+# (llm.py:341), so two-ID modified claims are unreachable through
+# assemble_assisted and are locked directly against verify_cv here.
+# ---------------------------------------------------------------------------
+
+
+def _concat_profile():
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Ada Example", email="ada@example.test"),
+        professional_titles=["Senior Engineer"],
+        skills=[
+            Skill(id="skill_python", name="Python"),
+            Skill(id="skill_sql", name="SQL"),
+        ],
+        experience=[
+            Experience(
+                id="exp_concat",
+                role="Backend Engineer",
+                company="Northwind Robotics",
+                start_date="2020-01",
+                end_date="2023-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_rest",
+                        text="Built 3 REST APIs using FastAPI.",
+                        skill_ids=["skill_python"],
+                    ),
+                    EvidenceFact(
+                        id="fact_sql",
+                        text="Built SQL pipelines with Python.",
+                        skill_ids=["skill_sql", "skill_python"],
+                    ),
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def test_verify_e004_modified_two_evidence_ids_rejected():
+    # Round-2l Daniel exactly-one waiver #11 (spec.md:491/:777,
+    # specs/06:17): a modified claim concatenating two achievements must be
+    # rejected for citing two evidence entries, not pass verified.
+    verify_cv = _verify_api()
+    profile = _concat_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=(
+                    "Built 3 REST APIs using FastAPI. Built SQL pipelines with Python."
+                ),
+                evidence_ids=("fact_rest", "fact_sql"),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest", "fact_sql"),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"two-ID modified claim must fail cardinality verification, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "modified with 2 evidence ids" in text
+    assert "exactly one required" in text
+    assert "['fact_rest', 'fact_sql']" in text, (
+        f"E004 must name both cited ids in list form, got {audit.violations!r}"
+    )
+    assert "'fact_rest'" in text
+    assert "'fact_sql'" in text
+
+
+def test_verify_e004_modified_verbatim_one_fact_two_ids_rejected():
+    # Round-2l Daniel exactly-one waiver #11 (spec.md:491/:777,
+    # specs/06:17): even when the claim text is raw-verbatim one cited fact,
+    # citing two evidence ids is the pinned E004 cardinality violation (today
+    # it fails raw-join invented-names instead, without the cardinality text).
+    verify_cv = _verify_api()
+    profile = _concat_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest", "fact_sql"),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest", "fact_sql"),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"two-ID modified claim must fail cardinality verification, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "modified with 2 evidence ids" in text
+    assert "exactly one required" in text
+    assert "['fact_rest', 'fact_sql']" in text, (
+        f"E004 must name both cited ids in list form, got {audit.violations!r}"
+    )
+    assert "'fact_rest'" in text
+    assert "'fact_sql'" in text
+
+
+def test_verify_e004_modified_duplicate_evidence_id_rejected():
+    # Round-2l Daniel exactly-one waiver #11 (spec.md:491/:777,
+    # specs/06:17): cited entries are counted as cited, so a duplicate id
+    # ('fact_rest', 'fact_rest') is two entries and fails cardinality.
+    verify_cv = _verify_api()
+    profile = _concat_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest", "fact_rest"),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"duplicate-ID modified claim must fail cardinality verification, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "modified with 2 evidence ids" in text
+    assert "exactly one required" in text
+    assert "['fact_rest', 'fact_rest']" in text, (
+        f"E004 must name both cited entries in list form, got {audit.violations!r}"
+    )
+    assert "'fact_rest'" in text
