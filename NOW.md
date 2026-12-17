@@ -44,11 +44,13 @@ M3-1 TailoredCV models + strict assembly done 2026-12-17 (uncommitted): strict `
 
 M3-2 verification engine done 2026-12-17 (uncommitted): `verify.verify_cv` enforces E001–E012 deterministically (mutation matrix: T09/E002, T10/E003, T11/E001, T12/E006+E004, T13/E009, plus E005/E007/E010/E011/E012); never raises, never mutates. Locked tests RED first (21 appended), then GREEN 70/70 in `test_verify.py` (full suite 234/234); both ruff gates exit 0; evidence in `tasks/todo.md`.
 
+M3-3 assisted rewriting + approval done 2026-12-17 (uncommitted): `llm.rewrite_claims` (verbatim §9.3 instructions, shared request budget, sanitized errors, selected-evidence-only payloads) + `pipeline.assemble_assisted` (validate → one corrective → warned strict fallback; approver seam, never auto-approved; accepted output labelled `assisted-reviewed`). Locked tests RED first (`test_pipeline.py` new + injection twin appended), then GREEN 18/18 both files (trio 88/88, full suite 250/250); both ruff gates exit 0; call counts locked (provider 1, corrective 2, budget-blocked 1); evidence in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M3-3 assisted rewriting + approval (ledger M3-3; E010 approval gate live there).
+M3-4 pipeline strict path, internal (ledger M3-4; no CLI wiring until M4).
 
 ## Verified
 

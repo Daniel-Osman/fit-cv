@@ -10,14 +10,20 @@ never constructed) and no generated career claims are created. Verification
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
+from fit_cv import llm
+from fit_cv.config import Settings
 from fit_cv.matching import rank_evidence
 from fit_cv.models import (
+    AuditResult,
     CareerProfile,
     EvidenceFact,
     FitScore,
     TailoredClaim,
     TailoredCV,
 )
+from fit_cv.verify import verify_cv
 
 _SECTION_ORDER = ("experience", "projects")
 
@@ -76,4 +82,118 @@ def assemble_strict(profile: CareerProfile, fit: FitScore) -> TailoredCV:
         selected_claims=claims,
         skill_ids=skill_ids,
         selected_sections=selected_sections,
+    )
+
+
+# --- Assisted assembly (M3-3; FR-05 assisted half, FR-07) --------------------
+
+FALLBACK_WARNING = (
+    "assisted rewrites failed validation after corrective request; "
+    "strict assembly retained"
+)
+
+
+class AssistedAuditError(ValueError):
+    """The final audit failed (M3-4 maps this to exit 5).
+
+    Unreachable by construction on today's paths: the post-approval audit
+    re-runs the identical deterministic verification that just passed the
+    candidate, and ``assemble_strict`` output always verifies clean against
+    a validated profile. It exists so a future change that breaks either
+    invariant fails typed instead of returning an unaudited CV.
+    """
+
+
+def _strict_result(
+    profile: CareerProfile,
+    strict_cv: TailoredCV,
+    *,
+    fallback: bool = False,
+) -> tuple[TailoredCV, AuditResult]:
+    """Return (*strict_cv*, its audit), optionally with the fallback warning."""
+    audit = verify_cv(profile, strict_cv)
+    if not audit.passed:
+        raise AssistedAuditError("strict audit failed") from None
+    if fallback:
+        audit = audit.model_copy(
+            update={"warnings": [*audit.warnings, FALLBACK_WARNING]}
+        )
+    return strict_cv, audit
+
+
+def assemble_assisted(
+    profile: CareerProfile,
+    fit: FitScore,
+    *,
+    approver: Callable[[list[tuple[TailoredClaim, TailoredClaim]]], bool],
+    model=None,
+    settings: Settings | None = None,
+) -> tuple[TailoredCV, AuditResult]:
+    """Assemble strict, then propose/validate/review assisted rewrites.
+
+    Flow (spec 06): strict assembly → rewrite proposals for the selected
+    facts → deterministic validation (the candidate is validated with all
+    proposed ids approved, so E003/E001/etc. — not E010 — decide) → on
+    validation failure exactly ONE corrective rewrite request sharing the
+    same request budget (rule-id feedback only) → strict fallback with
+    ``FALLBACK_WARNING`` if still invalid (approver never called) → else
+    the approver decides once on (original, proposed) pairs; declined
+    keeps the strict CV (T16). Provider/budget errors from rewriting
+    propagate (AiError/BudgetError) with NO fallback. Accepted output is
+    re-audited and labelled ``assisted-reviewed``.
+    """
+    strict_cv = assemble_strict(profile, fit)
+    if not strict_cv.selected_claims:
+        return _strict_result(profile, strict_cv)
+
+    facts = [(claim.evidence_ids[0], claim.text) for claim in strict_cv.selected_claims]
+    budget = llm.new_request_budget(settings)
+
+    def build_candidate(
+        proposals: list[TailoredClaim],
+    ) -> tuple[TailoredCV, set[str]]:
+        by_id = {proposal.evidence_ids[0]: proposal for proposal in proposals}
+        candidate = TailoredCV(
+            title=strict_cv.title,
+            summary=strict_cv.summary,
+            selected_claims=[
+                by_id[claim.evidence_ids[0]] for claim in strict_cv.selected_claims
+            ],
+            skill_ids=strict_cv.skill_ids,
+            selected_sections=strict_cv.selected_sections,
+        )
+        return candidate, {proposal.evidence_ids[0] for proposal in proposals}
+
+    proposals = llm.rewrite_claims(facts, model=model, settings=settings, budget=budget)
+    candidate, approved_ids = build_candidate(proposals)
+    audit = verify_cv(profile, candidate, approved_evidence_ids=approved_ids)
+    if not audit.passed:
+        rule_ids = " ".join(
+            sorted({violation.split(":", 1)[0] for violation in audit.violations})
+        )
+        proposals = llm.rewrite_claims(
+            facts,
+            model=model,
+            settings=settings,
+            budget=budget,
+            feedback=rule_ids or "validation failed",
+        )
+        candidate, approved_ids = build_candidate(proposals)
+        audit = verify_cv(profile, candidate, approved_evidence_ids=approved_ids)
+        if not audit.passed:
+            return _strict_result(profile, strict_cv, fallback=True)
+
+    by_id = {proposal.evidence_ids[0]: proposal for proposal in proposals}
+    pairs = [
+        (original, by_id[original.evidence_ids[0]])
+        for original in strict_cv.selected_claims
+    ]
+    if not approver(pairs):
+        return _strict_result(profile, strict_cv)
+
+    final_audit = verify_cv(profile, candidate, approved_evidence_ids=approved_ids)
+    if not final_audit.passed:
+        raise AssistedAuditError("assisted final audit failed") from None
+    return candidate, final_audit.model_copy(
+        update={"review_status": "assisted-reviewed"}
     )
