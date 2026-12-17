@@ -1,8 +1,10 @@
 # SPEC-map — fit-cv capability traceability
 
-Status: spec pass, 2026-12-16. Docs only; no code exists yet.
+Status: M1 closed PASS 2026-12-17 (milestone record `M-M1` in `HISTORY.md`, HEAD at review `8d350ad`); M2 not started; this refinement pending reviewer + Daniel approval.
+Approved by Daniel: ☐
+Basis: frozen `spec.md` v1.0 pre-build gate PASS 2026-12-03 (`docs/gate/prebuild.md`, `docs/gate/critique.md`); 16 closed rows + 4 open rows in `docs/gate/decisions.md` (open rows 2026-12-16); M0 spec-pass record and M1 milestone record in `HISTORY.md`.
 Source of truth for product and contracts: `docs/product/source/spec.md` v1.0, cited below as `spec.md §<n>`.
-Closed choices live in `docs/gate/decisions.md`; genuinely open points from this pass are appended there as `open` rows (see "Open points" below). This map never overrides the frozen spec.
+Closed choices live in `docs/gate/decisions.md`; genuinely open points become `open` rows there (see "Open Questions" below) — this map indexes those rows, it never creates decisions. This map never overrides the frozen spec.
 
 ## Budget and cut order
 
@@ -101,6 +103,20 @@ Milestone text and acceptance gates are spec.md §14 (2 hours each, 10 hours tot
 
 M1 is the only milestone ledgered so far: `tasks/todo.md`.
 
+## Done Criteria
+
+One row per milestone; expected behaviour is the frozen spec.md §14 acceptance gate. A criterion is done only with its required evidence recorded (milestone record in `HISTORY.md` + fresh-reviewer PASS) — a criterion with no proof of red is not done.
+
+| ID | Expected behavior (spec.md §14 gate) | Verification method | Required evidence | What proves red |
+| --- | --- | --- | --- | --- |
+| DC-M1 (done 2026-12-17) | Valid profile and sample PDF compile successfully. | Locked suites from M1-1..M1-5 (T01–T03, T15 bad-config half, T17 preview) + milestone-range review | `HISTORY.md` record `M-M1` (PASS, commit `cb4c803`); `uv run pytest -q` 28 passed; `uv run ruff check .` + `uv run ruff format --check .` exit 0; spike 1-page PASS; fresh-reviewer round-2 PASS | Any locked suite red, PDF ≠1 page or text unextractable, either ruff gate exit ≠0 |
+| DC-M2 (pending) | Job description produces a reproducible fit report. | Ingestion/extraction/matching suites (T04–T08, T14) with fake model; rerun reproducibility probe | `HISTORY.md` milestone record; `uv run pytest -q` exit 0; fit report produced twice from same inputs with identical deterministic content; fresh-reviewer PASS | Score/report differs across reruns; unverified quote reaches matching (T06); hand-computed T07 score mismatch |
+| DC-M3 (pending) | Unsupported claims cannot pass the defined validation gate. | Verification mutation matrix (T09–T13, E001–E012) + assisted decline/corrective paths (T15 assisted half, T16) with fake model | `HISTORY.md` milestone record; `uv run pytest -q` exit 0; `audit.json` evidence of rejections + warning-on-fallback; fresh-reviewer PASS | Any fabricated/modified claim passes audit; declined rewrite still published; fallback taken outside assisted-validation failure |
+| DC-M4 (pending) | A real job description produces a verified resume and audit. | End-to-end pipeline runs (T17–T20) incl. overflow (T18) and publication gate (T19) | `HISTORY.md` milestone record; run-directory artifacts (`resume.pdf` 1-page extractable, `audit.json`, hashes); `uv run pytest -q` exit 0; fresh-reviewer PASS | PDF ≠1 page or unreadable; failed-verification PDF published; budget exhausted yet further requests made (T20) |
+| DC-M5 (pending) | CI passes and independent review finds no release blockers. | GitHub Actions CI (offline suite, ubuntu-latest + windows-latest) + five live evaluation cases (spec.md §12.3) + independent review | `HISTORY.md` milestone record citing CI result and live-eval outcomes; CI green on both OSes; reviewer PASS, zero release blockers | CI red on either OS; any live case fails schema/evidence gates; reviewer names a release blocker |
+
+- Final integration gate: M5 acceptance met — CI passes and independent review finds no release blockers (spec.md §14) — recorded as PASS in `HISTORY.md`.
+
 ## Data models (spec.md §6.2) — where each model is owned
 
 | Model | Capability spec(s) |
@@ -112,14 +128,16 @@ M1 is the only milestone ledgered so far: `tasks/todo.md`.
 | `AuditResult` | `05-strict-assembly-verification.md` |
 | `RunReport` | `08-pipeline-cli-config-reporting.md` |
 
-## Open points
+## Open Questions
 
-Appended to `docs/gate/decisions.md` on 2026-12-16 as `open` rows owned by Daniel; each capability spec states the interim safe behaviour until he answers:
+Owner: Daniel (all four). Each question is one `open` row in `docs/gate/decisions.md` (2026-12-16) — this table indexes those rows and creates no new decisions; the interim rule applies until Daniel answers.
 
-- Partial-match deterministic criteria (spec.md §7 FR-04 gives the `partial` status and 50% contribution, not its criteria) — interim rule in `04-matching-scoring.md`.
-- Whether the FR-04 example weights 40/25/20/10/5 are normative (spec.md §7 FR-04 labels them an interactive example of a proposed algorithm) — interim rule in `04-matching-scoring.md`.
-- Strict-summary construction vs omission (spec.md §7 FR-05 permits constructing from existing profile content or omitting; no construction recipe is frozen) — interim rule in `05-strict-assembly-verification.md`.
-- Section-selection / overflow ranking (spec.md §7 FR-08 says remove lowest-ranked optional content; no ranking formula is frozen) — interim rule in `07-rendering-pdf-verification.md`.
+| ID | Daniel-owned decision | Blocking | Recommended default (interim rule) |
+| --- | --- | --- | --- |
+| Q-01 | Partial-match criteria: what deterministic support short of a full exact/alias skill match earns `partial`, and what positive evidence counts as `unmet`? | Blocks M2 scoring | Interim rule in `04-matching-scoring.md`: tag/metadata overlap without a skill match = `partial` (carrying `evidence_ids` + `reason`); no support = `unknown`; `unmet` requires positive contradiction, never mere absence |
+| Q-02 | Are the FR-04 example weights 40/25/20/10/5 normative? | Blocks M2 scoring | Interim rule in `04-matching-scoring.md`: 40/25/20/10/5 as starting weights held in one named constant table, replaceable by numbers alone |
+| Q-03 | Construct the strict summary from existing profile content, or omit it? | Non-blocking for M2; blocks M3 strict assembly | Interim in `05-strict-assembly-verification.md`: omit the strict summary (the compliant branch) |
+| Q-04 | Section-selection / overflow ranking: ranking key, which sections are optional, drop order on overflow | Non-blocking until M4 rendering | Interim rule in `07-rendering-pdf-verification.md`: deterministic ranking reusing the M2 evidence ranking, lowest-ranked optional content removed first |
 
 ## Cross-capability invariants (owned once, referenced everywhere)
 
@@ -129,3 +147,4 @@ Appended to `docs/gate/decisions.md` on 2026-12-16 as `open` rows owned by Danie
 - Typst structured-data-only: the fixed template receives structured data; untrusted text is never interpolated into executable Typst source (spec.md §7 FR-08, §11) — `07-rendering-pdf-verification.md`.
 - Secrets: `GEMINI_API_KEY` from the process environment only, never config, logs, or the repo (spec.md §8.4, §11) — `08-pipeline-cli-config-reporting.md`.
 - Offline core: profile validation, verification, rendering and mocked evaluations work offline; only live extraction/rewriting need the provider (spec.md §13) — `08-pipeline-cli-config-reporting.md`.
+- Exit-code precedence: budget guard checked before any additional request → exit `7` (budget exhausted, T20); provider timeout / invalid-response retry exhaustion within budget → exit `4` (T15) — canonical statement in `08-pipeline-cli-config-reporting.md` (spec.md §8.3 freezes meanings, not precedence).

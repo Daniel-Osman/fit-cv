@@ -1,6 +1,6 @@
 # NOW - fit-cv
 
-Index: incubator/fit-cv. Gate passed; public docs-only repo pushed. Spec pass done 2026-12-16. M1 closed (PASS, round 2); next is targeted SPEC-map refinement before M2 starts.
+Index: incubator/fit-cv. Gate passed; public docs-only repo pushed. Spec pass done 2026-12-16. M1 closed (PASS, round 2); SPEC-map refinement done 2026-12-17 (pending Daniel approval box); M2 planning pending Q-01/Q-02 answers.
 
 ## Status
 
@@ -26,7 +26,7 @@ Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 
 
 ## Next
 
-Targeted SPEC-map refinement (approval line, Done Criteria table, open-questions table, residual wording fixes) before M2 starts. Four open decision rows remain (partial-match criteria; FR-04 weights normative?; strict-summary construction vs omission; section-selection/overflow ranking); first two gate M2 scoring.
+SPEC-map refinement done (2026-12-17, pending Daniel approval box); M2 planning pending Q-01/Q-02 answers.
 
 ## Verified
 

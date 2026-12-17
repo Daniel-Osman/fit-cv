@@ -36,7 +36,7 @@ The verification engine enforces (spec.md §7 FR-06):
 | E011 | Generated content conforms to the output schema (strict `pydantic` models, spec.md §6.2) |
 | E012 | Referenced `requirement_id`s exist in the validated `JobSpec`; extraction quotes use the source-quote rule (collapse whitespace, case-sensitive substring; closed decision "Source quote rule") |
 
-- When assisted rewrite validation fails, the application may attempt one corrective generation request; if correction fails, fall back to strict mode with a clear warning (spec.md §7 FR-06). Strict fallback exists only for this assisted-validation failure — never for extraction (`03-job-extraction.md`) or a provider failure (`06-...md`). Retries are bounded: 1 corrective retry, counted in the same limits (spec.md §9.4).
+- When assisted rewrite validation fails, the application makes exactly one corrective generation request, then falls back to strict mode with a clear warning if correction fails (chosen behaviour under FR-06's permission: spec.md §7 FR-06 permits one corrective request — "may attempt" — and this contract always takes it on assisted-validation failure). Strict fallback exists only for this assisted-validation failure — never for extraction (`03-job-extraction.md`) or a provider failure (`06-...md`). Retries are bounded: 1 corrective retry, counted in the same limits (spec.md §9.4).
 - Limitation, stated in every assisted-facing surface: deterministic checks cannot fully establish semantic equivalence; assisted output is labelled structurally validated and human-reviewed, never guaranteed factually accurate (spec.md §7 FR-06; closed decision "Semantic checking"). Strict mode carries the guarantee (spec.md §7 FR-05/FR-06).
 
 ## Failure / exit behaviour
