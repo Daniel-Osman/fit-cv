@@ -75,6 +75,18 @@ Recorded rule choices (spec 05 leaves these to the engine):
   responsibility verbs still pass via the fact-token whitelist. Residual
   probe surface: generic heads, the remaining action verbs, and function
   words in the skip sets.
+  Round-2h extension (Daniel empty-CLAIM_VERBS waiver #7): the verb skip
+  set is removed entirely — any exempt verb asserts an unperformed
+  action (spec.md:489/:999), so verb tokens are whitelist-or-flag like
+  any content token (fact-supported verbs still pass, e.g. ``built`` /
+  ``shipped`` / ``using`` in fact text). Skip sets are now exactly:
+  articles, conjunctions, prepositions, pronouns, copulas/auxiliaries,
+  duration units, generic heads (numerics never match ``_WORD_RE``).
+  Daniel-approved fixture alignment accompanied this round: paraphrase
+  fixture/claim verbs aligned to the fact verb ``Built`` (facts
+  untouched; the round-2g duplicate-id payload literal now references
+  the aligned constant). Residual: employers asserted only with
+  remaining skip-set words (e.g. generic heads) stay unexamined.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -145,7 +157,7 @@ _DURATION_UNITS = {
 # Round-2f (universal token scan, Daniel waiver #5): every token of a
 # resolved-evidence claim is examined; tokens in these closed skip sets
 # (plus numerics, which _WORD_RE never matches) are never flagged, every
-# other token must whitelist-match. CLAIM_VERBS is Daniel-approved.
+# other token must whitelist-match. (CLAIM_VERBS emptied round-2h, #7.)
 _CONJUNCTION_WORDS = {"and", "or", "but", "nor", "yet", "so"}
 _PREPOSITION_WORDS = {
     "at",
@@ -229,20 +241,8 @@ _COPULA_AUX_WORDS = {
     "might",
     "must",
 }
-_CLAIM_VERBS = {
-    "built",
-    "created",
-    "developed",
-    "delivered",
-    "shipped",
-    "using",
-    "joined",
-    "joining",
-    "expanded",
-    "designed",
-    "implemented",
-    "launched",
-}
+# Round-2h (Daniel waiver #7): CLAIM_VERBS emptied — no verb skip set
+# remains; verb tokens are whitelist-or-flag like any content token.
 _UNIVERSAL_SKIP_TOKENS = (
     _ARTICLES
     | _CONJUNCTION_WORDS
@@ -251,7 +251,6 @@ _UNIVERSAL_SKIP_TOKENS = (
     | _COPULA_AUX_WORDS
     | _DURATION_UNITS
     | _GENERIC_HEADS
-    | _CLAIM_VERBS
 )
 
 
@@ -426,7 +425,7 @@ def verify_cv(
         # match _WORD_RE) whose casefold (possessive 's stripped) is outside
         # the closed skip sets (_UNIVERSAL_SKIP_TOKENS: articles,
         # conjunctions, prepositions, pronouns, copulas/auxiliaries,
-        # duration units, generic heads, CLAIM_VERBS) must whitelist-match
+        # duration units, generic heads) must whitelist-match
         # or E004 fires — this subsumes most of (a)/(c) for non-skip tokens,
         # which are kept because they still flag capitalized skip-word
         # names; so "at novalume", "Joined vellumworks …", "Joined the firm

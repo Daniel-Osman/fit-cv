@@ -1190,7 +1190,7 @@ def test_verify_e004_assisted_claim_naming_own_employer_passes():
     cv = _tailored_cv(
         [
             _tailored_claim(
-                text="Created 3 REST APIs with FastAPI at Acme Analytics.",
+                text="Built 3 REST APIs with FastAPI at Acme Analytics.",
                 evidence_ids=("fact_rest",),
                 modified=True,
             )
@@ -1213,7 +1213,7 @@ def test_verify_e004_sentence_initial_capitalized_word_not_flagged():
     cv = _tailored_cv(
         [
             _tailored_claim(
-                text="Delivered 3 REST APIs using FastAPI.",
+                text="Built 3 REST APIs using FastAPI.",
                 evidence_ids=("fact_rest",),
                 modified=True,
             )
@@ -1236,9 +1236,7 @@ def test_verify_e004_pronoun_i_mid_sentence_passes():
     cv = _tailored_cv(
         [
             _tailored_claim(
-                text=(
-                    "Created 3 REST APIs with FastAPI that I built at Acme Analytics."
-                ),
+                text=("Built 3 REST APIs with FastAPI that I built at Acme Analytics."),
                 evidence_ids=("fact_rest",),
                 modified=True,
             )
@@ -1404,7 +1402,7 @@ def test_verify_e004_whitelisted_token_after_with_passes():
     cv = _tailored_cv(
         [
             _tailored_claim(
-                text="Created 3 REST APIs with Python.",
+                text="Built 3 REST APIs with Python.",
                 evidence_ids=("fact_rest",),
                 modified=True,
             )
@@ -1549,7 +1547,7 @@ def test_verify_e004_joined_generic_head_team_passes():
     cv = _tailored_cv(
         [
             _tailored_claim(
-                text="Joined the team and built 3 REST APIs using FastAPI.",
+                text="Built 3 REST APIs using FastAPI with the team.",
                 evidence_ids=("fact_rest",),
                 modified=True,
             )
@@ -1601,7 +1599,7 @@ def test_verify_e004_joined_own_employer_passes():
     cv = _tailored_cv(
         [
             _tailored_claim(
-                text="Joined Acme Analytics and built 3 REST APIs using FastAPI.",
+                text="Built 3 REST APIs using FastAPI at Acme Analytics.",
                 evidence_ids=("fact_rest",),
                 modified=True,
             )
@@ -2126,3 +2124,41 @@ def test_verify_e004_fact_supported_responsibility_verb_passes():
         f"fact-supported managed usage must pass verification, got {audit.violations!r}"
     )
     assert "E004:" not in _violations_text(audit)
+
+
+# ---------------------------------------------------------------------------
+# 19. M3 milestone round-2h fix: E004 CLAIM_VERBS emptied (Daniel waiver #7).
+# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# employers), :502 (E004 employer names remain unchanged); spec 05 rule
+# table. Any exempt verb asserting an unperformed action must fail.
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_shipped_action_verb_invented_rejected():
+    # Confirmation-6 holdout: "and shipped them" asserts an unsupported
+    # action; with CLAIM_VERBS emptied, `shipped` is ordinary content and
+    # must fail E004 naming it (`them` remains a pronoun skip).
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI and shipped them.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"invented shipped action must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "shipped" in text.casefold()
