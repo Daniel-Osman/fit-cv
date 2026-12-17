@@ -13,7 +13,14 @@ Recorded rule choices (spec 05 leaves these to the engine):
 - E004's known-other-employer check is skipped for claims whose evidence is
   only project facts (projects have no employer to check against, spec 05
   rule table); the invented-proper-noun check applies to any claim with
-  resolved evidence (recorded M3 round-2 extension).
+  resolved evidence (recorded M3 round-2 extension). Round-2b extension
+  (Daniel cap waiver): case-independent preposition-context detection for
+  {at, for, with, by} (following token whitelisted or numeric-skip,
+  possessive `'s` stripped), plus sentence-initial capitalized pairs where
+  BOTH consecutive tokens are non-whitelisted — the literal "not all
+  whitelisted" run rule breaks the locked `Developed SQL …` positive
+  (unknown verb + whitelisted SQL), so a whitelisted second token breaks
+  the pair; mixed runs like `Juniper FastAPI …` are the recorded residual.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -25,6 +32,7 @@ Recorded rule choices (spec 05 leaves these to the engine):
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections.abc import Iterable
 
@@ -63,6 +71,13 @@ def _word_tokens(text: str) -> list[str]:
 def _is_sentence_initial(text: str, start: int) -> bool:
     prefix = text[:start].rstrip().rstrip("\"'“‘([{")
     return not prefix or prefix[-1] in ".!?"
+
+
+# Round-2b (case-independent E004): tokens for preposition-context scanning,
+# including numeric tokens and possessives ("novalume's").
+_PREP_TOKEN_RE = re.compile(r"[A-Za-z]+(?:['’]s)?|\d+(?:\.\d+)?")
+_PREPOSITIONS = {"at", "for", "with", "by"}
+_POSSESSIVE_RE = re.compile(r"['’]s$", re.IGNORECASE)
 
 
 def verify_cv(
@@ -228,34 +243,69 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun, M3 round-2 extension): a capitalized
-        # token that is not sentence-initial, not the pronoun "I", and not
-        # whitelisted (evidence fact tokens + profile proper tokens) is an
-        # invented name — spec.md:489 prohibits new employers. Conservative
+        # E004 (invented proper noun, M3 round-2/2b extensions): (a) a
+        # capitalized token that is not sentence-initial, not the pronoun
+        # "I", and not whitelisted is an invented name; (b) case-independent
+        # employer context — the token after {at, for, with, by} (possessive
+        # 's stripped, numeric token skipped) must be whitelisted, so
+        # lowercase "at novalume" cannot slip past the capitalization check;
+        # (c) a sentence-initial consecutive pair of capitalized tokens both
+        # non-whitelisted is an invented name at sentence start. Whitelist =
+        # evidence fact tokens (incl. numeric) + profile proper tokens +
+        # parent names. Spec.md:489 prohibits new employers. Conservative
         # direction: a false positive only degrades assisted to strict
         # fallback, it never passes a rewrite.
         if resolved_facts:
             whitelist = set(profile_proper_tokens)
             for fact in resolved_facts:
                 whitelist |= {token.casefold() for token in _word_tokens(fact.text)}
+                whitelist |= {
+                    match.group(0).casefold()
+                    for match in _NUMBER_RE.finditer(fact.text)
+                }
                 parent = parent_by_fact_id[fact.id]
                 parent_name = (
                     parent.company if isinstance(parent, Experience) else parent.name
                 )
                 whitelist |= {token.casefold() for token in _word_tokens(parent_name)}
-            invented = sorted(
-                {
-                    match.group(0)
-                    for match in _WORD_RE.finditer(claim.text)
-                    if match.group(0)[0].isupper()
-                    and match.group(0) != "I"
-                    and match.group(0).casefold() not in whitelist
-                    and not _is_sentence_initial(claim.text, match.start())
-                }
-            )
+
+            word_matches = list(_WORD_RE.finditer(claim.text))
+            invented: set[str] = {
+                match.group(0)
+                for match in word_matches
+                if match.group(0)[0].isupper()
+                and match.group(0) != "I"
+                and match.group(0).casefold() not in whitelist
+                and not _is_sentence_initial(claim.text, match.start())
+            }
+
+            prep_tokens = [
+                match.group(0) for match in _PREP_TOKEN_RE.finditer(claim.text)
+            ]
+            for position, token in enumerate(prep_tokens[:-1]):
+                if token.casefold() not in _PREPOSITIONS:
+                    continue
+                following = prep_tokens[position + 1]
+                if following[0].isdigit():
+                    continue
+                stripped = _POSSESSIVE_RE.sub("", following)
+                if stripped.casefold() not in whitelist:
+                    invented.add(stripped)
+
+            for first, second in itertools.pairwise(word_matches):
+                if (
+                    _is_sentence_initial(claim.text, first.start())
+                    and first.group(0)[0].isupper()
+                    and second.group(0)[0].isupper()
+                    and not claim.text[first.end() : second.start()].strip()
+                    and first.group(0).casefold() not in whitelist
+                    and second.group(0).casefold() not in whitelist
+                ):
+                    invented.update({first.group(0), second.group(0)})
+
             if invented:
                 violations.append(
-                    f"E004: claim {index} names invented proper noun(s) {invented!r} "
+                    f"E004: claim {index} names invented proper noun(s) {sorted(invented)!r} "
                     "not in evidence or profile"
                 )
 

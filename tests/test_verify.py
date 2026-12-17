@@ -1253,3 +1253,196 @@ def test_verify_e004_pronoun_i_mid_sentence_passes():
 
     assert audit.passed is True
     assert "E004:" not in _violations_text(audit)
+
+
+# ---------------------------------------------------------------------------
+# 13. M3 milestone round-2b fix: case-independent E004 preposition context +
+# sentence-initial capitalized-pair run.
+# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# employers), :502 (E004 employer names remain unchanged); spec 05 rule table.
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_lowercase_invented_employer_after_at_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI at novalume.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"lowercase invented employer must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+@pytest.mark.parametrize("preposition", ["at", "for", "with", "by"])
+def test_verify_e004_lowercase_invented_token_after_preposition_rejected(preposition):
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text=f"Built 3 REST APIs using FastAPI {preposition} novalume.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"lowercase token after {preposition!r} must fail verification, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_sentence_initial_preposition_casefold_detected():
+    # "At" is a single sentence-initial capitalized token (exempt from the
+    # capitalized check), so only a casefold preposition rule catches the
+    # lowercase invented token after it.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI. At novalume.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"sentence-initial preposition must be matched casefold, "
+        f"got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_possessive_lowercase_invented_token_after_at_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI at novalume's.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is False, (
+        f"possessive invented employer must fail verification, got {audit.violations!r}"
+    )
+    assert "E004:" in _violations_text(audit)
+
+
+def test_verify_e004_sentence_initial_capitalized_run_invented_employer_rejected():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Juniper Observatory built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"sentence-initial invented employer run must fail, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert "E003:" not in text
+
+
+def test_verify_e004_whitelisted_token_after_with_passes():
+    # "Python" is whitelisted via the profile skill name ("Python") in
+    # _metric_profile, not via the fact text.
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Created 3 REST APIs with Python.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        f"whitelisted token after preposition must pass, got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
+
+
+def test_verify_e004_numeric_token_after_preposition_skips_occurrence():
+    verify_cv = _verify_api()
+    profile = _metric_profile()
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="Built 3 REST APIs using FastAPI for 3 years.",
+                evidence_ids=("fact_rest",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_rest",),
+    )
+
+    assert audit.passed is True, (
+        f"numeric token after preposition must not be flagged, got {audit.violations!r}"
+    )
+    assert "E004:" not in _violations_text(audit)
