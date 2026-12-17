@@ -16,11 +16,13 @@ M1-1 Typst compile spike measured 2026-12-16 (PASS, uncommitted): minimal no-pac
 
 M1-2 uv project scaffold done 2026-12-17 (uncommitted): the spike `pyproject.toml` flipped to a src-layout package (`src/fit_cv/__init__.py`, `__version__ 0.1.0`; no console script until M1-4), full closed stack locked on pinned CPython 3.13 (`.python-version`; uv 3.13.18) with typst==0.15.2 / pypdf==7.4.0 preserved exactly. Clean-copy `uv sync --locked` + import proven in a temp copy (deleted after); spike still PASS on 3.13. Evidence in `tasks/todo.md`.
 
+M1-3 profile schema + fictional fixture done 2026-12-17 (uncommitted): strict pydantic models (`src/fit_cv/models.py`) + safe YAML loader (`src/fit_cv/profile.py`, `ProfileError` naming offending ids/fields) + fictional `examples/profile.yaml`. Locked tests (helm/test-engineer, hash in todo) went RED first, then GREEN 15/15; test file unedited.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M1-3 profile schema + fictional fixture (pending Helm brief), per `docs/specs/01-profile-loader.md`: `CareerProfile`/`EvidenceFact` strict pydantic models, safe YAML loader (unknown fields, duplicate ids, unresolved skill refs, invalid dates refused), fictional `examples/profile.yaml`. Then CLI shell, Typst template. Daniel to answer the four `open` rows in `docs/gate/decisions.md` (2026-12-16) — none blocks M1; partial-match/weights gate M2 scoring, overflow ranking gates M4 rendering.
+M1-4 CLI shell + terminal design (pending Helm brief): typer/rich shell with the five commands as wired stubs, config precedence skeleton, bad-config exits 2 (probe in CLI tests). Then Typst template. Daniel to answer the four `open` rows in `docs/gate/decisions.md` (2026-12-16) — none blocks M1; partial-match/weights gate M2 scoring, overflow ranking gates M4 rendering.
 
 ## Verified
 
@@ -30,3 +32,4 @@ M1-3 profile schema + fictional fixture (pending Helm brief), per `docs/specs/01
 - 2026-12-16: spec pass — `docs/specs/SPEC-map.md` + 8 capability specs covering FR-01..FR-10, E001..E012, T01..T20, M1..M5; M1 ledger in `tasks/todo.md`; 4 open rows appended to `docs/gate/decisions.md`. Docs only, still no code; frozen-tree diff empty.
 - 2026-12-16: M1-1 Typst spike PASS — typst 0.15.2 (win_amd64 wheel) compiles a 1-page PDF (13733 bytes, marker verified via pypdf 7.4.0) on Windows-11 (uv Python 3.14.0); minimal no-package uv env only, still pre-scaffold.
 - 2026-12-17: M1-2 scaffold PASS — `uv sync --locked` (62-package lock) + import `0.1.0` on CPython 3.13.18, clean-temp-copy sync proven, `ruff check .` clean, spike regression PASS on 3.13 (13733 bytes). No console script until M1-4.
+- 2026-12-17: M1-3 profile loader PASS — locked tests RED (15 failed, missing API) then GREEN `15 passed` (`uv run pytest -q tests/test_profile.py`); `ruff check .` clean; locked test hash re-verified unchanged.
