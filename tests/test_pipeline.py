@@ -1712,3 +1712,89 @@ def test_assemble_assisted_without_negation_triggers_corrective_then_faithful():
     assert audit.passed is True
     assert audit.review_status == "assisted-reviewed"
     assert audit.warnings == []
+
+
+# ---------------------------------------------------------------------------
+# M3 milestone round-2j fix: E004 identity-or-reject for modified claims
+# (assemble_assisted twins). Contract: frozen spec.md:489 (no new employers),
+# :502 (E004); spec 06 deterministic validation before review. Modified
+# claim tokens must EQUAL evidence fact tokens; deletions rejected too.
+# ---------------------------------------------------------------------------
+
+NEVER_FACT_TEXT = "I never built 3 REST APIs using FastAPI."
+DELETED_TEXT = "I built 3 REST APIs using FastAPI."
+
+
+def test_assemble_assisted_persistent_never_deletion_falls_back_to_strict():
+    _llm_api()
+    assemble_assisted, assemble_strict = _pipeline_api()
+    profile = _profile(extra_project_fact=("fact_never", NEVER_FACT_TEXT))
+    fit = _fit([_match("req_001", "matched", ["fact_never"])])
+    strict = assemble_strict(profile, fit)
+    fake, calls = _fake_model(
+        lambda n, c: _rewrite_json([("fact_never", DELETED_TEXT)])
+    )
+    approver = _ApproverSpy(result=True)
+
+    final_cv, audit = assemble_assisted(
+        profile,
+        fit,
+        approver=approver,
+        model=fake,
+        settings=_settings(),
+    )
+
+    assert len(calls) == 2, (
+        "a never-deletion claim must fail identity validation and get "
+        f"exactly one corrective request, got {len(calls)} model calls"
+    )
+    assert approver.calls == [], "non-identical rewrites must never reach the approver"
+    assert final_cv.model_dump() == strict.model_dump()
+    assert [claim.text for claim in final_cv.selected_claims] == [NEVER_FACT_TEXT]
+    assert all(claim.modified is False for claim in final_cv.selected_claims)
+    assert "never" in " ".join(
+        claim.text.casefold() for claim in final_cv.selected_claims
+    )
+    assert audit.passed is True
+    assert audit.warnings == [FALLBACK_WARNING]
+    assert audit.review_status == "verified"
+
+
+def test_assemble_assisted_never_deletion_triggers_corrective_then_faithful():
+    _llm_api()
+    assemble_assisted, _ = _pipeline_api()
+    profile = _profile(extra_project_fact=("fact_never", NEVER_FACT_TEXT))
+    fit = _fit([_match("req_001", "matched", ["fact_never"])])
+    fake, calls = _fake_model(
+        lambda n, c: _rewrite_json(
+            [("fact_never", DELETED_TEXT if n == 1 else NEVER_FACT_TEXT)]
+        )
+    )
+    approver = _ApproverSpy(result=True)
+
+    final_cv, audit = assemble_assisted(
+        profile,
+        fit,
+        approver=approver,
+        model=fake,
+        settings=_settings(),
+    )
+
+    assert len(calls) == 2
+    assert "[Correction]" in calls[1]["user_content"]
+    assert "E004" in calls[1]["user_content"]
+    assert len(approver.calls) == 1, (
+        "the approver must be called once, only after corrective validation "
+        f"passed, got {len(approver.calls)} calls"
+    )
+    assert [proposed.text for _, proposed in approver.calls[0]] == [NEVER_FACT_TEXT]
+    assert [
+        (claim.text, claim.evidence_ids, claim.modified)
+        for claim in final_cv.selected_claims
+    ] == [(NEVER_FACT_TEXT, ["fact_never"], True)]
+    assert "never" in " ".join(
+        claim.text.casefold() for claim in final_cv.selected_claims
+    )
+    assert audit.passed is True
+    assert audit.review_status == "assisted-reviewed"
+    assert audit.warnings == []

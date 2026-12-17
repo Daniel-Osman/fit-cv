@@ -2262,7 +2262,9 @@ def test_verify_e004_without_negation_invented_rejected():
     assert "without" in text.casefold()
 
 
-def test_verify_e004_fact_subsequence_deletion_passes():
+def test_verify_e004_fact_subsequence_deletion_now_rejected():
+    # Superseded under Daniel's identity-or-reject decision (round-2j waiver
+    # #9): deletions rejected too (confirmation-8 never-deletion holdout).
     verify_cv = _verify_api()
     profile = _metric_profile()
     cv = _tailored_cv(
@@ -2281,7 +2283,86 @@ def test_verify_e004_fact_subsequence_deletion_passes():
         approved_evidence_ids=("fact_rest",),
     )
 
-    assert audit.passed is True, (
-        f"deletion-only fact subsequence must pass verification, got {audit.violations!r}"
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"deletion-only claim must fail identity verification, got {audit.violations!r}"
     )
-    assert "E004:" not in _violations_text(audit)
+    assert "E004:" in text
+    assert _names_token(text, "fastapi"), (
+        f"E004 must name the missing fact token 'fastapi', got {audit.violations!r}"
+    )
+
+
+# ---------------------------------------------------------------------------
+# 21. M3 milestone round-2j fix: E004 identity-or-reject for modified claims
+# (Daniel waiver #9). Contract: frozen spec.md:489 (assisted mode must not
+# introduce new employers), :502 (E004 employer names remain unchanged);
+# spec 05 rule table. Modified claim tokens must EQUAL evidence fact tokens;
+# deletions rejected too.
+# ---------------------------------------------------------------------------
+
+
+def test_verify_e004_never_deletion_invented_rejected():
+    # Confirmation-8 holdout: fact "I never built ..." vs modified claim
+    # "I built ..." embeds as a subsequence today; identity-or-reject must
+    # flag the missing `never`.
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    verify_cv = _verify_api()
+    profile = CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Ada Example", email="ada@example.test"),
+        professional_titles=["Senior Engineer"],
+        skills=[Skill(id="skill_python", name="Python")],
+        experience=[
+            Experience(
+                id="exp_never",
+                role="Backend Engineer",
+                company="Acme Analytics",
+                start_date="2020-01",
+                end_date="2023-01",
+                achievements=[
+                    EvidenceFact(
+                        id="fact_never",
+                        text="I never built 3 REST APIs using FastAPI.",
+                        skill_ids=["skill_python"],
+                    )
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+    cv = _tailored_cv(
+        [
+            _tailored_claim(
+                text="I built 3 REST APIs using FastAPI.",
+                evidence_ids=("fact_never",),
+                modified=True,
+            )
+        ]
+    )
+
+    audit = verify_cv(
+        profile,
+        cv,
+        approved_evidence_ids=("fact_never",),
+    )
+
+    text = _violations_text(audit)
+    assert audit.passed is False, (
+        f"never-deletion claim must fail identity verification, got {audit.violations!r}"
+    )
+    assert "E004:" in text
+    assert _names_token(text, "never"), (
+        f"E004 must name the missing fact token 'never', got {audit.violations!r}"
+    )
+    assert "E003:" not in text

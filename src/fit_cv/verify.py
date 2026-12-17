@@ -106,6 +106,19 @@ Recorded rule choices (spec 05 leaves these to the engine):
   fact-verbatim; 9 allowance probes superseded into rejection locks).
   Residual: none under the frozen claim shape — any token not in the
   evidence facts in order fails.
+  Round-2j extension (Daniel identity-or-reject waiver #9): pure
+  subsequence containment is superseded by TOKEN IDENTITY for modified
+  claims — a modified claim's token sequence must EQUAL its evidence
+  facts' concatenated token sequence (``evidence_ids`` order), so
+  deletions are rejected too (deleting ``never`` flipped meaning under
+  containment, spec.md:999). The E004 violation names the symmetric
+  token difference (added + missing; first differing token for pure
+  reorders) in the unchanged message shape. Unmodified claims keep
+  E009 raw-text exactness; the known-other-employer check stays.
+  Recorded consequence: assisted rewrites are now fact-verbatim or
+  rejected — any token difference degrades to strict fallback
+  (deletion-only positive superseded into a rejection lock).
+  Residual: none under the frozen claim shape.
 - E008 is an internal before/after ``model_dump`` self-check; byte-identity
   after verification is its regression assertion (spec 05), and no input
   constructible here can trip it because the engine writes nothing.
@@ -118,6 +131,7 @@ Recorded rule choices (spec 05 leaves these to the engine):
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Iterable
 
 from pydantic import ValidationError
@@ -302,36 +316,64 @@ def verify_cv(
                 f"E004: claim {index} names employer(s) {foreign!r} outside its evidence"
             )
 
-        # E004 (invented proper noun; pure subsequence containment,
-        # round-2i, Daniel waiver #8 — supersedes the round-2f..2h
-        # universal whitelist scan): the claim's token sequence
+        # E004 (invented proper noun; identity-or-reject, round-2j,
+        # Daniel waiver #9 — supersedes round-2i subsequence
+        # containment): a MODIFIED claim's token sequence
         # (_sequence_tokens: reading-order _WORD_RE/_NUMBER_RE merge,
         # casefolded, possessive stripped, numerics comma-normalized)
-        # must embed in-order in the concatenation of its resolved
-        # evidence facts' token sequences (evidence_ids order) with NO
-        # exemptions; every greedily-unmatched token is named below, so
-        # "Built 3 REST APIs without FastAPI." fails against "using
-        # FastAPI" evidence and all round-2 employer/verb variants stay
-        # rejected. The former capitalized/pair checks are subsumed (a
-        # token they flag is non-whitelisted, hence absent from the
-        # fact, hence unmatched) and removed; the known-employer check
-        # above stays (employer identity is not expressible by
-        # embedding). Spec.md:489 prohibits new employers. Conservative
+        # must EQUAL the concatenation of its resolved evidence facts'
+        # token sequences (evidence_ids order) — additions AND
+        # deletions rejected, so deleting `never` from "I never built
+        # ..." fails just as adding `without` or an invented employer
+        # does. The violation below names the symmetric token
+        # difference (added claim tokens + missing fact tokens; first
+        # differing token for pure reorders) in the existing E004
+        # message shape. Unmodified claims are untouched here (E009
+        # enforces raw-text exactness); the known-employer check above
+        # stays (employer identity is not expressible by token
+        # equality). Spec.md:489 prohibits new employers. Conservative
         # direction unchanged: a false positive only degrades assisted
         # to strict fallback, it never passes a rewrite.
-        if resolved_facts:
-            target = [
-                normalized
+        if resolved_facts and claim.modified:
+            claim_tokens = _sequence_tokens(claim.text)
+            target_tokens = [
+                token
                 for fact in resolved_facts
-                for normalized, _display in _sequence_tokens(fact.text)
+                for token in _sequence_tokens(fact.text)
             ]
+            claim_norm = [normalized for normalized, _d in claim_tokens]
+            target_norm = [normalized for normalized, _d in target_tokens]
             invented: set[str] = set()
-            cursor = 0
-            for normalized, display in _sequence_tokens(claim.text):
-                try:
-                    cursor = target.index(normalized, cursor) + 1
-                except ValueError:
-                    invented.add(display)
+            if claim_norm != target_norm:
+                excess = Counter(claim_norm) - Counter(target_norm)
+                missing = Counter(target_norm) - Counter(claim_norm)
+                claim_display: dict[str, str] = {}
+                for normalized, display in claim_tokens:
+                    claim_display.setdefault(normalized, display)
+                fact_display: dict[str, str] = {}
+                for normalized, display in target_tokens:
+                    fact_display.setdefault(normalized, display)
+                invented |= {claim_display[token] for token in excess}
+                invented |= {fact_display[token] for token in missing}
+                if not invented:
+                    # Same token multiset, different order: name the
+                    # first position where the sequences differ.
+                    for idx in range(max(len(claim_tokens), len(target_tokens))):
+                        claim_tok = (
+                            claim_tokens[idx] if idx < len(claim_tokens) else None
+                        )
+                        fact_tok = (
+                            target_tokens[idx] if idx < len(target_tokens) else None
+                        )
+                        if (
+                            claim_tok is None
+                            or fact_tok is None
+                            or claim_tok[0] != fact_tok[0]
+                        ):
+                            pick = claim_tok or fact_tok
+                            assert pick is not None
+                            invented.add(pick[1])
+                            break
 
             if invented:
                 violations.append(
