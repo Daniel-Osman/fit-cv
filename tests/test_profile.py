@@ -30,7 +30,9 @@ def _api():
 def _load_fixture_dict() -> dict:
     with FIXTURE_PATH.open("r", encoding="utf-8") as handle:
         data = yaml.safe_load(handle)
-    assert isinstance(data, dict), "fixture examples/profile.yaml must parse to a mapping"
+    assert isinstance(data, dict), (
+        "fixture examples/profile.yaml must parse to a mapping"
+    )
     return data
 
 
@@ -105,7 +107,9 @@ def test_t01_valid_fixture_loads():
         assert isinstance(fact.metrics, dict)
         assert isinstance(fact.tags, list)
         unresolved = [ref for ref in fact.skill_ids if ref not in resolved]
-        assert not unresolved, f"fixture fact {fact.id} has unresolved skill refs: {unresolved}"
+        assert not unresolved, (
+            f"fixture fact {fact.id} has unresolved skill refs: {unresolved}"
+        )
 
     assert profile.education, "fixture must define education"
     assert all(entry.id for entry in profile.education)
@@ -148,7 +152,9 @@ def test_t02_duplicate_evidence_id_across_experience_and_project_rejected(tmp_pa
     data = copy.deepcopy(_load_fixture_dict())
     exp_fact_id = _first_experience_fact(data)["id"]
     assert data["projects"], "fixture must contain at least one project"
-    assert data["projects"][0].get("achievements"), "fixture project must contain achievements"
+    assert data["projects"][0].get("achievements"), (
+        "fixture project must contain achievements"
+    )
 
     # Copy an experience fact's id onto a project fact (different text, same id).
     data["projects"][0]["achievements"][0]["id"] = exp_fact_id
@@ -347,7 +353,9 @@ def test_missing_required_top_level_field_rejected(tmp_path, field):
         load_profile(path)
 
     message = str(excinfo.value)
-    assert field in message, f"error message must name the missing field {field!r}: {message}"
+    assert field in message, (
+        f"error message must name the missing field {field!r}: {message}"
+    )
 
 
 def test_nonexistent_file_raises_profile_error(tmp_path):

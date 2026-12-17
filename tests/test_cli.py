@@ -63,7 +63,14 @@ def test_apply_help_lists_all_options():
     result = _invoke(["apply", "--help"])
 
     assert result.exit_code == 0, result.output
-    for option in ("--mode", "--dry-run", "--profile", "--model", "--max-cost", "--output"):
+    for option in (
+        "--mode",
+        "--dry-run",
+        "--profile",
+        "--model",
+        "--max-cost",
+        "--output",
+    ):
         assert option in result.output, (
             f"apply --help must list option {option!r}:\n{result.output}"
         )

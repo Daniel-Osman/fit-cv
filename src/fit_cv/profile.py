@@ -40,7 +40,9 @@ def load_profile(path: str | Path) -> CareerProfile:
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError as exc:
-        raise ProfileError(f"invalid YAML in profile file {profile_path}: {exc}") from exc
+        raise ProfileError(
+            f"invalid YAML in profile file {profile_path}: {exc}"
+        ) from exc
     if not isinstance(data, dict):
         raise ProfileError(
             f"invalid profile {profile_path}: top level must be a mapping, "
@@ -49,4 +51,6 @@ def load_profile(path: str | Path) -> CareerProfile:
     try:
         return CareerProfile.model_validate(data)
     except ValidationError as exc:
-        raise ProfileError(f"invalid profile {profile_path}: {_format_errors(exc)}") from exc
+        raise ProfileError(
+            f"invalid profile {profile_path}: {_format_errors(exc)}"
+        ) from exc

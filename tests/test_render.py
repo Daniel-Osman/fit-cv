@@ -13,10 +13,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import fit_cv.render
 import pytest
 from pypdf import PdfReader
 
+import fit_cv.render
 from fit_cv.models import (
     CareerProfile,
     EvidenceFact,

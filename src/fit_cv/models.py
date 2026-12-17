@@ -45,7 +45,9 @@ class EvidenceFact(_Strict):
 
 def _check_month(value: str, field: str) -> str:
     if not _DATE_RE.match(value):
-        raise ValueError(f"{field} must be a YYYY-MM date with a real month, got {value!r}")
+        raise ValueError(
+            f"{field} must be a YYYY-MM date with a real month, got {value!r}"
+        )
     return value
 
 

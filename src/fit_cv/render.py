@@ -38,7 +38,8 @@ def build_resume_data(profile: CareerProfile) -> dict[str, Any]:
             "phone": profile.identity.phone,
             "location": profile.identity.location,
             "links": [
-                {"label": label, "url": url} for label, url in profile.identity.links.items()
+                {"label": label, "url": url}
+                for label, url in profile.identity.links.items()
             ],
         },
         "professional_titles": list(profile.professional_titles),
@@ -74,7 +75,8 @@ def build_resume_data(profile: CareerProfile) -> dict[str, Any]:
             for entry in profile.certifications
         ],
         "languages": [
-            {"name": entry.name, "proficiency": entry.proficiency} for entry in profile.languages
+            {"name": entry.name, "proficiency": entry.proficiency}
+            for entry in profile.languages
         ],
     }
 

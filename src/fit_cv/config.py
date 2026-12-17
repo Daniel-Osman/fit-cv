@@ -50,7 +50,9 @@ class Settings:
     max_cost_usd: float
 
 
-def _pick(cli_value: Any, cli_name: str, env: Mapping[str, str], env_name: str, default: Any):
+def _pick(
+    cli_value: Any, cli_name: str, env: Mapping[str, str], env_name: str, default: Any
+):
     if cli_value is not None:
         return cli_value, cli_name
     if env_name in env:
@@ -92,7 +94,9 @@ def resolve_settings(
     if resolved_mode not in MODES:
         raise ConfigError(mode_name, raw_mode, f"expected one of: {', '.join(MODES)}")
 
-    raw_model, model_name = _pick(model, "--model", environ, "FIT_CV_MODEL", DEFAULT_MODEL)
+    raw_model, model_name = _pick(
+        model, "--model", environ, "FIT_CV_MODEL", DEFAULT_MODEL
+    )
     resolved_model = _as_nonempty_text(raw_model, model_name)
 
     raw_profile, profile_name = _pick(
@@ -100,7 +104,9 @@ def resolve_settings(
     )
     resolved_profile = Path(_as_nonempty_text(raw_profile, profile_name))
 
-    raw_output, output_name = _pick(output, "--output", environ, "FIT_CV_OUTPUT", DEFAULT_OUTPUT)
+    raw_output, output_name = _pick(
+        output, "--output", environ, "FIT_CV_OUTPUT", DEFAULT_OUTPUT
+    )
     resolved_output = Path(_as_nonempty_text(raw_output, output_name))
 
     raw_requests, requests_name = _pick(

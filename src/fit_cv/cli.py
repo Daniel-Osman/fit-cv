@@ -38,7 +38,9 @@ def _resolve(**overrides) -> Settings:
 
 
 def _preview(title: str, settings: Settings, extra: list[str]) -> None:
-    console.print(f"[stub] {title} — no pipeline yet (M1-4 shell, preview only, nothing written)")
+    console.print(
+        f"[stub] {title} — no pipeline yet (M1-4 shell, preview only, nothing written)"
+    )
     console.print(f"  mode={settings.mode}")
     console.print(f"  model={settings.model}")
     console.print(f"  profile={settings.profile}")
@@ -63,13 +65,19 @@ def init() -> None:
 
 @app.command()
 def score(
-    source: str = typer.Argument(..., help="Job source: URL, local file, or '-' for stdin."),
-    mode: str | None = typer.Option(None, "--mode", help="strict (default) or assisted."),
+    source: str = typer.Argument(
+        ..., help="Job source: URL, local file, or '-' for stdin."
+    ),
+    mode: str | None = typer.Option(
+        None, "--mode", help="strict (default) or assisted."
+    ),
     profile: Annotated[
         Path | None,
         typer.Option("--profile", help="Career profile YAML path."),
     ] = None,
-    model: str | None = typer.Option(None, "--model", help="Model id as provider:model."),
+    model: str | None = typer.Option(
+        None, "--model", help="Model id as provider:model."
+    ),
 ) -> None:
     """Analyse job fit without creating a PDF (stub preview)."""
     settings = _resolve(mode=mode, model=model, profile=profile)
@@ -78,26 +86,42 @@ def score(
 
 @app.command()
 def apply(
-    source: str = typer.Argument(..., help="Job source: URL, local file, or '-' for stdin."),
-    mode: str | None = typer.Option(None, "--mode", help="strict (default) or assisted."),
-    dry_run: bool = typer.Option(False, "--dry-run", help="Preview without publishing artifacts."),
+    source: str = typer.Argument(
+        ..., help="Job source: URL, local file, or '-' for stdin."
+    ),
+    mode: str | None = typer.Option(
+        None, "--mode", help="strict (default) or assisted."
+    ),
+    dry_run: bool = typer.Option(
+        False, "--dry-run", help="Preview without publishing artifacts."
+    ),
     profile: Annotated[
         Path | None,
         typer.Option("--profile", help="Career profile YAML path."),
     ] = None,
-    model: str | None = typer.Option(None, "--model", help="Model id as provider:model."),
-    max_cost: float | None = typer.Option(None, "--max-cost", help="Estimated cost budget in USD."),
+    model: str | None = typer.Option(
+        None, "--model", help="Model id as provider:model."
+    ),
+    max_cost: float | None = typer.Option(
+        None, "--max-cost", help="Estimated cost budget in USD."
+    ),
     output: Annotated[
         Path | None,
         typer.Option("--output", help="Output destination directory."),
     ] = None,
 ) -> None:
     """Generate and verify a resume (stub preview)."""
-    settings = _resolve(mode=mode, model=model, profile=profile, output=output, max_cost=max_cost)
+    settings = _resolve(
+        mode=mode, model=model, profile=profile, output=output, max_cost=max_cost
+    )
     _preview(
         "apply",
         settings,
-        [f"source={source}", f"dry_run={dry_run}", f"max_cost_usd={settings.max_cost_usd}"],
+        [
+            f"source={source}",
+            f"dry_run={dry_run}",
+            f"max_cost_usd={settings.max_cost_usd}",
+        ],
     )
 
 
@@ -112,7 +136,9 @@ def verify(
 
 @app.command()
 def eval(
-    live: bool = typer.Option(False, "--live", help="Run evaluations against a real model."),
+    live: bool = typer.Option(
+        False, "--live", help="Run evaluations against a real model."
+    ),
 ) -> None:
     """Execute the evaluation suite (stub preview)."""
     settings = _resolve()
