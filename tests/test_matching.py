@@ -1082,3 +1082,642 @@ def test_m2_3_injected_model_never_reads_env_and_errors_never_leak_secrets(
     assert spec.source_hash == "caller-hash-123"
     assert spec.requirements[0].id == "req_001"
     assert len(good_calls) == 1
+
+
+# ---------------------------------------------------------------------------
+# M2-4 — Matching + scoring + evidence ranking (FR-04; T07, T08) — locked tests
+# ---------------------------------------------------------------------------
+#
+# Contract: docs/specs/04-matching-scoring.md, frozen spec.md §7 FR-04,
+# tasks/todo.md M2-4, adopted Q-01/Q-02 (docs/gate/decisions.md).
+# Public API under test:
+#     fit_cv.matching.CATEGORY_WEIGHTS
+#     fit_cv.matching.match_requirements(profile, job_spec) -> FitScore
+#     fit_cv.matching.rank_evidence(profile, fit) -> list[str]
+#
+# Deterministic and offline: no network, no clock, no randomness. Profile
+# fixtures are constructed directly via fit_cv.models (not YAML).
+
+
+def _matching_module():
+    from fit_cv import matching
+
+    return matching
+
+
+def _m24_requirement(
+    requirement_id,
+    description,
+    *,
+    category="technical_skill",
+    priority="required",
+):
+    from fit_cv.models import JobRequirement
+
+    return JobRequirement(
+        id=requirement_id,
+        description=description,
+        category=category,
+        priority=priority,
+        source_quote=f"Quoted requirement {requirement_id}",
+    )
+
+
+def _m24_spec(requirements):
+    from fit_cv.models import JobSpec
+
+    return JobSpec(
+        title="Backend Developer",
+        company="Northwind Robotics",
+        requirements=list(requirements),
+        source_hash="b" * 64,
+    )
+
+
+def _rich_profile(start="2020-01", end="2025-01"):
+    """Shared rich profile fixture: Python/SQL skill facts + a backend-tagged fact.
+
+    Default experience span is 2020-01..2025-01 = 60 months. `skill_docker`
+    exists in the profile but no fact references it (Q-01 mention-without-fact
+    case). Facts are in profile order: fact_python, fact_sql, fact_backend.
+    """
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Skill,
+    )
+
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Alex Rivera", email="alex.rivera@example.test"),
+        skills=[
+            Skill(id="skill_python", name="Python", aliases=["Python 3"]),
+            Skill(id="skill_sql", name="SQL", aliases=[]),
+            Skill(id="skill_docker", name="Docker", aliases=[]),
+        ],
+        experience=[
+            Experience(
+                id="exp_001",
+                role="Software Engineer",
+                company="Northwind Robotics",
+                start_date=start,
+                end_date=end,
+                achievements=[
+                    EvidenceFact(
+                        id="fact_python",
+                        text="Built Python services for warehouse tooling",
+                        skill_ids=["skill_python"],
+                    ),
+                    EvidenceFact(
+                        id="fact_sql",
+                        text="Wrote SQL reports for operations",
+                        skill_ids=["skill_sql"],
+                    ),
+                    EvidenceFact(
+                        id="fact_backend",
+                        text="Designed backend systems for inventory sync",
+                        tags=["backend"],
+                    ),
+                ],
+            )
+        ],
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def _t07_spec():
+    return _m24_spec(
+        [
+            _m24_requirement("req_tech_python", "Python development"),
+            _m24_requirement("req_tech_sql", "SQL reporting"),
+            _m24_requirement(
+                "req_resp_backend",
+                "Build backend systems",
+                category="responsibility",
+            ),
+            _m24_requirement(
+                "req_pref_k8s",
+                "Kubernetes clusters",
+                category="preferred_qualification",
+                priority="preferred",
+            ),
+        ]
+    )
+
+
+def _statuses(fit):
+    return [match.status for match in fit.matches]
+
+
+def _evidence(fit):
+    return [match.evidence_ids for match in fit.matches]
+
+
+def _ranking_profile():
+    """Profile with facts f1..f5 in profile order (experience then project)."""
+    from fit_cv.models import (
+        CareerProfile,
+        EvidenceFact,
+        Experience,
+        Identity,
+        Project,
+        Skill,
+    )
+
+    experience_facts = [
+        EvidenceFact(id=f"f{index}", text=f"Experience fact {index}")
+        for index in (1, 2, 3)
+    ]
+    project_facts = [
+        EvidenceFact(id=f"f{index}", text=f"Project fact {index}") for index in (4, 5)
+    ]
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Jordan Lee", email="jordan.lee@example.test"),
+        skills=[Skill(id="skill_generic", name="Engineering", aliases=[])],
+        experience=[
+            Experience(
+                id="exp_rank",
+                role="Engineer",
+                company="Northwind Robotics",
+                start_date="2020-01",
+                end_date="2021-01",
+                achievements=experience_facts,
+            )
+        ],
+        projects=[
+            Project(id="proj_rank", name="Internal Tools", achievements=project_facts)
+        ],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def _profile_with_experiences(experiences):
+    from fit_cv.models import CareerProfile, Identity, Skill
+
+    return CareerProfile(
+        schema_version=1,
+        identity=Identity(name="Sam Patel", email="sam.patel@example.test"),
+        skills=[Skill(id="skill_python", name="Python", aliases=[])],
+        experience=list(experiences),
+        projects=[],
+        education=[],
+        certifications=[],
+        languages=[],
+    )
+
+
+def test_m2_4_category_weights_exact():
+    matching = _matching_module()
+
+    assert matching.CATEGORY_WEIGHTS == {
+        "technical_skill": 40,
+        "responsibility": 25,
+        "experience_seniority": 20,
+        "preferred_qualification": 10,
+        "domain_familiarity": 5,
+    }
+
+
+def test_m2_4_t07_hand_computed_required_score_and_coverage():
+    from fit_cv.models import FitScore
+
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _t07_spec()
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert isinstance(fit, FitScore)
+    # Present categories: technical_skill 40, responsibility 25,
+    # preferred_qualification 10 (75 total). Means: 1.0, 0.5, 0.0.
+    # score = 100 * (40*1.0 + 25*0.5 + 10*0.0) / 75 = 70.0
+    assert fit.score == 70.0
+    assert fit.coverage == 0.625  # (2 + 0.5) / 4
+    assert [match.requirement_id for match in fit.matches] == [
+        "req_tech_python",
+        "req_tech_sql",
+        "req_resp_backend",
+        "req_pref_k8s",
+    ]
+    assert _statuses(fit) == ["matched", "matched", "partial", "unknown"]
+    assert _evidence(fit) == [
+        ["fact_python"],
+        ["fact_sql"],
+        ["fact_backend"],
+        [],
+    ]
+    assert fit.mandatory_gaps == []
+    assert "python" in fit.matches[0].reason.casefold()
+    assert "sql" in fit.matches[1].reason.casefold()
+    partial_reason = fit.matches[2].reason.casefold()
+    assert any(word in partial_reason for word in ("backend", "tag", "metadata"))
+    unknown_reason = fit.matches[3].reason.casefold()
+    assert "insufficient" in unknown_reason or "evidence" in unknown_reason
+
+
+def test_m2_4_redistribution_single_category():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec(
+        [
+            _m24_requirement("req_tech_python", "Python development"),
+            _m24_requirement("req_tech_k8s", "Kubernetes clusters"),
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    # Only technical_skill is present (its 40 weight redistributes to itself):
+    # mean of 1.0 and 0.0 = 0.5 -> 50.0 regardless of the weight value.
+    assert fit.score == 50.0
+    assert fit.coverage == 0.5
+    assert _statuses(fit) == ["matched", "unknown"]
+    assert _evidence(fit) == [["fact_python"], []]
+    assert fit.mandatory_gaps == []
+
+
+def test_m2_4_unavailable_when_no_requirements():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec([])
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert fit.score is None, "no evaluable requirements -> unavailable, not zero"
+    assert fit.coverage is None
+    assert fit.matches == []
+    assert fit.mandatory_gaps == []
+
+
+def test_m2_4_t08_mandatory_unknown_reported_in_gaps():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_mand_unknown",
+                "Kubernetes clusters",
+                priority="mandatory",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert _statuses(fit) == ["unknown"]
+    assert fit.mandatory_gaps == ["req_mand_unknown"]
+
+
+def test_m2_4_t08_mandatory_partial_is_not_a_gap():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_mand_partial",
+                "Build backend systems",
+                category="responsibility",
+                priority="mandatory",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert _statuses(fit) == ["partial"]
+    assert _evidence(fit) == [["fact_backend"]]
+    assert fit.mandatory_gaps == []
+
+
+def test_m2_4_t08_mandatory_matched_is_not_a_gap():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_mand_matched",
+                "Python development",
+                priority="mandatory",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert _statuses(fit) == ["matched"]
+    assert _evidence(fit) == [["fact_python"]]
+    assert fit.mandatory_gaps == []
+
+
+def test_m2_4_mandatory_unmet_is_reported_in_gaps():
+    matching = _matching_module()
+    profile = _rich_profile(start="2024-01", end="2024-07")
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_mand_unmet",
+                "Requires 8+ years of Python experience",
+                category="experience_seniority",
+                priority="mandatory",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert _statuses(fit) == ["unmet"]
+    assert fit.mandatory_gaps == ["req_mand_unmet"]
+
+
+def test_m2_4_q01_skill_mentioned_but_no_fact_referencing_it_is_unknown():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec([_m24_requirement("req_docker", "Docker containers")])
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unknown", (
+        "a skill mentioned with no referencing evidence fact must not match or partial"
+    )
+    assert match.evidence_ids == []
+    assert match.reason.strip()
+    assert fit.mandatory_gaps == []
+
+
+def test_m2_4_q01_tag_overlap_partial_carries_evidence_and_reason():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_tag_backend",
+                "backend services",
+                category="responsibility",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "partial"
+    assert match.evidence_ids == ["fact_backend"]
+    assert match.reason.strip()
+
+
+def test_m2_4_q01_absence_is_unknown_not_unmet():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_absence",
+                "Excellent written communication",
+                category="responsibility",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert _statuses(fit) == ["unknown"]
+    assert _evidence(fit) == [[]]
+    assert fit.mandatory_gaps == []
+
+
+@pytest.mark.parametrize(
+    "description",
+    ["Python 3 services", "PYTHON   3  services"],
+)
+def test_m2_4_q01_alias_match_with_casefold_whitespace_variant(description):
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _m24_spec([_m24_requirement("req_alias", description)])
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert _statuses(fit) == ["matched"]
+    assert _evidence(fit) == [["fact_python"]]
+    assert "python" in fit.matches[0].reason.casefold()
+
+
+def test_m2_4_q01_unmet_via_plus_years_pattern_takes_precedence():
+    matching = _matching_module()
+    profile = _rich_profile(start="2024-01", end="2024-07")  # 6 months
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_unmet_plus",
+                "Requires 8+ years of Python experience",
+                category="experience_seniority",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unmet", (
+        "unmet outranks the Python skill match route when the bound is violated"
+    )
+    assert match.evidence_ids == []
+    assert "8" in match.reason
+    assert "6" in match.reason
+
+
+def test_m2_4_q01_unmet_bound_satisfied_falls_through_to_matched():
+    matching = _matching_module()
+    profile = _rich_profile(start="2020-01", end="2030-01")  # 120 months
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_met_plus",
+                "Requires 8+ years of Python experience",
+                category="experience_seniority",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    assert _statuses(fit) == ["matched"]
+    assert _evidence(fit) == [["fact_python"]]
+
+
+def test_m2_4_q01_unmet_at_least_pattern_variant():
+    matching = _matching_module()
+    profile = _rich_profile(start="2024-01", end="2024-07")  # 6 months
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_unmet_atleast",
+                "At least 5 years of Python experience",
+                category="experience_seniority",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unmet"
+    assert match.evidence_ids == []
+    assert "5" in match.reason
+    assert "6" in match.reason
+
+
+def test_m2_4_q01_unmet_minimum_pattern_variant():
+    matching = _matching_module()
+    profile = _rich_profile(start="2024-01", end="2024-07")  # 6 months
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_unmet_minimum",
+                "Minimum 10 years of Python experience",
+                category="experience_seniority",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    match = fit.matches[0]
+    assert match.status == "unmet"
+    assert match.evidence_ids == []
+    assert "10" in match.reason
+    assert "6" in match.reason
+
+
+def test_m2_4_q01_unmet_bound_equal_to_span_is_not_unmet():
+    matching = _matching_module()
+    profile = _rich_profile(start="2020-01", end="2025-01")  # 60 months
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_equal_span",
+                "At least 5 years of Python experience",
+                category="experience_seniority",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    # 5*12 = 60 is not greater than 60 -> bound not violated -> matched route.
+    assert _statuses(fit) == ["matched"]
+    assert _evidence(fit) == [["fact_python"]]
+
+
+def test_m2_4_q01_unmet_span_sums_roles_with_open_ended_role():
+    from fit_cv.models import EvidenceFact, Experience
+
+    matching = _matching_module()
+    profile = _profile_with_experiences(
+        [
+            Experience(
+                id="exp_open",
+                role="Engineer",
+                company="Northwind Robotics",
+                start_date="2020-01",
+                end_date=None,
+                achievements=[
+                    EvidenceFact(
+                        id="fact_python",
+                        text="Built Python services",
+                        skill_ids=["skill_python"],
+                    )
+                ],
+            ),
+            Experience(
+                id="exp_recent",
+                role="Engineer",
+                company="Contoso Labs",
+                start_date="2023-01",
+                end_date="2024-07",
+            ),
+        ]
+    )
+    spec = _m24_spec(
+        [
+            _m24_requirement(
+                "req_multi_role",
+                "Requires 8+ years of Python experience",
+                category="experience_seniority",
+            )
+        ]
+    )
+
+    fit = matching.match_requirements(profile, spec)
+
+    # Open role ends at latest profile end (2024-07): 2024-07 - 2020-01 = 54;
+    # recent role 2024-07 - 2023-01 = 18; total 72 months. 8*12 = 96 > 72.
+    match = fit.matches[0]
+    assert match.status == "unmet"
+    assert match.evidence_ids == []
+    assert "8" in match.reason
+    assert "72" in match.reason
+
+
+def test_m2_4_rank_evidence_orders_by_matched_then_partial_then_profile_order():
+    from fit_cv.models import FitScore, RequirementMatch
+
+    matching = _matching_module()
+    profile = _ranking_profile()
+    fit = FitScore(
+        score=50.0,
+        coverage=0.5,
+        matches=[
+            RequirementMatch(
+                requirement_id="req_rank_1",
+                status="matched",
+                evidence_ids=["f2", "f1"],
+                reason="Matched support one",
+            ),
+            RequirementMatch(
+                requirement_id="req_rank_2",
+                status="matched",
+                evidence_ids=["f2"],
+                reason="Matched support two",
+            ),
+            RequirementMatch(
+                requirement_id="req_rank_3",
+                status="partial",
+                evidence_ids=["f3", "f1"],
+                reason="Partial support",
+            ),
+            RequirementMatch(
+                requirement_id="req_rank_4",
+                status="unknown",
+                evidence_ids=[],
+                reason="Insufficient evidence",
+            ),
+        ],
+        mandatory_gaps=[],
+    )
+
+    ranking = matching.rank_evidence(profile, fit)
+
+    # Supports: f2 matched=2 partial=0; f1 matched=1 partial=1;
+    # f3 matched=0 partial=1; f4/f5 unsupported (profile order last).
+    assert ranking == ["f2", "f1", "f3", "f4", "f5"]
+    assert matching.rank_evidence(profile, fit) == ranking
+
+
+def test_m2_4_match_requirements_is_deterministic():
+    matching = _matching_module()
+    profile = _rich_profile()
+    spec = _t07_spec()
+
+    first = matching.match_requirements(profile, spec)
+    second = matching.match_requirements(profile, spec)
+
+    assert first == second

@@ -32,11 +32,13 @@ M2-2 JobSpec models + source-quote gate done 2026-12-17 (uncommitted): strict `J
 
 M2-3 extraction adapter done 2026-12-17 (uncommitted): `src/fit_cv/llm.py` (pydantic-ai structured extraction, verbatim §9.2 instructions, one adapter-owned corrective retry, count-only budget, sanitized AiError/BudgetError). Locked tests RED first, then GREEN (72/72 M2-2+M2-3+T14, full suite 114/114); both ruff gates exit 0; evidence in `tasks/todo.md`.
 
+M2-4 matching/scoring/ranking done 2026-12-17 (uncommitted): `src/fit_cv/matching.py` (deterministic Q-01/Q-02 semantics, one weights table) + approved one-line `FitScore.coverage: float | None` reconciliation in `models.py`. Locked tests RED first, then GREEN 91/91 in `test_matching.py` (full suite 135/135); both ruff gates exit 0; evidence in `tasks/todo.md`.
+
 Decisions closed, not to be reopened: the `spec.md` stack with no embeddings, a 10-hour target with the cut order in `spec.md` 14, Google Gemini through pydantic-ai, strict mode as the guarantee, MIT with the public repo now and PyPI later, and the Stitch set as the post-MVP portfolio page.
 
 ## Next
 
-M2-4 matching + scoring + evidence ranking (full M2–M5 ledger approved by Daniel 2026-12-17, commit `0f29ad2`; M2-1..M2-3 done thereafter).
+M2-5 score CLI + reproducible fit report (full M2–M5 ledger approved by Daniel 2026-12-17, commit `0f29ad2`; M2-1..M2-4 done thereafter). Caution carried from the ledger: wiring `score` changes M1-4-locked `tests/test_cli.py` stub assertions — test-engineer re-sign required, no silent edits.
 
 ## Verified
 

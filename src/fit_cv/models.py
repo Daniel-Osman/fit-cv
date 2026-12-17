@@ -213,11 +213,13 @@ class RequirementMatch(_Strict):
 
 
 class FitScore(_Strict):
-    # score None = unavailable (no evaluable requirements), distinct from 0.
+    # score None = unavailable (no evaluable requirements), distinct from 0;
+    # coverage None mirrors it when no requirements can be evaluated (M2-4
+    # reconciliation of the coverage pin against the M2-2 float type).
     # Ranges per §6.2 "constrained numerical values": score on the frozen
     # 0-100 example scale, coverage as a 0-1 fraction.
     score: float | None = Field(ge=0, le=100)
-    coverage: float = Field(ge=0, le=1)
+    coverage: float | None = Field(default=None, ge=0, le=1)
     matches: list[RequirementMatch]
     mandatory_gaps: list[str]
 
