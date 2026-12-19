@@ -1,0 +1,5 @@
+Senior Backend Engineer at Northwind Robotics.
+
+Python experience is required for building services.
+FastAPI experience is required for the API layer.
+SQL experience is required for data access.

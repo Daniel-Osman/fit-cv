@@ -96,10 +96,21 @@ class EvalResult:
 
 
 def default_fixtures_dir() -> Path:
-    """Fixtures dir: FIT_CV_EVAL_FIXTURES_DIR override, else tests/fixtures/eval."""
+    """Fixtures dir: env override, else packaged fixtures, else repo layout.
+
+    Resolution order: ``FIT_CV_EVAL_FIXTURES_DIR`` override first
+    (unchanged), then the packaged ``eval_fixtures/`` beside this module
+    (present in wheel/sdist installs), then the historical repo-layout
+    ``tests/fixtures/eval`` fallback (unchanged last). If no candidate
+    exists, the historical path is returned so callers keep failing on
+    the missing fixture file exactly as before.
+    """
     override = os.environ.get("FIT_CV_EVAL_FIXTURES_DIR")
     if override:
         return Path(override)
+    packaged = Path(__file__).parent / "eval_fixtures"
+    if packaged.is_dir():
+        return packaged
     return Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "eval"
 
 
