@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-RC 0.1.0 PASS (`M-RC` record; Sol review + CI 50538969136 both legs green), pushed to origin. Residuals: publish/PyPI Daniel-gated; M2-1b URL ingestion undecided.
+Publish prep ready locally (trusted-publishing workflow, upload gated): awaiting Daniel's PyPI pending-publisher setup + final go (tag v0.1.0). RC 0.1.0 PASS (`M-RC`; CI 50538969136 green); M2-1b URL ingestion undecided.
 
 ## Verified
 
