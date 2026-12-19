@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-Helm commits live-eval rerun evidence (2026-12-17: 4/5 PASS; partial_match FAIL coverage 0.500 vs expected 0.333, recorded as-is in `tasks/todo.md` M5-4). M5 closed PASS (`M-M5`); CI green 50116858249 on `9bdea5c`. Residuals: dependency audit clean (venv-scoped, pip-audit 2.10.1); M2-1b URL ingestion undecided; publish Daniel-gated.
+RC Phase 0+1 in flight per Daniel go (2026-12-19): R0 hygiene/audit, R1 packaging, R2 build+clean-install proof, R3 notes+frozen Full gate, each slice committed locally for Helm proof. M5 closed PASS (`M-M5`). Residuals after this run: publish Daniel-gated; M2-1b URL ingestion undecided.
 
 ## Verified
 
