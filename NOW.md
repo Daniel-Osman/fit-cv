@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-RC Phase 0+1 in flight per Daniel go (2026-12-19): R0 hygiene/audit, R1 packaging, R2 build+clean-install proof, R3 notes+frozen Full gate, each slice committed locally for Helm proof. M5 closed PASS (`M-M5`). Residuals after this run: publish Daniel-gated; M2-1b URL ingestion undecided.
+RC built (Phase 0+1 incl. R2-fix bundled fixtures), awaiting Helm proof + reviewer; slices committed locally. M5 closed PASS (`M-M5`). Residuals: publish Daniel-gated; M2-1b URL ingestion undecided.
 
 ## Verified
 
