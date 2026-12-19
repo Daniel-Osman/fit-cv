@@ -111,3 +111,14 @@ uv run ruff format --check .
 CI (`.github/workflows/ci.yml`) runs exactly those commands on Ubuntu and
 Windows with no secrets. The fictional example profile lives at
 `examples/profile.yaml`; eval fixtures at `tests/fixtures/eval/`.
+
+## Demo, sample and further docs
+
+- [docs/demo.gif](docs/demo.gif) — short terminal demo of the offline
+  workflow (recorded commands; see `docs/demo.md` for the transcript).
+- [docs/sample-resume.pdf](docs/sample-resume.pdf) — generated one-page
+  sample resume from the fictional example profile.
+- [SECURITY.md](SECURITY.md) — key handling, privacy posture and known
+  limitations.
+- [docs/benchmark.md](docs/benchmark.md) — measured evaluation results
+  with sources.
