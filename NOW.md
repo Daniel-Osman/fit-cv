@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-v0.1.0 tag pushed; publish blocked on PyPI pending-publisher config (invalid-publisher x2 on run 50540470532, nothing uploaded) - awaiting Daniel's publisher correction, then Helm rerun. M2-1b URL ingestion undecided.
+0.1.0 published to PyPI 2026-12-19 (tag v0.1.0; run 50540470532 attempt 3; clean-venv `pip install fit-cv` + installed eval 5/5 verified). Residuals: M2-1b URL ingestion undecided.
 
 ## Verified
 

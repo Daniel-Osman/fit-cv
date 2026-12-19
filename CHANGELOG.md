@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 — release candidate, not yet published (2026-12-19)
+## 0.1.0 (2026-12-19)
 
 First release candidate of fit-cv, an evidence-grounded, local-first resume
 compiler. Shipped scope, by milestone (records `M-M1`..`M-M5` in
@@ -37,5 +37,5 @@ all five eval cases — 4 PASS, with `partial_match` FAIL as observed
 phrasing triggers the Q-01 tag-overlap partial by design, and the expected
 value was not adjusted).
 
-Not yet published: no PyPI release has been made. Publishing to PyPI is a
-separate, Daniel-gated step.
+Published to PyPI on 2026-12-19 (tag `v0.1.0`, trusted publishing via
+GitHub Actions run 50540470532 attempt 3): install with `pip install fit-cv`.
