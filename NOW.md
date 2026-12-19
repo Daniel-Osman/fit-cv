@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-Publish prep ready locally (trusted-publishing workflow, upload gated): awaiting Daniel's PyPI pending-publisher setup + final go (tag v0.1.0). RC 0.1.0 PASS (`M-RC`; CI 50538969136 green); M2-1b URL ingestion undecided.
+v0.1.0 tag pushed; publish blocked on PyPI pending-publisher config (invalid-publisher x2 on run 50540470532, nothing uploaded) - awaiting Daniel's publisher correction, then Helm rerun. M2-1b URL ingestion undecided.
 
 ## Verified
 
