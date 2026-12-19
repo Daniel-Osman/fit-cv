@@ -1,6 +1,6 @@
 # 02 — Job ingestion
 
-Status: capability contract derived from spec.md v1.0 (frozen). No code yet.
+Status: capability contract derived from spec.md v1.0 (frozen); implemented, including URL ingestion (M2-1b, 2026-12-20).
 Owns: FR-02. Tests: T05.
 Later module/test area: `src/fit_cv/ingest.py`; `tests/test_ingest.py` (spec.md §5.3).
 

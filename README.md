@@ -56,8 +56,10 @@ See [docs/demo.md](docs/demo.md) for a recorded offline run.
 | `fit-cv verify <run-dir>` | Revalidate a previous run directory against its stored hashes (profile edit, artifact tampering, and PDF readability are all detected). |
 | `fit-cv eval` | Run the five-case evaluation suite. Offline by default (deterministic fake extractor, no secrets); `--live` runs the same fixtures through the real model and requires `GEMINI_API_KEY` (exits 2 with an actionable message when absent). |
 
-`<source>` is a local file path or `-` for stdin. URL ingestion is not
-available in this build.
+`<source>` is a local file path, `-` for stdin, or an `http(s)` URL
+fetched under the SSRF-guarded policy described in
+[SECURITY.md](SECURITY.md) (public addresses only, re-checked after
+each redirect, 10s timeout, 5 MB cap).
 
 ## Modes
 

@@ -46,8 +46,15 @@ instructions:
 
 ## Known limitations
 
-- **No URL ingestion.** Sources are local files or stdin only; fetching
-  URLs is not built in this release.
+- **URL fetching is SSRF-guarded, with a residual.** `http`/`https` URLs
+  only (no userinfo); the host is DNS-resolved and refused unless every
+  resolved address is public — loopback, private, link-local and other
+  non-global addresses are refused, re-checked after every redirect
+  (maximum 5), with a 10 second timeout and a 5 MB streamed response
+  cap. Residual: the check resolves the hostname but the connection is
+  then made by hostname, so a DNS-rebinding change between check and
+  connect is not pinned out. Failures offer the pasted-text fallback
+  (local file or stdin).
 - **One template, one page.** There is a single built-in Typst resume
   template and output is verified to be exactly one page.
 - **Live provider calls can fail transiently.** The provider transport
