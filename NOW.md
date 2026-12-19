@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-RC built (Phase 0+1 incl. R2-fix bundled fixtures), awaiting Helm proof + reviewer; slices committed locally. M5 closed PASS (`M-M5`). Residuals: publish Daniel-gated; M2-1b URL ingestion undecided.
+RC 0.1.0 PASS (`M-RC` record; Sol review + CI 50538969136 both legs green), pushed to origin. Residuals: publish/PyPI Daniel-gated; M2-1b URL ingestion undecided.
 
 ## Verified
 
