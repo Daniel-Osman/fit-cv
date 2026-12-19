@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-0.1.0 published to PyPI 2026-12-19 (tag v0.1.0; run 50540470532 attempt 3; clean-venv `pip install fit-cv` + installed eval 5/5 verified). Residuals: M2-1b URL ingestion undecided.
+Parked 2026-12-20 at published 0.1.0 (PyPI live, pip-install verified; repo/CI synced) — resume on Daniel's call. Shelf: M2-1b URL ingestion undecided; portfolio page filed.
 
 ## Verified
 
