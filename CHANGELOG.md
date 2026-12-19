@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.1 (2026-12-20)
+
+Prepared 2026-12-20 for release; publishing (tag + PyPI upload) pending
+separate approval at tag time.
+
+### Added
+
+- URL ingestion (M2-1b, commit `982c3c2`): `fit-cv apply|score <URL>`
+  fetches job text over HTTP/HTTPS under the closed policy — SSRF
+  destination guard (DNS-resolved addresses must all be public;
+  loopback/private/link-local refused, re-checked after every redirect),
+  at most 5 redirects, 10 second timeout, 5 MB streamed response cap,
+  and a pasted-text fallback message on every URL failure. Hashing,
+  strict UTF-8 decoding, HTML cleaning and the 30,000-character cap
+  match the file/stdin paths.
+
 ## 0.1.0 (2026-12-19)
 
 First release candidate of fit-cv, an evidence-grounded, local-first resume

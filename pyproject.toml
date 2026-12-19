@@ -4,7 +4,7 @@
 # the pipeline slices). Locked versions from M1-2 are unchanged.
 [project]
 name = "fit-cv"
-version = "0.1.0"
+version = "0.1.1"
 description = "Evidence-grounded resume compiler (local-first Python CLI)"
 requires-python = ">=3.12"
 dependencies = [

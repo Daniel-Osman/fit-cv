@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-Published 0.1.0 live on PyPI (tag v0.1.0). M2-1b URL ingestion built 2026-12-20 (this commit; ledger fully ticked). Shelf: portfolio page filed.
+0.1.1 prep committed (URL-ingestion release; awaiting Helm tag/publish). Published 0.1.0 live on PyPI (tag v0.1.0). Shelf: portfolio page filed.
 
 ## Verified
 
