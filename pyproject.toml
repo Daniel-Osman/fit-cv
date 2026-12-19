@@ -17,6 +17,10 @@ dependencies = [
     "PyYAML",
     "typst==0.15.2",
     "pypdf==7.4.0",
+]
+
+[dependency-groups]
+dev = [
     "pytest",
     "ruff",
 ]

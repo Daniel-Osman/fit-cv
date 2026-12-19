@@ -390,13 +390,17 @@ dependencies = [
     { name = "pydantic" },
     { name = "pydantic-ai-slim", extra = ["google"] },
     { name = "pypdf" },
-    { name = "pytest" },
     { name = "pyyaml" },
     { name = "rich" },
-    { name = "ruff" },
     { name = "trafilatura" },
     { name = "typer" },
     { name = "typst" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "ruff" },
 ]
 
 [package.metadata]
@@ -405,13 +409,17 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2,<3" },
     { name = "pydantic-ai-slim", extras = ["google"], specifier = ">=2,<3" },
     { name = "pypdf", specifier = "==7.4.0" },
-    { name = "pytest" },
     { name = "pyyaml" },
     { name = "rich" },
-    { name = "ruff" },
     { name = "trafilatura" },
     { name = "typer" },
     { name = "typst", specifier = "==0.15.2" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest" },
+    { name = "ruff" },
 ]
 
 [[package]]
