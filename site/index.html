@@ -964,25 +964,75 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
     }
   }
 
-  /* Terminal preview line reveal: progressive enhancement only. The full
-     transcript is in the DOM and visible without JS; lines are hidden only
-     after this script adds .is-revealing (never under reduced motion), and
-     IntersectionObserver adds .is-in as each line enters the viewport. */
+  /* Terminal preview play-once playback: progressive enhancement only.
+     The full transcript is in the DOM and visible without JS; nothing is
+     hidden or emptied unless this script runs with IntersectionObserver
+     available and no reduced-motion preference. The first time the panel
+     lands in view (threshold 0.35, once per page load) each command line
+     types character by character and its output lines print in order.
+     On completion every transient class is removed and the settled DOM
+     is the static render again. No controls, no aria-live updates. */
   var cmdPreview = document.querySelector(".cmd-preview");
   if (cmdPreview && "IntersectionObserver" in window &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var cmdLines = cmdPreview.querySelectorAll(".cmd-line");
+    var cmdLines = Array.prototype.slice.call(cmdPreview.querySelectorAll(".cmd-line"));
     if (cmdLines.length) {
+      var CMD_CHAR_MS = 28;
+      var CMD_LINE_MS = 180;
+      var CMD_BLOCK_PAUSE_MS = 400;
+      var cmdTexts = cmdLines.map(function (line) { return line.textContent; });
+      var cmdSteps = [];
+      cmdLines.forEach(function (line, i) {
+        var isCommand = cmdTexts[i].charAt(0) === "$";
+        if (isCommand && cmdSteps.length && cmdSteps[cmdSteps.length - 1].type === "reveal") {
+          cmdSteps.push({ type: "pause", ms: CMD_BLOCK_PAUSE_MS });
+        }
+        cmdSteps.push({ type: isCommand ? "type" : "reveal", index: i });
+      });
       cmdPreview.classList.add("is-revealing");
+      cmdLines.forEach(function (line, i) {
+        if (cmdTexts[i].charAt(0) === "$") { line.textContent = ""; }
+      });
+      function cmdFinish() {
+        cmdLines.forEach(function (line, i) { line.textContent = cmdTexts[i]; });
+        cmdPreview.classList.remove("is-revealing");
+        cmdLines.forEach(function (line) { line.classList.remove("is-in"); });
+      }
+      function cmdRunStep(stepIndex) {
+        if (stepIndex >= cmdSteps.length) { cmdFinish(); return; }
+        var step = cmdSteps[stepIndex];
+        if (step.type === "pause") {
+          setTimeout(function () { cmdRunStep(stepIndex + 1); }, step.ms);
+        } else if (step.type === "reveal") {
+          cmdLines[step.index].classList.add("is-in");
+          setTimeout(function () { cmdRunStep(stepIndex + 1); }, CMD_LINE_MS);
+        } else {
+          var line = cmdLines[step.index];
+          var full = cmdTexts[step.index];
+          line.classList.add("is-in");
+          var pos = 0;
+          (function typeChar() {
+            pos += 1;
+            line.textContent = full.slice(0, pos);
+            if (pos < full.length) {
+              setTimeout(typeChar, CMD_CHAR_MS);
+            } else {
+              cmdRunStep(stepIndex + 1);
+            }
+          })();
+        }
+      }
+      var cmdPlayed = false;
       var cmdObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            cmdObserver.unobserve(entry.target);
+          if (entry.isIntersecting && !cmdPlayed) {
+            cmdPlayed = true;
+            cmdObserver.disconnect();
+            cmdRunStep(0);
           }
         });
-      }, { threshold: 0 });
-      cmdLines.forEach(function (line) { cmdObserver.observe(line); });
+      }, { threshold: 0.35 });
+      cmdObserver.observe(cmdPreview);
     }
   }
 })();

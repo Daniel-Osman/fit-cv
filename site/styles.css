@@ -49,7 +49,22 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: auto; }
+html {
+  scroll-behavior: auto;
+  /* No horizontal scrolling, ever: clip (not hidden, which would create a
+     scroll container and break the sticky header) makes page-level
+     horizontal overflow impossible in every scrollbar environment. */
+  overflow-x: clip;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) var(--paper);
+}
+html::-webkit-scrollbar { width: 10px; }
+html::-webkit-scrollbar-track { background: var(--paper); }
+html::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 5px; }
+html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+/* Query container for the full-bleed dark chapters: 100cqw below is main's
+   content width (= client width, scrollbar excluded), unlike 100vw. */
+main { container-type: inline-size; }
 
 body {
   margin: 0;
@@ -676,8 +691,13 @@ h3 { line-height: 1.3; }
 
 /* ---------- guardrails: full-width dark chapter (screen 06) ---------- */
 .dark-chapter {
+  /* True viewport bleed, sized in container units (main inline size =
+     client width) so classic scrollbars cannot push it past the viewport;
+     the vw lines are the fallback for engines without container units. */
   width: 100vw;
   margin-left: calc(50% - 50vw);
+  width: 100cqw;
+  margin-left: calc(50% - 50cqw);
   background: var(--engine);
   color: var(--engine-text);
   border-top: 1px solid var(--engine-hairline);
@@ -1072,8 +1092,8 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
   position: absolute; z-index: 1; font-family: var(--mono); font-size: 13px;
   line-height: 1; color: var(--secondary);
 }
-.ch-tl { top: -8px; left: -3px; } .ch-tr { top: -8px; right: -3px; }
-.ch-bl { bottom: -8px; left: -3px; } .ch-br { bottom: -8px; right: -3px; }
+.ch-tl { top: 5px; left: 7px; } .ch-tr { top: 5px; right: 7px; }
+.ch-bl { bottom: 5px; left: 7px; } .ch-br { bottom: 5px; right: 7px; }
 .proof-card-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
 }
@@ -1161,11 +1181,12 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
   white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; scrollbar-width: none;
 }
 .cmd-line { display: block; }
-/* Line reveal, double-guarded: lines hide only under .is-revealing, which
-   JS adds only with IntersectionObserver and no reduced-motion preference;
-   reduced-motion CSS below forces full opacity regardless. */
+/* Play-once playback, double-guarded: lines hide only under .is-revealing,
+   which JS adds only with IntersectionObserver and no reduced-motion
+   preference; reduced-motion CSS below forces full opacity regardless.
+   JS removes .is-revealing/.is-in when playback settles. */
 .cmd-preview.is-revealing .cmd-line { opacity: 0; }
-.cmd-preview.is-revealing .cmd-line.is-in { opacity: 1; transition: opacity 300ms ease-out; }
+.cmd-preview.is-revealing .cmd-line.is-in { opacity: 1; transition: opacity 150ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .cmd-preview.is-revealing .cmd-line { opacity: 1; }
 }
