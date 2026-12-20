@@ -80,7 +80,11 @@
         <span class="demo-title">terminal · recorded offline run</span>
         <span class="demo-head-note">no API key · no network</span>
       </figcaption>
-      <img src="assets/demo.gif" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set.">
+      <div class="demo-stage">
+        <img id="demo-media" class="demo-poster" src="assets/demo-poster.png" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set.">
+        <button type="button" class="demo-play" id="demo-play" hidden aria-pressed="false" aria-label="Play recorded terminal demo"><span class="demo-play-glyph" aria-hidden="true">▶</span><span class="demo-play-label">Play</span></button>
+        <noscript><img src="assets/demo.gif" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set."><style>.demo-poster{display:none!important}</style></noscript>
+      </div>
       <p class="demo-cap">Recorded commands from <code>docs/demo.md</code> in the repository: offline <code>fit-cv eval</code>, <code>init</code> preview, and <code>apply --dry-run</code> — no key, no network, no artifacts written by the dry run. The text alternative is the benchmark table below. Published on PyPI 2026-12-20 (v0.1.1); requires Python 3.12 or later.</p>
     </figure>
   </section>
@@ -705,6 +709,24 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
       detailText.textContent = "— " + cell.getAttribute("data-detail");
     });
   });
+
+  var demoPlayBtn = document.getElementById("demo-play");
+  var demoMedia = document.getElementById("demo-media");
+  if (demoPlayBtn && demoMedia) {
+    var demoPosterSrc = demoMedia.getAttribute("src");
+    var demoGlyph = demoPlayBtn.querySelector(".demo-play-glyph");
+    var demoLabel = demoPlayBtn.querySelector(".demo-play-label");
+    demoPlayBtn.hidden = false;
+    demoPlayBtn.addEventListener("click", function () {
+      var playing = demoPlayBtn.getAttribute("aria-pressed") !== "true";
+      demoPlayBtn.setAttribute("aria-pressed", String(playing));
+      demoPlayBtn.classList.toggle("is-playing", playing);
+      demoMedia.setAttribute("src", playing ? "assets/demo.gif" : demoPosterSrc);
+      demoPlayBtn.setAttribute("aria-label", playing ? "Pause recorded terminal demo" : "Play recorded terminal demo");
+      if (demoGlyph) { demoGlyph.textContent = playing ? "❚❚" : "▶"; }
+      if (demoLabel) { demoLabel.textContent = playing ? "Pause" : "Play"; }
+    });
+  }
 })();
 </script>
 </body>
