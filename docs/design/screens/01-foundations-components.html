@@ -1,0 +1,703 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>01 · Foundations &amp; Components — fit-cv</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#141413',
+        'light-on-primary': '#F6F4EF',
+        'light-surface': '#F6F4EF',
+        'light-on-surface': '#141413',
+        'light-surface-sheet': '#FFFFFF',
+        'light-surface-muted': '#ECE9E0',
+        'light-on-surface-secondary': '#57554E',
+        'light-hairline': '#DBD7CD',
+        'light-status-pass': '#0F764A',
+        'light-status-pass-fill': '#E7F5EE',
+        'light-status-partial': '#B45309',
+        'light-status-partial-fill': '#FEF3C7',
+        'light-status-unmet': '#B91C1C',
+        'light-status-unmet-fill': '#FEE2E2',
+        'light-status-unknown': '#52525B',
+        'light-status-unknown-fill': '#F4F4F5',
+        'dark-primary': '#F4F3EE',
+        'dark-on-primary': '#0C0D0F',
+        'dark-surface': '#0C0D0F',
+        'dark-on-surface': '#F4F3EE',
+        'dark-surface-panel': '#14161A',
+        'dark-surface-raised': '#1D2026',
+        'dark-on-surface-muted': '#8B909A',
+        'dark-hairline': '#272B33',
+        'dark-status-pass': '#34D399',
+        'dark-status-pass-fill': '#0D2920',
+        'dark-status-partial': '#FBBF24',
+        'dark-status-partial-fill': '#2C210B',
+        'dark-status-unmet': '#F87171',
+        'dark-status-unmet-fill': '#2E1214',
+        'dark-status-unknown': '#9CA3AF',
+        'dark-status-unknown-fill': '#1F2228',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '64px',
+        'section-md': '120px',
+        'section-lg': '160px',
+        'page-margin': '96px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'heading': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['64px', { lineHeight: '68px', letterSpacing: '-2.24px', fontWeight: '600' }],
+        'display-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.96px', fontWeight: '600' }],
+        'display-section': ['44px', { lineHeight: '48px', letterSpacing: '-1.32px', fontWeight: '500' }],
+        'display-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'editorial-accent': ['64px', { lineHeight: '68px', letterSpacing: '-1.6px', fontWeight: '400' }],
+        'editorial-accent-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-h2': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'heading-h3': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '600' }],
+        'body-large': ['18px', { lineHeight: '28px', letterSpacing: '-0.09px', fontWeight: '400' }],
+        'body-base': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-terminal': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-micro-tag': ['11px', { lineHeight: '14px', letterSpacing: '0.66px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .a4-sheet-elevation {
+      box-shadow: 0 30px 70px -15px rgba(20, 20, 19, 0.16), 0 0 0 1px rgba(20, 20, 19, 0.06);
+    }
+    .crosshair-mark {
+      width: 7px;
+      height: 7px;
+      position: relative;
+      display: inline-block;
+    }
+    .crosshair-mark::before,
+    .crosshair-mark::after {
+      content: "";
+      position: absolute;
+      background-color: currentColor;
+    }
+    .crosshair-mark::before {
+      top: 3px;
+      left: 0;
+      width: 7px;
+      height: 1px;
+    }
+    .crosshair-mark::after {
+      left: 3px;
+      top: 0;
+      width: 1px;
+      height: 7px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Drafting Navigation Bar -->
+  <header class="border-b border-light-hairline bg-light-surface">
+    <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <span class="font-mono text-mono-terminal font-medium text-light-on-surface" data-design-text-token="mono-terminal">fit-cv</span>
+        <span class="text-light-hairline" aria-hidden="true">/</span>
+        <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">01 · FOUNDATIONS &amp; COMPONENTS</span>
+      </div>
+      <div class="flex items-center gap-gutter-md">
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-muted text-light-on-surface-secondary border border-light-hairline font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+          MILESTONE 1 · DESIGN SYSTEM
+        </span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+          <span class="material-symbols-outlined text-body-base" aria-hidden="true">check_circle</span>
+          SPEC LOCKED
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Hero Manifesto Chapter -->
+    <section class="border-b border-light-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section-sm lg:py-section-md relative">
+        <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -bottom-1 left-page-margin-mobile lg:left-page-margin -translate-x-1/2"></span>
+        <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -bottom-1 right-page-margin-mobile lg:right-page-margin translate-x-1/2"></span>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
+          <div class="lg:col-span-8">
+            <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-md" data-design-text-token="mono-micro-tag">CREATIVE DIRECTION · THE EDITORIAL COMPILER</span>
+            <h1 class="font-display text-display-hero-mobile lg:text-display-hero text-light-on-surface text-balance mb-gutter-lg" data-design-text-token="display-hero">
+              Compiled from evidence, <em class="font-editorial text-editorial-accent-mobile lg:text-editorial-accent italic font-normal">never invented.</em>
+            </h1>
+            <p class="font-body text-body-large text-light-on-surface-secondary max-w-prose text-pretty" data-design-text-token="body-large">
+              A deterministic truth engine pairing Swiss archival print warmth with surgical terminal precision. Zero AI clichés, zero decorative gradients, and physical elevation reserved exclusively for the compiled A4 Typst sheet.
+            </p>
+          </div>
+          <div class="lg:col-span-4 flex flex-col items-start lg:items-end gap-gutter-md">
+            <div class="p-gutter-md rounded bg-light-surface-sheet border border-light-hairline w-full">
+              <div class="flex items-center justify-between mb-gutter-sm">
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">GRID SPEC</span>
+                <span class="font-mono text-mono-micro-tag tabular-nums text-light-on-surface" data-design-text-token="mono-micro-tag">1440PX · 12 COL</span>
+              </div>
+              <div class="grid grid-cols-2 gap-gutter-sm font-mono text-mono-terminal text-light-on-surface-secondary tabular-nums">
+                <div>Container: 1248px</div>
+                <div>Gutter: 24px</div>
+                <div>Margins: 96px</div>
+                <div>Rhythm: 120–160px</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 · Dual-Surface Color System -->
+    <section class="border-b border-light-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section-sm lg:py-section-md">
+        <div class="mb-gutter-xl">
+          <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">01 · FIGMA VARIABLES TABLE</span>
+          <h2 class="font-display text-display-section-mobile lg:text-display-section text-light-on-surface" data-design-text-token="display-section">Dual-Surface Color System</h2>
+        </div>
+
+        <!-- Paper vs Engine Surface Tokens -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg mb-gutter-xl items-stretch">
+          <!-- Paper / Archival -->
+          <div class="bg-light-surface-sheet border border-light-hairline rounded p-gutter-xl flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between border-b border-light-hairline pb-gutter-md">
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block" data-design-text-token="mono-micro-tag">MODE A · EDITORIAL DAYLIGHT</span>
+                <h3 class="font-heading text-heading-h3 text-light-on-surface" data-design-text-token="heading-h3">Paper / Archival</h3>
+              </div>
+              <span class="font-mono text-mono-micro-tag px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-muted text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">LIGHT</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">
+                <div class="w-10 h-10 rounded-sm bg-light-surface border border-light-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">paper-base</div>
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">#F6F4EF</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">
+                <div class="w-10 h-10 rounded-sm bg-light-surface-sheet border border-light-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">paper-sheet</div>
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">#FFFFFF</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">
+                <div class="w-10 h-10 rounded-sm bg-light-surface-muted border border-light-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">paper-muted</div>
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">#ECE9E0</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">
+                <div class="w-10 h-10 rounded-sm bg-light-primary border border-light-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">ink/primary</div>
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">#141413</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">
+                <div class="w-10 h-10 rounded-sm bg-light-on-surface-secondary border border-light-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">ink/secondary</div>
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">#57554E</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">
+                <div class="w-10 h-10 rounded-sm bg-light-hairline border border-light-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">paper-hairline</div>
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">#DBD7CD</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Obsidian / Engine -->
+          <div class="bg-dark-surface border border-dark-hairline rounded p-gutter-xl flex flex-col gap-gutter-md text-dark-on-surface">
+            <div class="flex items-center justify-between border-b border-dark-hairline pb-gutter-md">
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block" data-design-text-token="mono-micro-tag">MODE B · SURGICAL TERMINAL</span>
+                <h3 class="font-heading text-heading-h3 text-dark-on-surface" data-design-text-token="heading-h3">Obsidian / Engine</h3>
+              </div>
+              <span class="font-mono text-mono-micro-tag px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-panel text-dark-on-surface-muted border border-dark-hairline" data-design-text-token="mono-micro-tag">DARK</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-dark-hairline bg-dark-surface-panel">
+                <div class="w-10 h-10 rounded-sm bg-dark-surface border border-dark-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">engine-void</div>
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-micro-tag">#0C0D0F</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-dark-hairline bg-dark-surface-panel">
+                <div class="w-10 h-10 rounded-sm bg-dark-surface-panel border border-dark-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">engine-panel</div>
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-micro-tag">#14161A</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-dark-hairline bg-dark-surface-panel">
+                <div class="w-10 h-10 rounded-sm bg-dark-surface-raised border border-dark-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">engine-raised</div>
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-micro-tag">#1D2026</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-dark-hairline bg-dark-surface-panel">
+                <div class="w-10 h-10 rounded-sm bg-dark-primary border border-dark-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">chalk/primary</div>
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-micro-tag">#F4F3EE</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-dark-hairline bg-dark-surface-panel">
+                <div class="w-10 h-10 rounded-sm bg-dark-on-surface-muted border border-dark-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">chalk/muted</div>
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-micro-tag">#8B909A</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-gutter-md p-gutter-sm rounded-sm border border-dark-hairline bg-dark-surface-panel">
+                <div class="w-10 h-10 rounded-sm bg-dark-hairline border border-dark-hairline shrink-0"></div>
+                <div>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">engine-hairline</div>
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-micro-tag">#272B33</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Semantic Status Tokens -->
+        <div class="bg-light-surface-sheet border border-light-hairline rounded p-gutter-xl">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-light-hairline pb-gutter-md mb-gutter-lg">
+            <div>
+              <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block" data-design-text-token="mono-micro-tag">STRICTLY FUNCTIONAL · ICON + TEXT + COLOR</span>
+              <h3 class="font-heading text-heading-h3 text-light-on-surface" data-design-text-token="heading-h3">Semantic Status Tokens</h3>
+            </div>
+            <span class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Never color-only; UNKNOWN is strictly neutral.</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+            <div class="p-gutter-md rounded-sm border border-light-hairline bg-light-surface space-y-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                <span class="material-symbols-outlined text-body-base" aria-hidden="true">check_circle</span>
+                PASS · #0F764A
+              </span>
+              <div class="p-gutter-sm rounded-sm bg-dark-surface">
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                  <span class="material-symbols-outlined text-body-base" aria-hidden="true">check_circle</span>
+                  PASS · #34D399
+                </span>
+              </div>
+              <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Matched, strict mode active, verified metric.</p>
+            </div>
+
+            <div class="p-gutter-md rounded-sm border border-light-hairline bg-light-surface space-y-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-partial-fill text-light-status-partial font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                <span class="material-symbols-outlined text-body-base" aria-hidden="true">contrast</span>
+                PARTIAL · #B45309
+              </span>
+              <div class="p-gutter-sm rounded-sm bg-dark-surface">
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-partial-fill text-dark-status-partial font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                  <span class="material-symbols-outlined text-body-base" aria-hidden="true">contrast</span>
+                  PARTIAL · #FBBF24
+                </span>
+              </div>
+              <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">User approval required; assisted rewrite diff.</p>
+            </div>
+
+            <div class="p-gutter-md rounded-sm border border-light-hairline bg-light-surface space-y-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-unmet-fill text-light-status-unmet font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                <span class="material-symbols-outlined text-body-base" aria-hidden="true">cancel</span>
+                UNMET · #B91C1C
+              </span>
+              <div class="p-gutter-sm rounded-sm bg-dark-surface">
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-unmet-fill text-dark-status-unmet font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                  <span class="material-symbols-outlined text-body-base" aria-hidden="true">cancel</span>
+                  UNMET · #F87171
+                </span>
+              </div>
+              <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Validation fail, prompt injection blocked, rule broken.</p>
+            </div>
+
+            <div class="p-gutter-md rounded-sm border border-light-hairline bg-light-surface space-y-gutter-sm">
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-unknown-fill text-light-status-unknown font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                <span class="material-symbols-outlined text-body-base" aria-hidden="true">pending</span>
+                UNKNOWN · #52525B
+              </span>
+              <div class="p-gutter-sm rounded-sm bg-dark-surface">
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-unknown-fill text-dark-status-unknown font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                  <span class="material-symbols-outlined text-body-base" aria-hidden="true">pending</span>
+                  UNKNOWN · #9CA3AF
+                </span>
+              </div>
+              <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Insufficient evidence; neutral, never styled as an error.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · Text Styles Library -->
+    <section class="border-b border-light-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section-sm lg:py-section-md">
+        <div class="mb-gutter-xl">
+          <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">02 · 3-VOICE TYPOGRAPHY HIERARCHY</span>
+          <h2 class="font-display text-display-section-mobile lg:text-display-section text-light-on-surface" data-design-text-token="display-section">Text Styles Library</h2>
+        </div>
+
+        <div class="bg-light-surface-sheet border border-light-hairline rounded divide-y divide-light-hairline">
+          <div class="p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-baseline">
+            <div class="lg:col-span-4 font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">Display / Hero · Geist 600 · 64/68 · -0.035em</div>
+            <div class="lg:col-span-8 font-display text-display-hero-mobile lg:text-display-hero text-light-on-surface" data-design-text-token="display-hero">Proof, <em class="font-editorial text-editorial-accent-mobile lg:text-editorial-accent italic font-normal">not prose.</em></div>
+          </div>
+          <div class="p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-baseline">
+            <div class="lg:col-span-4 font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">Display / Section · Geist 500 · 44/48 · -0.03em</div>
+            <div class="lg:col-span-8 font-display text-display-section-mobile lg:text-display-section text-light-on-surface" data-design-text-token="display-section">Deterministic verification gates</div>
+          </div>
+          <div class="p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-baseline">
+            <div class="lg:col-span-4 font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">Heading / H2 · Geist 500 · 28/34 · -0.02em</div>
+            <div class="lg:col-span-8 font-heading text-heading-h2 text-light-on-surface" data-design-text-token="heading-h2">Benchmark coverage &amp; evidence audit</div>
+          </div>
+          <div class="p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-baseline">
+            <div class="lg:col-span-4 font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">Heading / H3 · Geist 600 · 18/24 · -0.01em</div>
+            <div class="lg:col-span-8 font-heading text-heading-h3 text-light-on-surface" data-design-text-token="heading-h3">Strict mode lock active</div>
+          </div>
+          <div class="p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-baseline">
+            <div class="lg:col-span-4 font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">Body / Large · Geist 400 · 18/28 · -0.005em</div>
+            <div class="lg:col-span-8 font-body text-body-large text-light-on-surface-secondary" data-design-text-token="body-large">Every claim in the compiled PDF maps 1:1 to an immutable fact_id in your ledger.</div>
+          </div>
+          <div class="p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-baseline">
+            <div class="lg:col-span-4 font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">Body / Base · Geist 400 · 15/24 · 0em</div>
+            <div class="lg:col-span-8 font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Standard UI copy, gate explanations, and requirement summaries.</div>
+          </div>
+          <div class="p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-baseline">
+            <div class="lg:col-span-4 font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">Mono / Terminal · Geist Mono 400 · 13/22 · tnum</div>
+            <div class="lg:col-span-8 font-mono text-mono-terminal tabular-nums text-light-on-surface" data-design-text-token="mono-terminal">$ fit-cv apply job.txt --strict --score 76/100</div>
+          </div>
+          <div class="p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-baseline">
+            <div class="lg:col-span-4 font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">Mono / Micro Tag · Geist Mono 500 · 11/14 · +0.06em</div>
+            <div class="lg:col-span-8 font-mono text-mono-micro-tag uppercase tabular-nums text-light-on-surface" data-design-text-token="mono-micro-tag">FACT_001 · E003 · MATCHED · EXIT 0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · Core Interactive Primitives & 04 · Evidence Micro-Components -->
+    <section class="border-b border-light-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section-sm lg:py-section-md">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+          <!-- 03 Core Interactive Primitives -->
+          <div>
+            <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">03 · INTERACTIVE PRIMITIVES</span>
+            <h2 class="font-heading text-heading-h2 text-light-on-surface mb-gutter-lg" data-design-text-token="heading-h2">Buttons, CLI Pill &amp; Mode Toggle</h2>
+
+            <div class="bg-light-surface-sheet border border-light-hairline rounded p-gutter-xl space-y-gutter-xl">
+              <!-- Primary CTAs -->
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">PRIMARY CTA (LIGHT &amp; DARK)</span>
+                <div class="flex flex-wrap items-center gap-gutter-md">
+                  <!-- COMPONENT: button-primary -->
+                  <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-light-primary text-light-on-primary border border-light-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary active:translate-y-px transition-all duration-state-change ease-state-change">
+                    <span class="font-body text-body-base font-medium" data-design-text-token="body-base">Compile Resume</span>
+                  </button>
+
+                  <div class="bg-dark-surface p-gutter-sm rounded-sm border border-dark-hairline">
+                    <!-- COMPONENT: button-primary-dark -->
+                    <button data-component-id="button-primary-dark" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-dark-primary text-dark-on-primary border border-dark-primary hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary active:translate-y-px transition-all duration-state-change ease-state-change">
+                      <span class="font-body text-body-base font-medium" data-design-text-token="body-base">Approve Diff</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CLI Install Pill -->
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">CLI INSTALL PILL (CLICK TO COPY)</span>
+                <div class="flex flex-wrap items-center gap-gutter-md">
+                  <!-- COMPONENT: button-cli-pill -->
+                  <button id="cli-copy-btn" data-component-id="button-cli-pill" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-sm bg-light-surface text-light-on-surface border border-light-hairline hover:border-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+                    <span class="font-mono text-mono-terminal text-light-on-surface-secondary" aria-hidden="true" data-design-text-token="mono-terminal">$</span>
+                    <span class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">uv tool install fit-cv</span>
+                    <span id="cli-copy-status" class="inline-flex items-center gap-gutter-xs font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">
+                      <span class="material-symbols-outlined text-body-base" aria-hidden="true">content_copy</span>
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mode Toggle Segmented Control -->
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">MODE TOGGLE SEGMENTED CONTROL</span>
+                <!-- COMPONENT: button-mode-toggle -->
+                <div id="mode-toggle" data-component-id="button-mode-toggle" data-component-type="button" data-component-variant="segmented" role="group" aria-label="Compiler mode" class="inline-flex items-center p-gutter-xs rounded-sm bg-light-surface-muted border border-light-hairline gap-gutter-xs">
+                  <button type="button" data-mode="strict" aria-pressed="true" class="mode-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-light-surface-sheet text-light-on-surface border border-light-hairline transition-colors duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-body-base text-light-status-pass" aria-hidden="true">lock</span>
+                    <span class="font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">Strict · Default</span>
+                  </button>
+                  <button type="button" data-mode="assisted" aria-pressed="false" class="mode-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm text-light-on-surface-secondary hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">Assisted · Opt-in</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 04 Evidence & Verification Micro-Components -->
+          <div>
+            <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">04 · MICRO-COMPONENTS</span>
+            <h2 class="font-heading text-heading-h2 text-light-on-surface mb-gutter-lg" data-design-text-token="heading-h2">Evidence Chips, Rule Pills &amp; Status</h2>
+
+            <div class="bg-light-surface-sheet border border-light-hairline rounded p-gutter-xl space-y-gutter-xl">
+              <!-- Evidence Chips -->
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">EVIDENCE CHIP (DEFAULT · HOVER · LINKED)</span>
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <!-- COMPONENT: badge-evidence-default -->
+                  <span data-component-id="badge-evidence-default" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-muted text-light-on-surface border border-light-hairline">
+                    <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">#</span>
+                    <span class="font-mono text-mono-micro-tag" data-design-text-token="mono-micro-tag">fact_001</span>
+                  </span>
+                  <!-- COMPONENT: badge-evidence-hover -->
+                  <span data-component-id="badge-evidence-hover" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet text-light-on-surface border border-light-primary">
+                    <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">#</span>
+                    <span class="font-mono text-mono-micro-tag" data-design-text-token="mono-micro-tag">fact_001</span>
+                  </span>
+                  <!-- COMPONENT: badge-evidence-linked -->
+                  <span data-component-id="badge-evidence-linked" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary border border-light-primary">
+                    <span class="font-mono text-mono-micro-tag opacity-75" data-design-text-token="mono-micro-tag">#</span>
+                    <span class="font-mono text-mono-micro-tag" data-design-text-token="mono-micro-tag">fact_001</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Rule Pill -->
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">RULE PILL</span>
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <!-- COMPONENT: badge-rule-pill -->
+                  <span data-component-id="badge-rule-pill" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass border border-light-status-pass">
+                    <span class="material-symbols-outlined text-body-base" aria-hidden="true">check_circle</span>
+                    <span class="font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">E003 · Metrics Match</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- 4 Requirement Status Badges -->
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">4 REQUIREMENT STATUS BADGES</span>
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <!-- COMPONENT: badge-status-matched -->
+                  <span data-component-id="badge-status-matched" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass">
+                    <span class="material-symbols-outlined text-body-base" aria-hidden="true">check_circle</span>
+                    <span class="font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">MATCHED</span>
+                  </span>
+                  <!-- COMPONENT: badge-status-partial -->
+                  <span data-component-id="badge-status-partial" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-partial-fill text-light-status-partial">
+                    <span class="material-symbols-outlined text-body-base" aria-hidden="true">contrast</span>
+                    <span class="font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">PARTIAL</span>
+                  </span>
+                  <!-- COMPONENT: badge-status-unknown -->
+                  <span data-component-id="badge-status-unknown" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-unknown-fill text-light-status-unknown">
+                    <span class="material-symbols-outlined text-body-base" aria-hidden="true">pending</span>
+                    <span class="font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">UNKNOWN</span>
+                  </span>
+                  <!-- COMPONENT: badge-status-unmet -->
+                  <span data-component-id="badge-status-unmet" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-unmet-fill text-light-status-unmet">
+                    <span class="material-symbols-outlined text-body-base" aria-hidden="true">cancel</span>
+                    <span class="font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">UNMET</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Master Container Shells & Physical A4 Sheet -->
+    <section>
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section-sm lg:py-section-md">
+        <div class="mb-gutter-xl">
+          <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">05 · MASTER CONTAINER SHELLS</span>
+          <h2 class="font-display text-display-section-mobile lg:text-display-section text-light-on-surface" data-design-text-token="display-section">Editorial Card, Terminal Frame &amp; A4 Sheet</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <!-- Left column: Editorial Card + Terminal Frame -->
+          <div class="lg:col-span-7 space-y-gutter-xl">
+            <!-- COMPONENT: card-editorial-paper -->
+            <article data-component-id="card-editorial-paper" data-component-type="card" data-component-variant="outlined" class="relative bg-light-surface-sheet border border-light-hairline rounded p-gutter-xl">
+              <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -top-1 -left-1"></span>
+              <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -top-1 -right-1"></span>
+              <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -bottom-1 -left-1"></span>
+              <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute -bottom-1 -right-1"></span>
+
+              <header class="mb-gutter-md flex items-center justify-between border-b border-light-hairline pb-gutter-md">
+                <div>
+                  <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">EDITORIAL CARD · PAPER SHELL</span>
+                  <h3 class="font-heading text-heading-h3 text-light-on-surface" data-design-text-token="heading-h3">Distributed Cache Migration</h3>
+                </div>
+                <span class="font-mono text-mono-micro-tag px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-muted text-light-on-surface border border-light-hairline" data-design-text-token="mono-micro-tag"># fact_001</span>
+              </header>
+              <p class="font-body text-body-base text-light-on-surface-secondary text-pretty" data-design-text-token="body-base">
+                Reduced p99 read latency from 142ms to 19ms across 14 regional clusters by replacing synchronous polling with a write-through Redis topology. Verified against production telemetry logs.
+              </p>
+            </article>
+
+            <!-- COMPONENT: card-terminal-frame -->
+            <article data-component-id="card-terminal-frame" data-component-type="card" data-component-variant="filled" class="bg-dark-surface-panel text-dark-on-surface border border-dark-hairline rounded overflow-hidden">
+              <header class="flex flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-sm bg-dark-surface-raised border-b border-dark-hairline">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-body-base text-dark-on-surface-muted" aria-hidden="true">terminal</span>
+                  <span class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">fit-cv apply job.txt</span>
+                </div>
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface text-dark-on-surface-muted border border-dark-hairline font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                    <span class="material-symbols-outlined text-body-base text-dark-status-pass" aria-hidden="true">lock</span>
+                    STRICT
+                  </span>
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass font-mono text-mono-micro-tag uppercase tabular-nums" data-design-text-token="mono-micro-tag">
+                    EXIT 0
+                  </span>
+                </div>
+              </header>
+              <div class="p-gutter-lg font-mono text-mono-terminal tabular-nums space-y-gutter-xs">
+                <div class="text-dark-on-surface-muted" data-design-text-token="mono-terminal">$ fit-cv apply job.txt --strict --out resume.pdf</div>
+                <div class="text-dark-on-surface" data-design-text-token="mono-terminal">  Loaded 24 verified facts · coverage 76/100</div>
+                <div class="text-dark-status-unmet bg-dark-status-unmet-fill px-gutter-sm py-gutter-xs rounded-sm" data-design-text-token="mono-terminal">- &#34;Architected global multi-region mesh&#34; [REJECTED: unverified claim]</div>
+                <div class="text-dark-status-pass bg-dark-status-pass-fill px-gutter-sm py-gutter-xs rounded-sm" data-design-text-token="mono-terminal">+ &#34;Reduced p99 read latency from 142ms to 19ms&#34; [# fact_001 · E003 PASS]</div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Right column: Physical A4 Typst Artifact (exclusive shadow) -->
+          <div class="lg:col-span-5">
+            <div class="mb-gutter-sm flex items-center justify-between">
+              <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">PHYSICAL A4 TYPST ARTIFACT · EXCLUSIVE SHADOW</span>
+              <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">2px RADIUS</span>
+            </div>
+            <article class="bg-light-surface-sheet rounded-xs p-gutter-xl a4-sheet-elevation border border-light-hairline">
+              <div class="border-b border-light-hairline pb-gutter-md mb-gutter-md flex items-baseline justify-between">
+                <div>
+                  <h3 class="font-heading text-heading-h2 text-light-on-surface" data-design-text-token="heading-h2">Elena Vance</h3>
+                  <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Principal Systems Engineer · Zurich, CH</p>
+                </div>
+                <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">SHA-256 · 8F3A</span>
+              </div>
+              <div class="space-y-gutter-md">
+                <div>
+                  <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">SELECTED EVIDENCE</span>
+                  <div class="flex items-baseline justify-between mb-gutter-xs">
+                    <span class="font-heading text-heading-h3 text-light-on-surface" data-design-text-token="heading-h3">Helvetia Cloud Systems</span>
+                    <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">2021–2025</span>
+                  </div>
+                  <p class="font-body text-body-base text-light-on-surface-secondary mb-gutter-xs" data-design-text-token="body-base">
+                    Reduced p99 read latency from 142ms to 19ms across 14 regional clusters via write-through Redis topology.
+                  </p>
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-muted text-light-on-surface-secondary font-mono text-mono-micro-tag" data-design-text-token="mono-micro-tag">
+                    # fact_001 · E003 PASS
+                  </span>
+                </div>
+                <div class="border-t border-light-hairline pt-gutter-md flex items-center justify-between">
+                  <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">COMPILED BY FIT-CV 1.4</span>
+                  <span class="font-mono text-mono-micro-tag text-light-status-pass tabular-nums" data-design-text-token="mono-micro-tag">100% TRACED</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var copyBtn = document.getElementById('cli-copy-btn');
+      var copyStatus = document.getElementById('cli-copy-status');
+      if (copyBtn && copyStatus) {
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('uv tool install fit-cv').catch(function () {});
+          }
+          copyBtn.classList.remove('bg-light-surface', 'text-light-on-surface', 'border-light-hairline');
+          copyBtn.classList.add('bg-light-status-pass-fill', 'text-light-status-pass', 'border-light-status-pass');
+          copyStatus.innerHTML = '<span class="material-symbols-outlined text-body-base" aria-hidden="true">check</span>Copied';
+          copyStatus.classList.remove('text-light-on-surface-secondary');
+          copyStatus.classList.add('text-light-status-pass');
+        });
+      }
+
+      var modeButtons = document.querySelectorAll('.mode-btn');
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          modeButtons.forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+            b.classList.remove('bg-light-surface-sheet', 'text-light-on-surface', 'border', 'border-light-hairline');
+            b.classList.add('text-light-on-surface-secondary');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.remove('text-light-on-surface-secondary');
+          btn.classList.add('bg-light-surface-sheet', 'text-light-on-surface', 'border', 'border-light-hairline');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

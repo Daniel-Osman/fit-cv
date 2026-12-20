@@ -1,8 +1,8 @@
-"""Tests for the README and terminal demo contract (M5-3; tasks/todo.md M5-3).
+"""Tests for the README and terminal demo contract (M5-3).
 
 Frozen facts only, read as plain text (no new dependency). README.md at the repo
 root names the five CLI commands, strict default, assisted labelling wording,
-the six run artifacts and "ATS readiness" (spec.md FR-09 / FR-10);
+the six run artifacts and "ATS readiness" (spec FR-09 / FR-10);
 docs/demo.md records the offline `fit-cv eval` table. Both files must be free of
 the frozen list of guaranteed-ATS-compatibility claims.
 """

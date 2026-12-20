@@ -1,4 +1,4 @@
-"""Tests for the GitHub Actions CI contract (M5-2; spec 08; tasks/todo.md M5-2).
+"""Tests for the GitHub Actions CI contract (M5-2; spec 08).
 
 The workflow is locked as plain text: no YAML dependency is added. Contract:
 .github/workflows/ci.yml runs the offline suite on ubuntu-latest and

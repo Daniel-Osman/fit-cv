@@ -1,7 +1,6 @@
 """Black-box tests for fit-cv score (M2-5; contract spec 04 + spec 08).
 
-Contract: docs/specs/04-matching-scoring.md, docs/specs/08-pipeline-cli-config-reporting.md,
-tasks/todo.md M2-5. Public API under test (black-box):
+Contract: M2-5. Public API under test (black-box):
     fit_cv.cli.app invoked through typer.testing.CliRunner with the module-level
     extraction seam ``fit_cv.cli.extract_job_requirements`` monkeypatched (no
     network, no live model).

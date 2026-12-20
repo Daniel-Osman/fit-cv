@@ -48,7 +48,7 @@ from fit_cv.models import (
     validate_source_quotes,
 )
 
-# Frozen spec.md §9.2 extraction prompt, verbatim (lines 750-765 incl. the
+# Frozen spec §9.2 extraction prompt, verbatim (lines 750-765 incl. the
 # authority line). Versioned by the frozen spec: changing this is a spec
 # change, not a code tweak.
 EXTRACTION_INSTRUCTIONS = (
@@ -204,7 +204,7 @@ def extract_job_requirements(
 # evidence ids + texts (plus generic correction wording) — no profile
 # identity, no unselected facts, no job text.
 
-# Frozen spec.md §9.3 rewriting prompt, verbatim (lines 769-787). Versioned
+# Frozen spec §9.3 rewriting prompt, verbatim (lines 769-787). Versioned
 # by the frozen spec: changing this is a spec change, not a code tweak.
 REWRITE_INSTRUCTIONS = (
     "You are an evidence-grounded resume rewriting component.\n"

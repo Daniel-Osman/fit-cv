@@ -1,6 +1,6 @@
 """Tests for fit-cv profile schema + loader (M1-3; T01, T02, T03).
 
-Contract: docs/specs/01-profile-loader.md, frozen spec.md §6.1/§6.2.
+Contract: frozen spec §6.1/§6.2.
 Public API under test:
     fit_cv.models.CareerProfile, fit_cv.models.EvidenceFact
     fit_cv.profile.load_profile(path) -> CareerProfile

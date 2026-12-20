@@ -1,4 +1,4 @@
-"""Career-profile loader (contract docs/specs/01-profile-loader.md).
+"""Career-profile loader.
 
 Reads a YAML profile with the safe parser, validates it against the strict
 CareerProfile model, and raises ProfileError (a ValueError) naming the

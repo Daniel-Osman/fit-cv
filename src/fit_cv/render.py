@@ -1,5 +1,4 @@
-"""fit-cv rendering (M1-5 + M4-1; contract
-docs/specs/07-rendering-pdf-verification.md, FR-08).
+"""fit-cv rendering (M1-5 + M4-1; FR-08).
 
 `build_resume_data(profile, tailored)` turns a profile plus an audited
 `TailoredCV` into deterministic, JSON-serialisable structured data for

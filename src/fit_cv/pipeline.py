@@ -1,8 +1,8 @@
-"""Strict assembly (FR-05; contract docs/specs/05-strict-assembly-verification.md).
+"""Strict assembly (FR-05).
 
 Deterministic and read-only: select profile facts referenced by matched or
 partial requirement matches, rebuild each claim's text directly from its
-source fact (``modified=False``, spec.md §6.4), and order claims by the M2-4
+source fact (``modified=False``, spec §6.4), and order claims by the M2-4
 evidence ranking. The summary is omitted entirely (adopted Q-03: empty,
 never constructed) and no generated career claims are created. Verification
 (E001–E012) is M3-2's engine, not this module.
@@ -218,7 +218,7 @@ def assemble_assisted(
     )
 
 
-# --- Strict pipeline path (M3-4; spec.md §10 stage order) --------------------
+# --- Strict pipeline path (M3-4; spec §10 stage order) --------------------
 
 
 class PipelineAuditError(ValueError):
@@ -243,7 +243,7 @@ def run_pipeline_strict(
 ) -> tuple[TailoredCV, AuditResult]:
     """Run the strict pipeline end to end (internal; no rendering/artifacts).
 
-    Stage order (spec.md §10): ingest → extract → match → strict assemble →
+    Stage order (spec §10): ingest → extract → match → strict assemble →
     verify. Error mapping (spec 08; CLI wiring is M4): ``IngestError``
     propagates unchanged (exit 3), ``AiError`` from extraction propagates
     (exit 4), ``BudgetError`` propagates (exit 7, checked before any
@@ -364,7 +364,7 @@ def run_apply(
 ) -> ApplyResult:
     """Run the full apply pipeline and publish one isolated run directory.
 
-    Stage order (spec.md §10): ingest → extract → match → strict/assisted
+    Stage order (spec §10): ingest → extract → match → strict/assisted
     assembly → final job-context audit → render to temp → FR-09 verify
     (inside rendering) → publish the six FR-10 artifacts into
     ``<output>/<slug>-<hash8>/``. Any failure publishes nothing: staging

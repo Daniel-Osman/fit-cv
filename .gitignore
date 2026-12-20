@@ -1,6 +1,6 @@
 # Python
 __pycache__/
-spikes/out.pdf
+out.pdf
 *.py[cod]
 .venv/
 dist/
@@ -11,7 +11,7 @@ build/
 .ruff_cache/
 .pytest_cache/
 
-# Private profile and generated output (spec.md 11)
+# Private profile and generated output (spec 11)
 data/
 output/
 

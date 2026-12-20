@@ -1,7 +1,7 @@
 """Tests for fit-cv assisted rewriting + approval (M3-3).
 
-Contract: docs/specs/06-assisted-rewriting-approval.md, frozen spec.md
-§9.3 (rewriting prompt), FR-05 assisted half, FR-07; tasks/todo.md M3-3.
+Contract: frozen spec
+§9.3 (rewriting prompt), FR-05 assisted half, FR-07; M3-3.
 Public API under test:
     fit_cv.llm.rewrite_claims(facts, *, model=None, settings=None,
         budget=None, feedback=None) -> list[TailoredClaim]
@@ -586,7 +586,7 @@ def test_rewrite_instructions_match_frozen_spec_9_3_verbatim():
 
     assert isinstance(REWRITE_INSTRUCTIONS, str)
     assert " ".join(REWRITE_INSTRUCTIONS.split()) == " ".join(expected.split()), (
-        "REWRITE_INSTRUCTIONS must be the verbatim frozen spec.md §9.3 prompt"
+        "REWRITE_INSTRUCTIONS must be the verbatim frozen spec §9.3 prompt"
     )
 
 
@@ -672,7 +672,7 @@ def test_rewrite_claims_provider_failure_raises_ai_error_with_no_corrective():
 
 
 # ---------------------------------------------------------------------------
-# M3-4 strict pipeline (tests/todo.md M3-4; spec 08 stage order, exit 3/4/5/7)
+# M3-4 strict pipeline (M3-4; spec 08 stage order, exit 3/4/5/7)
 # ---------------------------------------------------------------------------
 
 _STRICT_JOB_TEXT = (
@@ -937,7 +937,7 @@ def test_run_pipeline_strict_quote_gate_exhausts_corrective_and_raises_ai_error(
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2 fix: E004 invented-employer hole (assemble_assisted)
-# Contract: frozen spec.md:489 (no new employers), :502 (E004); spec 06
+# Contract: frozen spec:489 (no new employers), :502 (E004); spec 06
 # deterministic validation before review.
 # ---------------------------------------------------------------------------
 
@@ -1027,7 +1027,7 @@ def test_assemble_assisted_persistent_invented_employer_falls_back_to_strict():
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2b fix: case-independent E004 invented employer
-# (assemble_assisted twins). Contract: frozen spec.md:489, :502; spec 06
+# (assemble_assisted twins). Contract: frozen spec:489,:502; spec 06
 # deterministic validation before review.
 # ---------------------------------------------------------------------------
 
@@ -1118,7 +1118,7 @@ def test_assemble_assisted_lowercase_invented_employer_triggers_corrective_then_
 # ---------------------------------------------------------------------------
 # M3 milestone round-2c fix: E004 employment-verb context (direct-object
 # "joined"/"joining" + employer, assemble_assisted twins). Contract: frozen
-# spec.md:489 (no new employers), :502 (E004); spec 06 deterministic
+# spec:489 (no new employers), :502 (E004); spec 06 deterministic
 # validation before review.
 # ---------------------------------------------------------------------------
 
@@ -1207,7 +1207,7 @@ def test_assemble_assisted_joined_invented_employer_triggers_corrective_then_fai
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2d fix: E004 unified employer-context span rule
-# (assemble_assisted twins). Contract: frozen spec.md:489 (no new employers),
+# (assemble_assisted twins). Contract: frozen spec:489 (no new employers),
 # :502 (E004); spec 06 deterministic validation before review.
 # ---------------------------------------------------------------------------
 
@@ -1297,7 +1297,7 @@ def test_assemble_assisted_firm_joined_invented_triggers_corrective_then_faithfu
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2e fix: E004 full-sentence employer-context span
-# (assemble_assisted twins). Contract: frozen spec.md:489 (no new employers),
+# (assemble_assisted twins). Contract: frozen spec:489 (no new employers),
 # :502 (E004); spec 06 deterministic validation before review.
 # ---------------------------------------------------------------------------
 
@@ -1383,7 +1383,7 @@ def test_assemble_assisted_employer_after_numeric_triggers_corrective_then_faith
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2f fix: E004 universal token scan (assemble_assisted
-# twins). Contract: frozen spec.md:489 (no new employers), :502 (E004);
+# twins). Contract: frozen spec:489 (no new employers), :502 (E004);
 # spec 06 deterministic validation before review.
 # ---------------------------------------------------------------------------
 
@@ -1469,7 +1469,7 @@ def test_assemble_assisted_second_sentence_invented_triggers_corrective_then_fai
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2g fix: E004 responsibility verbs de-skipped from
-# CLAIM_VERBS (assemble_assisted twins). Contract: frozen spec.md:489
+# CLAIM_VERBS (assemble_assisted twins). Contract: frozen spec:489
 # (no new employers), :502 (E004); spec 06 deterministic validation before
 # review.
 # ---------------------------------------------------------------------------
@@ -1550,7 +1550,7 @@ def test_assemble_assisted_managed_responsibility_triggers_corrective_then_faith
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2h fix: E004 CLAIM_VERBS emptied (assemble_assisted
-# twins). Contract: frozen spec.md:489 (no new employers), :502 (E004);
+# twins). Contract: frozen spec:489 (no new employers), :502 (E004);
 # spec 06 deterministic validation before review.
 # ---------------------------------------------------------------------------
 
@@ -1634,7 +1634,7 @@ def test_assemble_assisted_shipped_action_triggers_corrective_then_faithful():
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2i fix: E004 pure token containment (assemble_assisted
-# twins). Contract: frozen spec.md:489 (no new employers), :502 (E004);
+# twins). Contract: frozen spec:489 (no new employers), :502 (E004);
 # spec 06 deterministic validation before review.
 # ---------------------------------------------------------------------------
 
@@ -1716,7 +1716,7 @@ def test_assemble_assisted_without_negation_triggers_corrective_then_faithful():
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2j fix: E004 identity-or-reject for modified claims
-# (assemble_assisted twins). Contract: frozen spec.md:489 (no new employers),
+# (assemble_assisted twins). Contract: frozen spec:489 (no new employers),
 # :502 (E004); spec 06 deterministic validation before review. Modified
 # claim tokens must EQUAL evidence fact tokens; deletions rejected too.
 # ---------------------------------------------------------------------------
@@ -1802,7 +1802,7 @@ def test_assemble_assisted_never_deletion_triggers_corrective_then_faithful():
 
 # ---------------------------------------------------------------------------
 # M3 milestone round-2k fix: E004 raw-verbatim identity for modified claims
-# (assemble_assisted twins, Daniel waiver #10). Contract: frozen spec.md:489,
+# (assemble_assisted twins, Daniel waiver #10). Contract: frozen spec:489,
 # :999; spec 06 deterministic validation before review. Modified claim text
 # must equal evidence fact text verbatim after outer-whitespace strip;
 # token-equal sign flips must fail E004.
@@ -1882,7 +1882,7 @@ def test_assemble_assisted_sign_flip_triggers_corrective_then_faithful():
 
 
 # ---------------------------------------------------------------------------
-# M4-3 run_apply + verify_run_dir (spec 08; RunReport spec.md §6.2; FR-10)
+# M4-3 run_apply + verify_run_dir (spec 08; RunReport spec §6.2; FR-10)
 # ---------------------------------------------------------------------------
 
 

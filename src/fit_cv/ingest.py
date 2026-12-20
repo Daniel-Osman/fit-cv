@@ -1,16 +1,16 @@
-"""Job-description ingestion (contract docs/specs/02-ingestion.md; FR-02/T05).
+"""Job-description ingestion (contract; FR-02/T05).
 
-Three sources (spec.md §7 FR-02): a URL, a local file, or stdin (``"-"``).
+Three sources (spec §7 FR-02): a URL, a local file, or stdin (``"-"``).
 All sources read raw bytes, hash them (SHA-256, lowercase hex) before any
 cleaning, decode UTF-8 strictly, clean HTML to text when the input is HTML
 (file suffix, or for URLs an HTML content type / ``.html``/``.htm`` final
 URL path), pass plain text and Markdown through unchanged, then truncate
-the cleaned text to 30,000 characters (spec.md §9.4; deterministic
+the cleaned text to 30,000 characters (spec §9.4; deterministic
 truncation is the recorded mechanics at this boundary). Ingestion produces
 text only — no interpretation happens here. Exit-code mapping (3) lands
 with CLI wiring in M2-5; this module raises the typed error only.
 
-URL ingestion (M2-1b; closed policy in docs/gate/decisions.md, spec.md
+URL ingestion (M2-1b; closed policy in spec
 §7 FR-02 / §11): HTTP/HTTPS only; no userinfo in the URL; the host is
 DNS-resolved (module-level ``_resolve_host`` seam) and every resolved
 address must be a global (public) IP — IPv4-mapped IPv6 addresses are

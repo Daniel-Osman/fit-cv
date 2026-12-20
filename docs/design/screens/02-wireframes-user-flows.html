@@ -1,0 +1,652 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>02 · Wireframes &amp; User Flows — fit-cv</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#141413',
+        'light-on-primary': '#F6F4EF',
+        'light-surface': '#F6F4EF',
+        'light-on-surface': '#141413',
+        'light-surface-sheet': '#FFFFFF',
+        'light-surface-muted': '#ECE9E0',
+        'light-on-surface-secondary': '#57554E',
+        'light-hairline': '#DBD7CD',
+        'light-status-pass': '#0F764A',
+        'light-status-pass-fill': '#E7F5EE',
+        'light-status-partial': '#B45309',
+        'light-status-partial-fill': '#FEF3C7',
+        'light-status-unmet': '#B91C1C',
+        'light-status-unmet-fill': '#FEE2E2',
+        'light-status-unknown': '#52525B',
+        'light-status-unknown-fill': '#F4F4F5',
+        'dark-primary': '#F4F3EE',
+        'dark-on-primary': '#0C0D0F',
+        'dark-surface': '#0C0D0F',
+        'dark-on-surface': '#F4F3EE',
+        'dark-surface-panel': '#14161A',
+        'dark-surface-raised': '#1D2026',
+        'dark-on-surface-muted': '#8B909A',
+        'dark-hairline': '#272B33',
+        'dark-status-pass': '#34D399',
+        'dark-status-pass-fill': '#0D2920',
+        'dark-status-partial': '#FBBF24',
+        'dark-status-partial-fill': '#2C210B',
+        'dark-status-unmet': '#F87171',
+        'dark-status-unmet-fill': '#2E1214',
+        'dark-status-unknown': '#9CA3AF',
+        'dark-status-unknown-fill': '#1F2228',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '64px',
+        'section-md': '120px',
+        'section-lg': '160px',
+        'page-margin': '96px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'heading': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['64px', { lineHeight: '68px', letterSpacing: '-2.24px', fontWeight: '600' }],
+        'display-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.96px', fontWeight: '600' }],
+        'display-section': ['44px', { lineHeight: '48px', letterSpacing: '-1.32px', fontWeight: '500' }],
+        'display-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'editorial-accent': ['64px', { lineHeight: '68px', letterSpacing: '-1.6px', fontWeight: '400' }],
+        'editorial-accent-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-h2': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'heading-h3': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '600' }],
+        'body-large': ['18px', { lineHeight: '28px', letterSpacing: '-0.09px', fontWeight: '400' }],
+        'body-base': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-terminal': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-micro-tag': ['11px', { lineHeight: '14px', letterSpacing: '0.66px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .crosshair-mark {
+      width: 7px;
+      height: 7px;
+      position: relative;
+      display: inline-block;
+    }
+    .crosshair-mark::before,
+    .crosshair-mark::after {
+      content: "";
+      position: absolute;
+      background-color: currentColor;
+    }
+    .crosshair-mark::before {
+      top: 3px;
+      left: 0;
+      width: 7px;
+      height: 1px;
+    }
+    .crosshair-mark::after {
+      left: 3px;
+      top: 0;
+      width: 1px;
+      height: 7px;
+    }
+    .a4-aspect {
+      aspect-ratio: 1 / 1.414;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Top Blueprint Header -->
+  <header class="border-b border-light-hairline bg-light-surface">
+    <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <span class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">fit-cv</span>
+        <span class="text-light-hairline" aria-hidden="true">/</span>
+        <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">02 · WIREFRAMES &amp; USER FLOWS</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-muted text-light-on-surface-secondary border border-light-hairline font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+          MILESTONE 2 · IA &amp; BLUEPRINT
+        </span>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet text-light-on-surface border border-light-hairline font-mono text-mono-micro-tag uppercase tabular-nums" data-design-text-token="mono-micro-tag">
+          1440PX · 12 COL · 9 ACTS
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Deliverable 1, 3 & 4: Architecture Overview (Site Map, Scroll-Rhythm Map, Interactive State Map) -->
+    <section class="border-b border-light-hairline">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section-sm">
+        <div class="mb-gutter-xl">
+          <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">DELIVERABLES 01 · 03 · 04</span>
+          <h1 class="font-display text-display-section-mobile lg:text-display-section text-light-on-surface mb-gutter-sm" data-design-text-token="display-section">Site Map, Scroll Rhythm &amp; State Flows</h1>
+          <p class="font-body text-body-large text-light-on-surface-secondary max-w-prose text-pretty" data-design-text-token="body-large">
+            Information architecture built around one flagship narrative alternating between Archival Paper and Obsidian Engine, backed by two technical reference routes.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- 1. Site Map Diagram (5-col) -->
+          <div class="lg:col-span-5 bg-light-surface-sheet border border-light-hairline rounded p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div>
+              <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">01 · SITE MAP TOPOLOGY</span>
+              <h2 class="font-heading text-heading-h3 text-light-on-surface mb-gutter-md" data-design-text-token="heading-h3">3-Route Focused Architecture</h2>
+
+              <div class="space-y-gutter-md">
+                <!-- Root Node -->
+                <div class="p-gutter-md rounded-sm border border-light-primary bg-light-surface flex items-center justify-between gap-gutter-sm">
+                  <div>
+                    <div class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">/ · Flagship Experience</div>
+                    <div class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">9-Act storytelling, demo, X-ray &amp; benchmarks</div>
+                  </div>
+                  <span class="font-mono text-mono-micro-tag px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary uppercase tabular-nums" data-design-text-token="mono-micro-tag">90% FOCUS</span>
+                </div>
+
+                <!-- Child Routes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pl-gutter-md border-l border-light-hairline">
+                  <div class="p-gutter-md rounded-sm border border-light-hairline bg-light-surface">
+                    <div class="font-mono text-mono-terminal text-light-on-surface mb-gutter-xs" data-design-text-token="mono-terminal">/architecture</div>
+                    <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">AI vs. Deterministic boundary, E001–E012, threat model</p>
+                  </div>
+                  <div class="p-gutter-md rounded-sm border border-light-hairline bg-light-surface">
+                    <div class="font-mono text-mono-terminal text-light-on-surface mb-gutter-xs" data-design-text-token="mono-terminal">/docs</div>
+                    <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">CLI handbook, flags, schema, exit codes 0–7</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-gutter-md border-t border-light-hairline flex items-center justify-between font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase" data-design-text-token="mono-micro-tag">
+              <span>SHARED CHROME: 64PX HEADER + FOOTER</span>
+              <span>NO MARKETING BLOAT</span>
+            </div>
+          </div>
+
+          <!-- 3. Scroll-Rhythm Map (7-col) -->
+          <div class="lg:col-span-7 bg-light-surface-sheet border border-light-hairline rounded p-gutter-xl flex flex-col justify-between gap-gutter-md">
+            <div>
+              <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">03 · SCROLL-RHYTHM MAP</span>
+              <h2 class="font-heading text-heading-h3 text-light-on-surface mb-gutter-md" data-design-text-token="heading-h3">Alternating Paper &amp; Engine Cadence (Tension &amp; Release)</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline">
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">[01] PAPER · LIGHT</div>
+                  <div class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Hero Stage</div>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline">
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">[02] PAPER · LIGHT</div>
+                  <div class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Manifesto Strip</div>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-dark-surface border border-dark-hairline text-dark-on-surface">
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted uppercase tabular-nums" data-design-text-token="mono-micro-tag">[03] ENGINE · DARK</div>
+                  <div class="font-body text-body-base text-dark-on-surface" data-design-text-token="body-base">Interactive Studio</div>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline">
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">[04] PAPER · LIGHT</div>
+                  <div class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Artifact X-Ray</div>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-dark-surface border border-dark-hairline text-dark-on-surface">
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted uppercase tabular-nums" data-design-text-token="mono-micro-tag">[05] ENGINE · DARK</div>
+                  <div class="font-body text-body-base text-dark-on-surface" data-design-text-token="body-base">Deterministic Fortress</div>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline">
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">[06] PAPER · LIGHT</div>
+                  <div class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Live Benchmarks</div>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-dark-surface border border-dark-hairline text-dark-on-surface">
+                  <div class="font-mono text-mono-micro-tag text-dark-on-surface-muted uppercase tabular-nums" data-design-text-token="mono-micro-tag">[07] ENGINE · DARK</div>
+                  <div class="font-body text-body-base text-dark-on-surface" data-design-text-token="body-base">CLI Workflow</div>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline">
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase tabular-nums" data-design-text-token="mono-micro-tag">[08] PAPER · LIGHT</div>
+                  <div class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Local-First Trust</div>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-primary border border-light-primary text-light-on-primary">
+                  <div class="font-mono text-mono-micro-tag opacity-75 uppercase tabular-nums" data-design-text-token="mono-micro-tag">[09] PAPER → INK</div>
+                  <div class="font-body text-body-base" data-design-text-token="body-base">Closing &amp; Footer</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Interactive State Map -->
+            <div class="pt-gutter-md border-t border-light-hairline">
+              <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">04 · INTERACTIVE STATE MAP (QUICK FLOW ARROWS)</span>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm font-mono text-mono-terminal text-light-on-surface-secondary">
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline flex items-center gap-gutter-xs">
+                  <span class="text-light-on-surface">Fixture: Injection</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="text-light-status-unmet">E001/E009 FAIL</span>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline flex items-center gap-gutter-xs">
+                  <span class="text-light-on-surface">Strict ↔ Assisted</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="text-light-status-partial">Unlocks Diff [y/N]</span>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline flex items-center gap-gutter-xs">
+                  <span class="text-light-on-surface">Click [Accept (y)]</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="text-light-status-pass">Updates Preview + Audit</span>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface border border-light-hairline flex items-center gap-gutter-xs">
+                  <span class="text-light-on-surface">Hover PDF Bullet</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="text-light-on-surface">SVG Line → fact_001</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deliverable 2: Full-Length Low-Fidelity Wireframe (1440px, 9 Acts) -->
+    <section class="border-b border-light-hairline bg-light-surface-muted py-section-sm">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin mb-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">DELIVERABLE 02 · FULL-LENGTH WIREFRAME (1440PX · 1248PX CONTAINER)</span>
+          <h2 class="font-heading text-heading-h2 text-light-on-surface" data-design-text-token="heading-h2">Flagship Experience (`/`) — 9-Act Blueprint</h2>
+        </div>
+        <span class="font-mono text-mono-micro-tag px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet border border-light-hairline text-light-on-surface-secondary uppercase" data-design-text-token="mono-micro-tag">
+          TWO-FOCAL-POINT RULE ENFORCED
+        </span>
+      </div>
+
+      <!-- Framed 1440px Wireframe Container -->
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin">
+        <div class="border border-light-hairline rounded overflow-hidden bg-light-surface">
+
+          <!-- ACT 01: Navigation & Hero Stage (Paper Light) -->
+          <div class="border-b border-light-hairline bg-light-surface">
+            <!-- 64px Sticky Header Wireframe -->
+            <div class="px-gutter-xl py-gutter-md border-b border-light-hairline flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">fit-cv</span>
+                <span class="font-mono text-mono-micro-tag px-gutter-xs py-gutter-xs rounded-sm bg-light-surface-muted text-light-on-surface-secondary uppercase" data-design-text-token="mono-micro-tag">v1.0 · MIT</span>
+              </div>
+              <nav class="flex items-center gap-gutter-lg font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" aria-label="Wireframe nav">
+                <span>Playground</span>
+                <span>Architecture</span>
+                <span>Benchmarks</span>
+                <span>Docs</span>
+              </nav>
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-micro-tag px-gutter-sm py-gutter-xs rounded-sm border border-light-hairline text-light-on-surface" data-design-text-token="mono-micro-tag">[ GitHub ★ ]</span>
+                <span class="font-mono text-mono-micro-tag px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary uppercase" data-design-text-token="mono-micro-tag">Install</span>
+              </div>
+            </div>
+
+            <!-- Hero Body -->
+            <div class="p-gutter-xl space-y-gutter-xl relative">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">ACT 01 · HERO STAGE (PAPER LIGHT · ABOVE FOLD 1440×900)</span>
+                <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase" data-design-text-token="mono-micro-tag">[ EVIDENCE-GROUNDED RESUME COMPILER ]</span>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end">
+                <div class="lg:col-span-10 space-y-gutter-md">
+                  <h3 class="font-display text-display-section-mobile lg:text-display-section text-light-on-surface" data-design-text-token="display-section">
+                    Your resume, compiled from evidence—<em class="font-editorial italic font-normal">never invented.</em>
+                  </h3>
+                  <p class="font-body text-body-large text-light-on-surface-secondary max-w-prose" data-design-text-token="body-large">
+                    Treat your career profile as source code. AI reads the job description; deterministic software controls every claim on the page.
+                  </p>
+                  <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+                    <span class="inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-light-surface-sheet border border-light-hairline font-mono text-mono-terminal text-light-on-surface" data-design-text-token="mono-terminal">$ uv tool install fit-cv [Copy]</span>
+                    <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">Try interactive demo ↓</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Lower Hero Stage: 12-col Compiler Flow -->
+              <div class="p-gutter-lg rounded border border-dashed border-light-hairline bg-light-surface-sheet grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-center">
+                <div class="md:col-span-4 flex items-center gap-gutter-sm">
+                  <div class="flex-1 p-gutter-sm rounded-sm border border-light-hairline bg-light-surface font-mono text-mono-terminal text-light-on-surface text-center">profile.yaml</div>
+                  <span class="font-mono text-mono-terminal text-light-on-surface-secondary">+</span>
+                  <div class="flex-1 p-gutter-sm rounded-sm border border-light-hairline bg-light-surface font-mono text-mono-terminal text-light-on-surface text-center">job.txt</div>
+                </div>
+                <div class="md:col-span-1 text-center font-mono text-mono-terminal text-light-on-surface-secondary">→</div>
+                <div class="md:col-span-4 p-gutter-md rounded-sm border border-light-primary bg-light-surface-muted text-center">
+                  <div class="font-mono text-mono-micro-tag uppercase text-light-on-surface" data-design-text-token="mono-micro-tag">DETERMINISTIC GATE</div>
+                  <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">E001–E012 · STRICT</div>
+                </div>
+                <div class="md:col-span-1 text-center font-mono text-mono-terminal text-light-on-surface-secondary">→</div>
+                <div class="md:col-span-2 p-gutter-sm rounded-xs border border-light-hairline bg-light-surface-sheet text-center font-mono text-mono-terminal text-light-on-surface">resume.pdf</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACT 02: The Manifesto Strip (Paper Light) -->
+          <div class="border-b border-light-hairline bg-light-surface p-gutter-xl relative">
+            <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute top-2 left-2"></span>
+            <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute top-2 right-2"></span>
+            <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-md" data-design-text-token="mono-micro-tag">ACT 02 · MANIFESTO STRIP (PAPER LIGHT)</span>
+
+            <p class="font-editorial text-heading-h2 italic text-light-on-surface max-w-4xl mb-gutter-xl" data-design-text-token="heading-h2">
+              “AI chatbots optimize for plausibility. fit-cv optimizes for verifiable truth—even when the honest answer is a gap.”
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 border-t border-light-hairline pt-gutter-lg gap-gutter-lg">
+              <div class="md:border-r md:border-light-hairline md:pr-gutter-lg">
+                <div class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary mb-gutter-xs" data-design-text-token="mono-micro-tag">01 / AUTHORITATIVE SOURCE</div>
+                <div class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Profile is read-only truth.</div>
+              </div>
+              <div class="md:border-r md:border-light-hairline md:pr-gutter-lg">
+                <div class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary mb-gutter-xs" data-design-text-token="mono-micro-tag">02 / ZERO FABRICATION</div>
+                <div class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Strict mode reconstructs claims verbatim.</div>
+              </div>
+              <div>
+                <div class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary mb-gutter-xs" data-design-text-token="mono-micro-tag">03 / HUMAN APPROVAL</div>
+                <div class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Assisted rewrites require [y/N] sign-off.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACT 03: Interactive Pipeline & Diff Studio (Obsidian Engine) -->
+          <div class="border-b border-dark-hairline bg-dark-surface text-dark-on-surface p-gutter-xl space-y-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-dark-hairline pb-gutter-md">
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block mb-gutter-xs" data-design-text-token="mono-micro-tag">ACT 03 · INTERACTIVE STUDIO (OBSIDIAN ENGINE)</span>
+                <h3 class="font-heading text-heading-h2 text-dark-on-surface" data-design-text-token="heading-h2">Explainable Scoring &amp; Diff Review</h3>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-raised border border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface uppercase">High Match</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-mono text-mono-micro-tag uppercase">Partial Match</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-raised border border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface-muted uppercase">Mandatory Gap</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-raised border border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface-muted uppercase">Prompt Injection</span>
+                <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-panel border border-dark-hairline font-mono text-mono-micro-tag text-dark-status-pass uppercase">[ Strict · Default ]</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <!-- Left 5-col: Explainable Fit Scoring Panel -->
+              <div class="lg:col-span-5 bg-dark-surface-panel border border-dark-hairline rounded p-gutter-lg space-y-gutter-md">
+                <div class="flex items-baseline justify-between">
+                  <span class="font-mono text-display-section text-dark-on-surface tabular-nums" data-design-text-token="display-section">76 / 100</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-partial-fill text-dark-status-partial font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">PARTIAL COVERAGE</span>
+                </div>
+                <div class="space-y-gutter-xs font-mono text-mono-terminal text-dark-on-surface-muted tabular-nums">
+                  <div class="flex justify-between"><span>40% Required Skills</span><span>34/40</span></div>
+                  <div class="flex justify-between"><span>25% Responsibilities</span><span>19/25</span></div>
+                  <div class="flex justify-between"><span>20% Experience</span><span>15/20</span></div>
+                  <div class="flex justify-between"><span>10% Preferred</span><span>5/10</span></div>
+                  <div class="flex justify-between"><span>5% Domain</span><span>3/5</span></div>
+                </div>
+                <div class="p-gutter-md rounded-sm bg-dark-status-unmet-fill border border-dark-status-unmet">
+                  <div class="font-mono text-mono-micro-tag uppercase text-dark-status-unmet mb-gutter-xs" data-design-text-token="mono-micro-tag">MANDATORY GAPS (ISOLATED)</div>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">• FedRAMP High ATO experience: UNKNOWN</div>
+                </div>
+              </div>
+
+              <!-- Right 7-col: Terminal Diff & Validation Review -->
+              <div class="lg:col-span-7 bg-dark-surface-panel border border-dark-hairline rounded p-gutter-lg space-y-gutter-md">
+                <div class="flex items-center justify-between border-b border-dark-hairline pb-gutter-sm">
+                  <span class="font-mono text-mono-terminal text-dark-on-surface" data-design-text-token="mono-terminal">Claim 01 · Evidence: fact_001</span>
+                  <span class="font-mono text-mono-micro-tag text-dark-status-partial uppercase" data-design-text-token="mono-micro-tag">ASSISTED DIFF</span>
+                </div>
+                <div class="space-y-gutter-xs font-mono text-mono-terminal">
+                  <div class="p-gutter-sm rounded-sm bg-dark-status-unmet-fill text-dark-status-unmet">- Built 3 internal REST APIs for billing reconciliation.</div>
+                  <div class="p-gutter-sm rounded-sm bg-dark-status-pass-fill text-dark-status-pass">+ Designed and shipped 3 internal REST APIs automating billing reconciliation.</div>
+                </div>
+                <div class="flex flex-wrap gap-gutter-sm font-mono text-mono-micro-tag uppercase">
+                  <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass">Evidence references: PASS</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass">Numerical consistency: PASS</span>
+                  <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-partial-fill text-dark-status-partial">Semantic: USER APPROVAL REQUIRED</span>
+                </div>
+                <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+                  <span class="px-gutter-md py-gutter-sm rounded-sm bg-dark-primary text-dark-on-primary font-mono text-mono-micro-tag uppercase">[ Accept Rewrite (y) ]</span>
+                  <span class="px-gutter-md py-gutter-sm rounded-sm border border-dark-hairline text-dark-on-surface font-mono text-mono-micro-tag uppercase">[ Reject · Keep Strict (N) ]</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACT 04: The Typst Artifact & Evidence X-Ray (Paper Light) -->
+          <div class="border-b border-light-hairline bg-light-surface p-gutter-xl space-y-gutter-lg">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">ACT 04 · ARTIFACT X-RAY (PAPER LIGHT · STICKY RAIL)</span>
+                <h3 class="font-heading text-heading-h2 text-light-on-surface" data-design-text-token="heading-h2">Physical A4 Typst Sheet &amp; Source Inspector</h3>
+              </div>
+              <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase" data-design-text-token="mono-micro-tag">1:1.414 A4 · STICKY INSPECTOR</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+              <!-- Left 7-col: Physical A4 Sheet -->
+              <div class="lg:col-span-7 bg-light-surface-sheet border border-light-hairline rounded-xs p-gutter-xl space-y-gutter-md">
+                <div class="border-b border-light-hairline pb-gutter-sm flex justify-between items-baseline">
+                  <div>
+                    <div class="font-heading text-heading-h2 text-light-on-surface">ALEX SMITH</div>
+                    <div class="font-body text-body-base text-light-on-surface-secondary">Senior Backend Engineer · San Francisco</div>
+                  </div>
+                  <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase">resume.pdf</span>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface-muted border border-light-primary font-body text-body-base text-light-on-surface flex items-center justify-between gap-gutter-sm">
+                  <span>• Designed and shipped 3 internal REST APIs for billing reconciliation.</span>
+                  <span class="font-mono text-mono-micro-tag text-light-on-surface shrink-0">[ # fact_001 ]</span>
+                </div>
+                <div class="h-16 border border-dashed border-light-hairline rounded-sm flex items-center justify-center font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase">
+                  A4 TYPST BODY BLOCKS (1:1.414 PROPORTION)
+                </div>
+              </div>
+
+              <!-- Right 5-col: Sticky X-Ray Source Inspector -->
+              <div class="lg:col-span-5 bg-light-surface-sheet border border-light-hairline rounded p-gutter-lg space-y-gutter-md">
+                <div class="flex items-center justify-between border-b border-light-hairline pb-gutter-sm">
+                  <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">X-RAY SOURCE INSPECTOR (STICKY)</span>
+                  <span class="font-mono text-mono-micro-tag text-light-status-pass uppercase">E001–E012 PASSED</span>
+                </div>
+                <div class="font-mono text-mono-terminal space-y-gutter-xs text-light-on-surface-secondary tabular-nums">
+                  <div class="text-light-on-surface">fact_id: fact_001</div>
+                  <div>skill_ids: [python, rest_api, postgres]</div>
+                  <div>metrics: { api_count: 3 }</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6-tab Artifact Bundle Switcher -->
+            <div class="pt-gutter-md border-t border-light-hairline flex flex-wrap gap-gutter-sm font-mono text-mono-micro-tag">
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-primary text-light-on-primary">resume.pdf</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet border border-light-hairline text-light-on-surface-secondary">resume.json</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet border border-light-hairline text-light-on-surface-secondary">fit-report.md</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet border border-light-hairline text-light-on-surface-secondary">audit.json</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet border border-light-hairline text-light-on-surface-secondary">run.json</span>
+              <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet border border-light-hairline text-light-on-surface-secondary">job.json</span>
+            </div>
+          </div>
+
+          <!-- ACT 05: The Deterministic Fortress (Obsidian Engine) -->
+          <div class="border-b border-dark-hairline bg-dark-surface text-dark-on-surface p-gutter-xl space-y-gutter-lg">
+            <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block" data-design-text-token="mono-micro-tag">ACT 05 · DETERMINISTIC FORTRESS (OBSIDIAN ENGINE)</span>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div class="lg:col-span-5 p-gutter-lg rounded border border-dashed border-dark-status-partial bg-dark-surface-panel">
+                <div class="font-mono text-mono-micro-tag uppercase text-dark-status-partial mb-gutter-xs">PROBABILISTIC AI ADAPTER (SANDBOXED)</div>
+                <p class="font-body text-body-base text-dark-on-surface-muted">No shell, no filesystem, untrusted JD text isolated, max 1–2 requests.</p>
+              </div>
+              <div class="lg:col-span-7 p-gutter-lg rounded border border-dark-status-pass bg-dark-surface-panel">
+                <div class="font-mono text-mono-micro-tag uppercase text-dark-status-pass mb-gutter-xs">DETERMINISTIC ENGINE (FORTRESS)</div>
+                <p class="font-body text-body-base text-dark-on-surface">Schema check, quotation verifier, strict reconstructor, Typst compiler, pypdf readability check. Rules E001–E012.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACT 06: Live Evaluation Benchmarks (Paper Light) -->
+          <div class="border-b border-light-hairline bg-light-surface p-gutter-xl space-y-gutter-lg">
+            <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block" data-design-text-token="mono-micro-tag">ACT 06 · LIVE EVALUATION BENCHMARKS (PAPER LIGHT)</span>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+              <div class="p-gutter-md rounded border border-light-hairline bg-light-surface-sheet">
+                <div class="font-mono text-heading-h2 text-light-on-surface tabular-nums">5 / 5</div>
+                <div class="font-body text-body-base text-light-on-surface-secondary">Adversarial &amp; match cases passed</div>
+              </div>
+              <div class="p-gutter-md rounded border border-light-hairline bg-light-surface-sheet">
+                <div class="font-mono text-heading-h2 text-light-on-surface tabular-nums">$0.015</div>
+                <div class="font-body text-body-base text-light-on-surface-secondary">Total live evaluation cost (all 5 runs)</div>
+              </div>
+              <div class="p-gutter-md rounded border border-light-hairline bg-light-surface-sheet">
+                <div class="font-mono text-heading-h2 text-light-on-surface tabular-nums">5.1s</div>
+                <div class="font-body text-body-base text-light-on-surface-secondary">Median end-to-end compile time</div>
+              </div>
+            </div>
+            <div class="bg-light-surface-sheet border border-light-hairline rounded p-gutter-md font-mono text-mono-terminal text-light-on-surface-secondary tabular-nums">
+              Swiss Hairline Table: High match · Partial match (76/100, $0.003) · Low match · Mandatory gap · Injection [ PASS ]
+            </div>
+          </div>
+
+          <!-- ACT 07: Built for the Terminal (Obsidian Engine) -->
+          <div class="border-b border-dark-hairline bg-dark-surface text-dark-on-surface p-gutter-xl space-y-gutter-md">
+            <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block" data-design-text-token="mono-micro-tag">ACT 07 · CLI WORKFLOW (OBSIDIAN ENGINE · 5/7 SPLIT)</span>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div class="lg:col-span-5 space-y-gutter-xs font-mono text-mono-terminal">
+                <div class="p-gutter-sm rounded-sm bg-dark-surface-raised border border-dark-hairline text-dark-on-surface">1. fit-cv init</div>
+                <div class="p-gutter-sm rounded-sm bg-dark-surface-panel border border-dark-hairline text-dark-on-surface-muted">2. fit-cv score</div>
+                <div class="p-gutter-sm rounded-sm bg-dark-surface-panel border border-dark-hairline text-dark-on-surface-muted">3. fit-cv apply</div>
+                <div class="p-gutter-sm rounded-sm bg-dark-surface-panel border border-dark-hairline text-dark-on-surface-muted">4. fit-cv verify</div>
+                <div class="p-gutter-sm rounded-sm bg-dark-surface-panel border border-dark-hairline text-dark-on-surface-muted">5. fit-cv eval</div>
+              </div>
+              <div class="lg:col-span-7 p-gutter-lg rounded bg-dark-surface-panel border border-dark-hairline font-mono text-mono-terminal text-dark-on-surface-muted">
+                $ fit-cv apply job.txt --mode assisted --dry-run --max-cost 0.05
+              </div>
+            </div>
+          </div>
+
+          <!-- ACT 08 & ACT 09: Local-First & Closing Footer -->
+          <div class="bg-light-surface p-gutter-xl space-y-gutter-lg">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg pb-gutter-lg border-b border-light-hairline">
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">ACT 08 · LOCAL-FIRST PRINCIPLES</span>
+                <p class="font-body text-body-base text-light-on-surface-secondary">No database · No web login · No vector DB · PII stripped · 100% local files.</p>
+              </div>
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">POST-MVP HORIZON</span>
+                <p class="font-body text-body-base text-light-on-surface-secondary">PDF/DOCX import · Local LLMs · Batch scoring · MCP server.</p>
+              </div>
+            </div>
+            <div class="p-gutter-lg rounded bg-light-primary text-light-on-primary flex flex-wrap items-center justify-between gap-gutter-md">
+              <div>
+                <span class="font-mono text-mono-micro-tag uppercase opacity-75 block" data-design-text-token="mono-micro-tag">ACT 09 · CLOSING CALL &amp; ARCHITECTURAL FOOTER</span>
+                <div class="font-heading text-heading-h3">Stop letting chatbots invent your career.</div>
+              </div>
+              <span class="font-mono text-mono-terminal px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-panel text-dark-on-surface border border-dark-hairline">$ uv tool install fit-cv</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Deliverable 5: Secondary Page Wireframes (Compact) -->
+    <section>
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin py-section-sm">
+        <div class="mb-gutter-xl">
+          <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-xs" data-design-text-token="mono-micro-tag">DELIVERABLE 05 · SECONDARY PAGE WIREFRAMES</span>
+          <h2 class="font-heading text-heading-h2 text-light-on-surface" data-design-text-token="heading-h2">/architecture &amp; /docs Blockouts (Header/Footer Continuity)</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- /architecture -->
+          <div class="bg-light-surface-sheet border border-light-hairline rounded overflow-hidden flex flex-col">
+            <div class="px-gutter-lg py-gutter-sm border-b border-light-hairline bg-light-surface flex items-center justify-between font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary">
+              <span>fit-cv · HEADER CHROME</span>
+              <span>/architecture</span>
+            </div>
+            <div class="p-gutter-lg space-y-gutter-md flex-1">
+              <div class="font-heading text-heading-h3 text-light-on-surface">Guardrails &amp; Specification</div>
+              <div class="p-gutter-md rounded-sm bg-dark-surface text-dark-on-surface font-mono text-mono-terminal">
+                System Boundary Diagram: AI Adapter | Deterministic Engine
+              </div>
+              <div class="grid grid-cols-3 gap-gutter-sm font-mono text-mono-micro-tag text-light-on-surface-secondary">
+                <div class="p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">E001–E004</div>
+                <div class="p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">E005–E008</div>
+                <div class="p-gutter-sm rounded-sm border border-light-hairline bg-light-surface">E009–E012</div>
+              </div>
+            </div>
+            <div class="px-gutter-lg py-gutter-sm border-t border-light-hairline bg-light-surface font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary">
+              SHARED 4-COL FOOTER · MIT
+            </div>
+          </div>
+
+          <!-- /docs -->
+          <div class="bg-light-surface-sheet border border-light-hairline rounded overflow-hidden flex flex-col">
+            <div class="px-gutter-lg py-gutter-sm border-b border-light-hairline bg-light-surface flex items-center justify-between font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary">
+              <span>fit-cv · HEADER CHROME</span>
+              <span>/docs</span>
+            </div>
+            <div class="p-gutter-lg grid grid-cols-12 gap-gutter-md flex-1">
+              <div class="col-span-4 border-r border-light-hairline pr-gutter-md font-mono text-mono-micro-tag text-light-on-surface-secondary space-y-gutter-xs uppercase">
+                <div class="text-light-on-surface">Commands</div>
+                <div>Flags</div>
+                <div>profile.yaml</div>
+                <div>Exit Codes 0–7</div>
+                <div>Env Vars</div>
+              </div>
+              <div class="col-span-8 space-y-gutter-sm">
+                <div class="font-heading text-heading-h3 text-light-on-surface">CLI Handbook</div>
+                <div class="p-gutter-sm rounded-sm bg-dark-surface text-dark-on-surface font-mono text-mono-terminal">
+                  $ fit-cv verify --strict
+                </div>
+                <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums">
+                  0: PASS · 2: VALIDATION FAIL · 7: INJECTION BLOCKED
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-lg py-gutter-sm border-t border-light-hairline bg-light-surface font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary">
+              SHARED 4-COL FOOTER · MIT
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+
+</body></html>

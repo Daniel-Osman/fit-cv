@@ -1,8 +1,7 @@
-"""Tests for fit-cv eval surface (M5-1; spec.md 12.3-12.4; spec 08).
+"""Tests for fit-cv eval surface (M5-1; spec 12.3-12.4; spec 08).
 
-Contract: docs/specs/08-pipeline-cli-config-reporting.md (eval lines),
-docs/product/source/spec.md 12.3 fixtures, 12.4 metrics, tasks/todo.md
-M5-1. Public API under test (black-box):
+Contract: spec 08 (eval lines), spec 12.3 fixtures and 12.4 metrics
+(M5-1). Public API under test (black-box):
     fit_cv.cli.app through typer.testing.CliRunner (``fit-cv eval``)
     fit_cv.eval.run_eval, fit_cv.eval.find_prohibited_claims
 """
@@ -14,7 +13,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-# Every config key from spec.md 8.4 plus the provider key; None removes
+# Every config key from spec 8.4 plus the provider key; None removes
 # ambient values so tests never depend on the developer's shell environment.
 _CONFIG_KEYS = (
     "FIT_CV_MODEL",
@@ -149,7 +148,7 @@ def test_eval_offline_runs_five_cases_green_without_key(monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# E2 — per-case classification through run_eval (spec.md 12.3 expectations)
+# E2 — per-case classification through run_eval (spec 12.3 expectations)
 # ---------------------------------------------------------------------------
 
 

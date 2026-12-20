@@ -1,7 +1,7 @@
 """Tests for fit-cv prompt-injection resistance at extraction (M2-3; T14 preview).
 
-Contract: docs/specs/03-job-extraction.md, frozen spec.md §9.2/§12.2,
-tasks/todo.md M2-3.
+Contract: frozen spec §9.2/§12.2,
+M2-3.
 Public API under test:
     fit_cv.llm.extract_job_requirements(text, *, source_hash, model=None,
         settings=None) -> JobSpec

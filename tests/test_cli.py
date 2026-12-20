@@ -1,7 +1,6 @@
 """Tests for fit-cv CLI shell (M1-4; T15 bad-config probe, help surface, stubs).
 
-Contract: docs/specs/08-pipeline-cli-config-reporting.md (CLI + config),
-docs/product/source/spec.md 8.1-8.4, tasks/todo.md M1-4.
+Contract: spec 8.1-8.4 (CLI + config; M1-4).
 Public API under test (black-box):
     fit_cv.cli.app  invoked through typer.testing.CliRunner
 """
@@ -15,7 +14,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-# Every config key from spec.md 8.4; None removes ambient values so tests
+# Every config key from spec 8.4; None removes ambient values so tests
 # never depend on the developer's shell environment.
 _CONFIG_KEYS = (
     "FIT_CV_MODEL",
@@ -165,7 +164,7 @@ def _assert_nothing_published(out_dir: Path, root: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Help surface (spec.md 8.1, 8.2)
+# Help surface (spec 8.1, 8.2)
 # ---------------------------------------------------------------------------
 
 
@@ -216,7 +215,7 @@ def test_eval_help_lists_live_option():
 
 
 # ---------------------------------------------------------------------------
-# Bad config probe (spec.md 8.3: invalid configuration exits 2)
+# Bad config probe (spec 8.3: invalid configuration exits 2)
 # ---------------------------------------------------------------------------
 
 

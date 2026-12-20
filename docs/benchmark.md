@@ -29,8 +29,8 @@ everything else reproduces byte-for-byte (`docs/demo.md:6-7`).
 ## Live eval (recorded single run, 2026-12-17)
 
 Model `gemini-3.5-flash-lite` via default config; first complete live
-outcome set for all five cases (`tasks/todo.md`, live-eval diagnostic
-bullet, 2026-12-17):
+outcome set for all five cases (live-eval diagnostic bullet,
+2026-12-17):
 
 | Case | Result | Fit | Coverage | Time |
 | --- | --- | --- | --- | --- |

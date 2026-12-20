@@ -1,7 +1,6 @@
 """Tests for fit-cv TailoredCV models + strict assembly (M3-1).
 
-Contract: frozen spec.md §6.2 (lines 315-317, 320), §6.4, FR-05;
-docs/specs/05-strict-assembly-verification.md; tasks/todo.md M3-1.
+Contract: frozen spec §6.2 (lines 315-317, 320), §6.4, FR-05; M3-1.
 Public API under test:
     fit_cv.models.TailoredClaim, TailoredCV, AuditResult
     fit_cv.pipeline.assemble_strict(profile, fit) -> TailoredCV
@@ -141,7 +140,7 @@ def _audit_dict(**overrides):
 
 
 # ---------------------------------------------------------------------------
-# 1. Model strictness (spec.md §6.2 lines 315-317, 320)
+# 1. Model strictness (spec §6.2 lines 315-317, 320)
 # ---------------------------------------------------------------------------
 
 
@@ -290,7 +289,7 @@ def test_empty_text_claim_accepted_documented_choice():
 
 
 # ---------------------------------------------------------------------------
-# 2. Strict assembly acceptance (FR-05, spec.md §6.4)
+# 2. Strict assembly acceptance (FR-05, spec §6.4)
 # ---------------------------------------------------------------------------
 
 
@@ -577,8 +576,8 @@ def test_dangling_evidence_id_in_matched_match_ignored():
 
 # ---------------------------------------------------------------------------
 # 11. Verification engine (M3-2): deterministic rules E001-E012, coverage,
-# purity. Contract: docs/specs/05-strict-assembly-verification.md, frozen
-# spec.md FR-06 (lines 493-514); tasks/todo.md M3-2.
+# purity. Contract: frozen
+# spec FR-06 (lines 493-514); M3-2.
 # Public API under test:
 #     fit_cv.verify.verify_cv(profile, cv, *, job_spec=None,
 #         cleaned_text=None, approved_evidence_ids=()) -> AuditResult
@@ -1145,7 +1144,7 @@ def test_verify_coverage_zero_for_empty_claims():
 
 # ---------------------------------------------------------------------------
 # 12. M3 milestone round-2 fix: E004 invented-employer detection
-# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# Contract: frozen spec:489 (assisted mode must not introduce new
 # employers), :502 (E004 employer names remain unchanged).
 # ---------------------------------------------------------------------------
 
@@ -1286,7 +1285,7 @@ def test_verify_e004_pronoun_i_mid_sentence_now_rejected():
 # ---------------------------------------------------------------------------
 # 13. M3 milestone round-2b fix: case-independent E004 preposition context +
 # sentence-initial capitalized-pair run.
-# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# Contract: frozen spec:489 (assisted mode must not introduce new
 # employers), :502 (E004 employer names remain unchanged); spec 05 rule table.
 # ---------------------------------------------------------------------------
 
@@ -1489,7 +1488,7 @@ def test_verify_e004_numeric_token_after_preposition_now_rejected():
 
 # ---------------------------------------------------------------------------
 # 14. M3 milestone round-2c fix: E004 employment-verb context (direct-object
-# "joined"/"joining" + employer). Contract: frozen spec.md:489 (assisted mode
+# "joined"/"joining" + employer). Contract: frozen spec:489 (assisted mode
 # must not introduce new employers), :502 (E004 employer names remain
 # unchanged); spec 05 rule table. Verb set pinned exactly to {joined, joining};
 # token after the verb (skipping articles a/an/the, possessive 's stripped,
@@ -1697,7 +1696,7 @@ def test_verify_e004_joined_article_invented_employer_rejected():
 
 # ---------------------------------------------------------------------------
 # 15. M3 milestone round-2d fix: E004 unified employer-context span rule.
-# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# Contract: frozen spec:489 (assisted mode must not introduce new
 # employers), :502 (E004 employer names remain unchanged); spec 05 rule table.
 # One span rule serves trigger set {at, for, with, by, joined, joining}:
 # up to 4 following tokens; articles/generics/triggers/function words {a, an,
@@ -1858,7 +1857,7 @@ def test_verify_e004_trigger_after_numeric_stop_still_flags_invented_employer():
 
 # ---------------------------------------------------------------------------
 # 16. M3 milestone round-2e fix: E004 full-sentence employer-context span.
-# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# Contract: frozen spec:489 (assisted mode must not introduce new
 # employers), :502 (E004 employer names remain unchanged); spec 05 rule table.
 # After a trigger in {at, for, with, by, joined, joining}, the span runs to
 # sentence end (no token bound); numeric tokens and duration units are skipped
@@ -1990,7 +1989,7 @@ def test_verify_e004_duration_and_numeric_tokens_continue_sentence_span_now_reje
 
 # ---------------------------------------------------------------------------
 # 17. M3 milestone round-2f fix: E004 universal token scan (Daniel approved
-# B+C+D after STOP simulation). Contract: frozen spec.md:489 (assisted mode
+# B+C+D after STOP simulation). Contract: frozen spec:489 (assisted mode
 # must not introduce new employers), :502 (E004 employer names remain
 # unchanged); spec 05 rule table.
 # ---------------------------------------------------------------------------
@@ -2061,7 +2060,7 @@ def test_verify_e004_skip_set_words_whitelisted_content_now_rejected():
 
 # ---------------------------------------------------------------------------
 # 18. M3 milestone round-2g fix: de-skip responsibility verbs from
-# E004 CLAIM_VERBS. Contract: frozen spec.md:489 (assisted mode must not
+# E004 CLAIM_VERBS. Contract: frozen spec:489 (assisted mode must not
 # introduce new employers), :502 (E004 employer names remain unchanged);
 # spec 05 rule table. `led`/`managed` leave CLAIM_VERBS; responsibility
 # assertions are ordinary content tokens (whitelist-or-E004).
@@ -2189,7 +2188,7 @@ def test_verify_e004_fact_supported_responsibility_verb_passes():
 
 # ---------------------------------------------------------------------------
 # 19. M3 milestone round-2h fix: E004 CLAIM_VERBS emptied (Daniel waiver #7).
-# Contract: frozen spec.md:489 (assisted mode must not introduce new
+# Contract: frozen spec:489 (assisted mode must not introduce new
 # employers), :502 (E004 employer names remain unchanged); spec 05 rule
 # table. Any exempt verb asserting an unperformed action must fail.
 # ---------------------------------------------------------------------------
@@ -2227,7 +2226,7 @@ def test_verify_e004_shipped_action_verb_invented_rejected():
 
 # ---------------------------------------------------------------------------
 # 20. M3 milestone round-2i fix: E004 pure token containment (Daniel A(i),
-# waiver #8). Contract: frozen spec.md:489 (assisted mode must not introduce
+# waiver #8). Contract: frozen spec:489 (assisted mode must not introduce
 # new employers), :502 (E004 employer names remain unchanged); spec 05 rule
 # table. A claim's token sequence must embed in order in its evidence facts.
 # ---------------------------------------------------------------------------
@@ -2295,7 +2294,7 @@ def test_verify_e004_fact_subsequence_deletion_now_rejected():
 
 # ---------------------------------------------------------------------------
 # 21. M3 milestone round-2j fix: E004 identity-or-reject for modified claims
-# (Daniel waiver #9). Contract: frozen spec.md:489 (assisted mode must not
+# (Daniel waiver #9). Contract: frozen spec:489 (assisted mode must not
 # introduce new employers), :502 (E004 employer names remain unchanged);
 # spec 05 rule table. Modified claim tokens must EQUAL evidence fact tokens;
 # deletions rejected too.
@@ -2370,7 +2369,7 @@ def test_verify_e004_never_deletion_invented_rejected():
 
 # ---------------------------------------------------------------------------
 # 22. M3 milestone round-2k fix: E004 raw-verbatim identity for modified
-# claims (Daniel waiver #10). Contract: frozen spec.md:489, :999; spec 05
+# claims (Daniel waiver #10). Contract: frozen spec:489, :999; spec 05
 # rule table. A modified claim's text must equal its evidence facts' text
 # verbatim after outer-whitespace strip (no case/sign/punct/numeric
 # normalization); token-equal sign flips must fail E004 naming both first
@@ -2453,8 +2452,8 @@ def test_verify_e004_sign_flip_invented_rejected():
 
 # ---------------------------------------------------------------------------
 # 23. M3 milestone round-2l fix: exactly-one-evidence cardinality for modified
-# claims (Daniel waiver #11). Contract: frozen spec.md:491/:777 (one original
-# achievement per rewrite) + docs/specs/06-assisted-rewriting-approval.md:17.
+# claims (Daniel waiver #11). Contract: frozen spec:491/:777 (one original
+# achievement per rewrite) + spec 06:17.
 # A modified claim must cite exactly ONE evidence entry (cited entries as
 # cited; duplicates count; zero fails); len != 1 is the pinned E004
 # cardinality violation regardless of resolution, and raw-verbatim equality
@@ -2512,8 +2511,8 @@ def _concat_profile():
 
 
 def test_verify_e004_modified_two_evidence_ids_rejected():
-    # Round-2l Daniel exactly-one waiver #11 (spec.md:491/:777,
-    # specs/06:17): a modified claim concatenating two achievements must be
+    # Round-2l Daniel exactly-one waiver #11 (spec:491/:777,
+    # spec 06:17): a modified claim concatenating two achievements must be
     # rejected for citing two evidence entries, not pass verified.
     verify_cv = _verify_api()
     profile = _concat_profile()
@@ -2551,8 +2550,8 @@ def test_verify_e004_modified_two_evidence_ids_rejected():
 
 
 def test_verify_e004_modified_verbatim_one_fact_two_ids_rejected():
-    # Round-2l Daniel exactly-one waiver #11 (spec.md:491/:777,
-    # specs/06:17): even when the claim text is raw-verbatim one cited fact,
+    # Round-2l Daniel exactly-one waiver #11 (spec:491/:777,
+    # spec 06:17): even when the claim text is raw-verbatim one cited fact,
     # citing two evidence ids is the pinned E004 cardinality violation (today
     # it fails raw-join invented-names instead, without the cardinality text).
     verify_cv = _verify_api()
@@ -2589,8 +2588,8 @@ def test_verify_e004_modified_verbatim_one_fact_two_ids_rejected():
 
 
 def test_verify_e004_modified_duplicate_evidence_id_rejected():
-    # Round-2l Daniel exactly-one waiver #11 (spec.md:491/:777,
-    # specs/06:17): cited entries are counted as cited, so a duplicate id
+    # Round-2l Daniel exactly-one waiver #11 (spec:491/:777,
+    # spec 06:17): cited entries are counted as cited, so a duplicate id
     # ('fact_rest', 'fact_rest') is two entries and fails cardinality.
     verify_cv = _verify_api()
     profile = _concat_profile()

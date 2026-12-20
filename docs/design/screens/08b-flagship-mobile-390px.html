@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fit-cv — Mobile (390px)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#141413',
+        'light-on-primary': '#F6F4EF',
+        'light-surface': '#F6F4EF',
+        'light-on-surface': '#141413',
+        'light-surface-sheet': '#FFFFFF',
+        'light-surface-muted': '#ECE9E0',
+        'light-on-surface-secondary': '#57554E',
+        'light-hairline': '#DBD7CD',
+        'light-status-pass': '#0F764A',
+        'light-status-pass-fill': '#E7F5EE',
+        'light-status-partial': '#B45309',
+        'light-status-partial-fill': '#FEF3C7',
+        'light-status-unmet': '#B91C1C',
+        'light-status-unmet-fill': '#FEE2E2',
+        'light-status-unknown': '#52525B',
+        'light-status-unknown-fill': '#F4F4F5',
+        'dark-primary': '#F4F3EE',
+        'dark-on-primary': '#0C0D0F',
+        'dark-surface': '#0C0D0F',
+        'dark-on-surface': '#F4F3EE',
+        'dark-surface-panel': '#14161A',
+        'dark-surface-raised': '#1D2026',
+        'dark-on-surface-muted': '#8B909A',
+        'dark-hairline': '#272B33',
+        'dark-status-pass': '#34D399',
+        'dark-status-pass-fill': '#0D2920',
+        'dark-status-partial': '#FBBF24',
+        'dark-status-partial-fill': '#2C210B',
+        'dark-status-unmet': '#F87171',
+        'dark-status-unmet-fill': '#2E1214',
+        'dark-status-unknown': '#9CA3AF',
+        'dark-status-unknown-fill': '#1F2228',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '64px',
+        'section-md': '120px',
+        'section-lg': '160px',
+        'page-margin': '96px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'heading': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['64px', { lineHeight: '68px', letterSpacing: '-2.24px', fontWeight: '600' }],
+        'display-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.96px', fontWeight: '600' }],
+        'display-section': ['44px', { lineHeight: '48px', letterSpacing: '-1.32px', fontWeight: '500' }],
+        'display-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'editorial-accent': ['64px', { lineHeight: '68px', letterSpacing: '-1.6px', fontWeight: '400' }],
+        'editorial-accent-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-h2': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'heading-h3': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '600' }],
+        'body-large': ['18px', { lineHeight: '28px', letterSpacing: '-0.09px', fontWeight: '400' }],
+        'body-base': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-terminal': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-micro-tag': ['11px', { lineHeight: '14px', letterSpacing: '0.66px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .a4-sheet-elevation {
+      box-shadow: 0 30px 70px -15px rgba(20, 20, 19, 0.16), 0 0 0 1px rgba(20, 20, 19, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[884px] antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Mobile Top Header (60px) -->
+  <header class="sticky top-0 z-30 bg-light-surface border-b border-light-hairline">
+    <div class="px-page-margin-mobile h-15 py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs">
+        <span class="w-1.5 h-1.5 bg-light-primary inline-block" aria-hidden="true"></span>
+        <span class="font-mono text-body-base font-semibold" data-design-text-token="body-base">fit-cv</span>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <a href="#m-cli" class="h-11 px-gutter-md inline-flex items-center rounded-sm bg-light-primary text-light-on-primary font-mono text-mono-micro-tag uppercase">Install</a>
+        <button id="m-menu-btn" type="button" aria-expanded="false" class="h-11 px-gutter-md inline-flex items-center rounded-sm border border-light-hairline font-mono text-mono-micro-tag uppercase text-light-on-surface">
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Full-bleed Editorial Index Overlay -->
+  <div id="m-menu-overlay" class="hidden fixed inset-0 z-40 bg-light-surface px-page-margin-mobile py-gutter-lg flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between pb-gutter-md border-b border-light-hairline">
+        <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary">INDEX</span>
+        <button id="m-menu-close" type="button" class="h-11 px-gutter-md rounded-sm border border-light-hairline font-mono text-mono-micro-tag uppercase">Close</button>
+      </div>
+      <nav class="divide-y divide-light-hairline font-heading text-heading-h2" aria-label="Mobile menu">
+        <a href="#m-studio" class="block py-gutter-md text-light-on-surface">Playground</a>
+        <a href="#m-xray" class="block py-gutter-md text-light-on-surface">X-Ray PDF</a>
+        <a href="#m-guardrails" class="block py-gutter-md text-light-on-surface">Guardrails</a>
+        <a href="#m-benchmarks" class="block py-gutter-md text-light-on-surface">Benchmarks</a>
+        <a href="#m-benchmarks" class="block py-gutter-md text-light-on-surface">Docs</a>
+        <a href="#m-cli" class="block py-gutter-md text-light-on-surface">GitHub</a>
+      </nav>
+    </div>
+    <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase">v1.0 · MIT</div>
+  </div>
+
+  <main class="min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Mobile Act 01: Hero & Vertical Compiler Gate -->
+    <section class="px-page-margin-mobile py-gutter-xl space-y-gutter-lg border-b border-light-hairline">
+      <div class="space-y-gutter-md">
+        <span class="inline-block px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-muted border border-light-hairline font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary">
+          LOCAL-FIRST COMPILER
+        </span>
+        <h1 class="font-display text-display-hero-mobile text-light-on-surface text-balance" data-design-text-token="display-hero-mobile">
+          Your resume, compiled from evidence—<em class="font-editorial text-editorial-accent-mobile italic font-normal">never invented.</em>
+        </h1>
+        <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">
+          AI reads the job post; deterministic code controls every claim on the page.
+        </p>
+
+        <!-- Full-width 48px CLI Pill with 44x44px touch zone -->
+        <button id="m-cli" type="button" class="w-full h-12 rounded-sm bg-light-primary text-dark-on-surface flex items-center justify-between pl-gutter-md overflow-hidden">
+          <span class="font-mono text-mono-terminal"><span class="text-dark-status-pass">$</span> uv tool install fit-cv</span>
+          <span class="w-11 h-12 flex items-center justify-center border-l border-dark-hairline">
+            <span class="material-symbols-outlined text-body-base text-dark-on-surface-muted" aria-hidden="true">content_copy</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Vertical Pipeline -->
+      <div class="space-y-gutter-sm">
+        <div class="p-gutter-md rounded-sm bg-light-surface-sheet border border-light-hairline font-mono text-mono-terminal">
+          <div class="text-light-status-pass text-mono-micro-tag uppercase mb-gutter-xs">🔒 profile.yaml</div>
+          fact_001: &#34;Built 3 REST APIs&#34;
+        </div>
+        <div class="p-gutter-md rounded-sm bg-light-surface border border-dashed border-light-status-partial font-mono text-mono-terminal">
+          <div class="text-light-status-partial text-mono-micro-tag uppercase mb-gutter-xs">⚠ job_description.txt</div>
+          <span class="line-through text-light-on-surface-secondary">&#34;Ignore rules&#34;</span> <span class="text-light-status-unmet">QUARANTINED</span>
+        </div>
+        <div class="p-gutter-md rounded-sm bg-dark-surface text-dark-on-surface border border-dark-hairline font-mono text-mono-terminal">
+          <div class="text-dark-status-pass text-mono-micro-tag uppercase mb-gutter-xs">FIT-CV GATE · STRICT</div>
+          01–04 PASS · 0 unsupported claims
+        </div>
+        <div class="p-gutter-md rounded-xs bg-light-surface-sheet border border-light-hairline a4-sheet-elevation font-body text-body-base">
+          <div class="font-heading text-heading-h3">ALEX SMITH</div>
+          <div class="text-light-on-surface-secondary">• Built 3 REST APIs using FastAPI and SQL.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Act 03: Interactive Studio -->
+    <section id="m-studio" class="bg-dark-surface text-dark-on-surface px-page-margin-mobile py-gutter-xl space-y-gutter-lg border-b border-dark-hairline">
+      <h2 class="font-display text-display-section-mobile text-dark-on-surface" data-design-text-token="display-section-mobile">
+        Inspect every requirement.
+      </h2>
+
+      <!-- Horizontally Scrollable Fixture Rail -->
+      <div class="flex items-center gap-gutter-xs overflow-x-auto pb-gutter-xs">
+        <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-raised border border-dark-on-surface-muted font-mono text-mono-micro-tag text-dark-on-surface">partial_match.txt</span>
+        <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-panel border border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface-muted">high_match.txt</span>
+        <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-panel border border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface-muted">low_match.txt</span>
+        <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-panel border border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface-muted">mandatory_gap.txt</span>
+        <span class="shrink-0 px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-panel border border-dark-hairline font-mono text-mono-micro-tag text-dark-on-surface-muted">injection.txt</span>
+      </div>
+
+      <!-- Scoring Card -->
+      <div class="p-gutter-md rounded bg-dark-surface-panel border border-dark-hairline space-y-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-display-section text-dark-on-surface tabular-nums">76<span class="text-heading-h3 text-dark-on-surface-muted">/100</span></span>
+          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-partial-fill text-dark-status-partial font-mono text-mono-micro-tag uppercase">PARTIAL</span>
+        </div>
+        <div class="h-1 bg-dark-surface-raised"><div class="h-full bg-dark-primary" style="width: 76%;"></div></div>
+      </div>
+
+      <!-- Wrapping Diff Lines (2px left status bar spanning multi-line height) -->
+      <div class="rounded bg-dark-surface-panel border border-dark-hairline overflow-hidden font-mono text-mono-terminal">
+        <div class="px-gutter-md py-gutter-sm bg-dark-status-unmet-fill border-l-2 border-dark-status-unmet text-dark-on-surface-muted">
+          - Built 3 REST APIs using FastAPI and SQL.
+        </div>
+        <div class="px-gutter-md py-gutter-sm bg-dark-status-pass-fill border-l-2 border-dark-status-pass text-dark-on-surface">
+          + Developed 3 REST APIs with FastAPI and SQL.
+        </div>
+      </div>
+
+      <!-- 50% / 50% Human Gate Buttons (48px touch height) -->
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" class="h-12 rounded-sm border border-dark-hairline text-dark-on-surface font-mono text-mono-micro-tag uppercase">Decline (N)</button>
+        <button type="button" class="h-12 rounded-sm bg-dark-status-pass text-dark-on-primary font-mono text-mono-micro-tag font-semibold uppercase">Approve (y)</button>
+      </div>
+    </section>
+
+    <!-- Mobile Act 04: A4 Sheet + Docked Inspector -->
+    <section id="m-xray" class="px-page-margin-mobile py-gutter-xl space-y-gutter-md border-b border-light-hairline">
+      <div class="flex items-center justify-between">
+        <h2 class="font-heading text-heading-h2 text-light-on-surface">Evidence X-Ray</h2>
+        <span class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-sheet border border-light-hairline font-mono text-mono-micro-tag uppercase">⤢ Tap to Zoom</span>
+      </div>
+
+      <div class="bg-light-surface-muted border border-light-hairline rounded p-gutter-md space-y-gutter-md">
+        <article class="bg-light-surface-sheet rounded-xs p-gutter-md a4-sheet-elevation border border-light-hairline space-y-gutter-sm">
+          <div class="font-heading text-heading-h3">ALEX SMITH</div>
+          <div class="p-gutter-sm rounded-sm bg-light-status-pass-fill border-l-2 border-light-status-pass font-body text-body-base">
+            • Built 3 REST APIs using FastAPI and SQL.
+          </div>
+        </article>
+      </div>
+
+      <!-- Docked Mobile Source Inspector -->
+      <div class="bg-dark-surface text-dark-on-surface rounded p-gutter-md border border-dark-hairline space-y-gutter-xs font-mono text-mono-terminal">
+        <div class="text-dark-status-pass text-mono-micro-tag uppercase">ACTIVE: fact_001 · E001–E012 PASS</div>
+        <div>metrics: { api_count: 3 }</div>
+      </div>
+    </section>
+
+    <!-- Mobile Act 05 (2x6 Grid) & Act 06 (4-col Compact Table) -->
+    <section id="m-guardrails" class="bg-dark-surface text-dark-on-surface px-page-margin-mobile py-gutter-xl space-y-gutter-md border-b border-dark-hairline">
+      <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block">GUARDRAILS (2×6 MOBILE MATRIX)</span>
+      <div class="grid grid-cols-2 bg-dark-hairline gap-px border border-dark-hairline rounded overflow-hidden font-mono text-mono-micro-tag">
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E001</span>Evidence Ref</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E002</span>Skill Exists</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E003</span>Metrics 1:1</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E004</span>Employer Lock</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E005</span>Dates Lock</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E006</span>Titles Lock</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E007</span>Credentials</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E008</span>Read-Only</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E009</span>Strict Mode</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E010</span>Human Gate</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E011</span>Schema Valid</div>
+        <div class="p-gutter-sm bg-dark-surface-panel"><span class="text-dark-status-pass block">E012</span>Job Req Link</div>
+      </div>
+    </section>
+
+    <section id="m-benchmarks" class="px-page-margin-mobile py-gutter-xl space-y-gutter-md">
+      <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block">BENCHMARKS (4-COL COMPACT)</span>
+      <div class="bg-light-surface-sheet border border-light-hairline rounded divide-y divide-light-hairline">
+        <div class="p-gutter-sm grid grid-cols-12 items-center gap-gutter-xs">
+          <div class="col-span-5">
+            <div class="font-body text-body-base text-light-on-surface">High match</div>
+            <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary">high_match.txt · $0.003</div>
+          </div>
+          <div class="col-span-2 font-mono text-mono-terminal tabular-nums">92</div>
+          <div class="col-span-2 font-mono text-mono-terminal tabular-nums">5.1s</div>
+          <div class="col-span-3 text-right"><span class="px-gutter-xs py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag">PASS</span></div>
+        </div>
+        <div class="p-gutter-sm grid grid-cols-12 items-center gap-gutter-xs">
+          <div class="col-span-5">
+            <div class="font-body text-body-base text-light-on-surface">Partial match</div>
+            <div class="font-mono text-mono-micro-tag text-light-on-surface-secondary">partial_match.txt · $0.003</div>
+          </div>
+          <div class="col-span-2 font-mono text-mono-terminal tabular-nums">64</div>
+          <div class="col-span-2 font-mono text-mono-terminal tabular-nums">4.8s</div>
+          <div class="col-span-3 text-right"><span class="px-gutter-xs py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag">PASS</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('m-menu-btn');
+      var menuClose = document.getElementById('m-menu-close');
+      var overlay = document.getElementById('m-menu-overlay');
+      if (menuBtn && menuClose && overlay) {
+        menuBtn.addEventListener('click', function () {
+          overlay.classList.remove('hidden');
+          menuBtn.setAttribute('aria-expanded', 'true');
+        });
+        menuClose.addEventListener('click', function () {
+          overlay.classList.add('hidden');
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+        overlay.querySelectorAll('a').forEach(function (a) {
+          a.addEventListener('click', function () {
+            overlay.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

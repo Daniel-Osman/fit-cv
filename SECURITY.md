@@ -1,7 +1,7 @@
 # Security documentation — known limitations and privacy considerations
 
-fit-cv is a local-first CLI (spec.md §16 lists this document as a release
-deliverable). This page states how credentials and untrusted input are
+fit-cv is a local-first CLI (§16 of the product specification lists this
+document as a release deliverable). This page states how credentials and untrusted input are
 handled, and what the known limitations are. It describes the shipped
 0.1.1 behaviour, including URL ingestion under the SSRF policy described
 below.

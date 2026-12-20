@@ -1,4 +1,4 @@
-# Fictional example career profile (spec.md §6.1 shape; no real career data).
+# Fictional example career profile (spec §6.1 shape; no real career data).
 # Every achievement is an evidence fact with a stable id and skill references;
 # ids are globally unique and every skill_ids entry resolves to a skill above.
 schema_version: 1

@@ -1,7 +1,6 @@
 """Tests for fit-cv Typst rendering + sample PDF (M1-5; previews T17).
 
-Contract: docs/specs/07-rendering-pdf-verification.md (FR-08),
-docs/product/source/spec.md FR-08, tasks/todo.md M1-5.
+Contract: spec FR-08 (M1-5).
 Public API under test:
     fit_cv.render.build_resume_data(profile, tailored) -> dict
     fit_cv.render.render_resume(data, output_path) -> pathlib.Path

@@ -1,7 +1,6 @@
-"""fit-cv command line shell (M1-4 + M2-5 + M4-3; contract
-docs/specs/08-...md).
+"""fit-cv command line shell (M1-4 + M2-5 + M4-3).
 
-Typer app with the five spec.md §8.1 commands: ``score`` is wired (M2-5:
+Typer app with the five spec §8.1 commands: ``score`` is wired (M2-5:
 resolve config → load profile → ingest → extract → match → report),
 ``apply`` and ``verify`` are wired (M4-3: pipeline sequences the stages,
 this module only resolves config, maps typed errors to spec 08 exits
@@ -9,10 +8,10 @@ this module only resolves config, maps typed errors to spec 08 exits
 is wired (M5-1: offline fake suite by default, ``--live`` only with
 ``GEMINI_API_KEY`` in the environment), and ``init`` remains a preview
 stub resolving configuration
-(CLI > env > defaults, spec.md §8.4). Terminal output carries a TEXT
+(CLI > env > defaults, spec §8.4). Terminal output carries a TEXT
 status label on every line ([stub] / error:) so colour is never the
-sole status indicator (spec.md §13). Invalid configuration exits 2
-(spec.md §8.3); typer's own option errors also exit 2 and are left alone.
+sole status indicator (spec §13). Invalid configuration exits 2
+(spec §8.3); typer's own option errors also exit 2 and are left alone.
 """
 
 from __future__ import annotations

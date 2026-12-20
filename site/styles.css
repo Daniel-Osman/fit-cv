@@ -1,7 +1,6 @@
 /* fit-cv front door — rebuilt 2026-12-20 from Stitch project 3483091459019808
    (screens 03/04/05/06 + design-system tokens; real facts only, see index.html).
-   Supersedes the earlier spacing pass. Earlier basis: docs/design/ screens
-   03 + 05 + 06, design-system.md.
+   Supersedes the earlier spacing pass.
    Fonts: self-hosted OFL woff2 in assets/fonts/ — Geist (sans/display),
    Newsreader (editorial italic accent), Geist Mono (tabular mono); system
    stacks follow as fallbacks. Zero external requests. */

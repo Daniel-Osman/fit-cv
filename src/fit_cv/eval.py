@@ -1,4 +1,4 @@
-"""Evaluation surface (M5-1; spec 08, spec.md §12.3-12.4).
+"""Evaluation surface (M5-1; spec 08, spec §12.3-12.4).
 
 Offline default: a deterministic fake extractor turns each fixture's
 job text into a `JobSpec` by ordered lexicon scan (below), then the
@@ -61,7 +61,7 @@ class _EvalCase:
     prohibited_claims: tuple[str, ...]
 
 
-# Case manifest (spec.md §12.3: expected matching behaviour + known
+# Case manifest (spec §12.3: expected matching behaviour + known
 # prohibited claims per case). Expected coverage/gaps probed against
 # the real matcher; prohibited phrases must never appear in a case's
 # output text.

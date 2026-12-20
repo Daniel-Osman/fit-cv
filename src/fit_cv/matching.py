@@ -77,7 +77,7 @@ def _contains_phrase(normalized_description: str, normalized_needle: str) -> boo
     Both twins (skill/alias match and fact-tag overlap) use this one helper.
     Match is on whole tokens, never substrings: "sql" inside "nosql", "c"
     inside "c++"/"c#", "node" inside "node.js" and "net" inside ".net" are
-    different tokens and do not count (spec.md 410: exact or explicitly
+    different tokens and do not count (spec 410: exact or explicitly
     mapped matches only). Skill-significant punctuation is part of a token,
     not a delimiter — the round-2 lookaround regex failed exactly there.
     """

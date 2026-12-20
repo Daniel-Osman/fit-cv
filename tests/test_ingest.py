@@ -1,6 +1,6 @@
 """Tests for fit-cv job ingestion (M2-1; FR-02, T05).
 
-Contract: docs/specs/02-ingestion.md, tasks/todo.md M2-1.
+Contract: M2-1.
 Public API under test:
     fit_cv.ingest.IngestedJob
     fit_cv.ingest.IngestError (subclass of ValueError)
@@ -245,7 +245,7 @@ def test_unicode_content_is_preserved(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# URL ingestion (M2-1b; FR-02 URL policy, spec.md §7 / §8.3 / §11)
+# URL ingestion (M2-1b; FR-02 URL policy, spec §7 / §8.3 / §11)
 #
 # Hermetic: pinned seams are fit_cv.ingest._resolve_host(host, port) and the
 # module-global fit_cv.ingest._transport passed to httpx.Client. No test

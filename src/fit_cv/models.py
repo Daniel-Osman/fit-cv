@@ -1,4 +1,4 @@
-"""fit-cv data models (spec.md §6.1/§6.2; contract docs/specs/01-profile-loader.md).
+"""fit-cv data models (spec §6.1/§6.2).
 
 Strict pydantic v2 models: unknown fields are forbidden, validation is strict
 (no silent coercion — garbage types are refused, never converted quietly).
@@ -157,8 +157,7 @@ class CareerProfile(_Strict):
                 )
 
 
-# --- JobSpec family (spec.md §6.2/§6.3, FR-04; contracts
-# docs/specs/03-job-extraction.md and docs/specs/04-matching-scoring.md) ---
+# --- JobSpec family (spec §6.2/§6.3, FR-04) ---
 
 # Category membership: "technical_skill" is attested verbatim in the frozen
 # §6.3 example; the other four are the FR-04 scoring categories snake_cased.

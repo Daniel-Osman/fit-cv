@@ -77,7 +77,7 @@ Recorded rule choices (spec 05 leaves these to the engine):
   words in the skip sets.
   Round-2h extension (Daniel empty-CLAIM_VERBS waiver #7): the verb skip
   set is removed entirely — any exempt verb asserts an unperformed
-  action (spec.md:489/:999), so verb tokens are whitelist-or-flag like
+  action (spec:489/:999), so verb tokens are whitelist-or-flag like
   any content token (fact-supported verbs still pass, e.g. ``built`` /
   ``shipped`` / ``using`` in fact text). Skip sets are now exactly:
   articles, conjunctions, prepositions, pronouns, copulas/auxiliaries,
@@ -111,7 +111,7 @@ Recorded rule choices (spec 05 leaves these to the engine):
   claims — a modified claim's token sequence must EQUAL its evidence
   facts' concatenated token sequence (``evidence_ids`` order), so
   deletions are rejected too (deleting ``never`` flipped meaning under
-  containment, spec.md:999). The E004 violation names the symmetric
+  containment, spec:999). The E004 violation names the symmetric
   token difference (added + missing; first differing token for pure
   reorders) in the unchanged message shape. Unmodified claims keep
   E009 raw-text exactness; the known-other-employer check stays.
@@ -125,7 +125,7 @@ Recorded rule choices (spec 05 leaves these to the engine):
   numeric normalization) must EQUAL its evidence facts' texts
   joined by a single space in ``evidence_ids`` order, so a sign
   flip (``+30%`` vs ``-30%``) fails though token-equal
-  (spec.md:489/:999). The E004 violation keeps its message shape:
+  (spec:489/:999). The E004 violation keeps its message shape:
   symmetric token difference when non-empty, otherwise both first
   differing whitespace-delimited raw tokens. Unmodified claims
   keep E009 exactness (no strip — recorded asymmetry; no locked
@@ -137,7 +137,7 @@ Recorded rule choices (spec 05 leaves these to the engine):
   an E004 cardinality violation ("modified with {n} evidence ids
   {...}; exactly one required") regardless of content, so
   concatenating two achievements verbatim no longer passes
-  (spec.md:491/:777, spec 06: one original achievement per
+  (spec:491/:777, spec 06: one original achievement per
   rewrite). The multi-fact join is removed; single-ID raw/sign
   naming is unchanged. Unconstructible through the assisted
   adapter (single ``evidence_id`` output schema) — the verifier
@@ -344,7 +344,7 @@ def verify_cv(
         # round-2l, Daniel waiver #11 — supersedes round-2k join):
         # a MODIFIED claim must cite exactly one evidence id
         # (cited entries; duplicates count as entries) —
-        # spec.md:491/:777 and spec 06 require one original
+        # spec:491/:777 and spec 06 require one original
         # achievement per rewrite, so concatenating two facts
         # verbatim fails cardinality regardless of content. With
         # exactly one cited id and resolved evidence, its raw

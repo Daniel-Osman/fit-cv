@@ -1,9 +1,9 @@
-"""fit-cv configuration (spec.md §8.4; contract docs/specs/08-...md).
+"""fit-cv configuration (spec §8.4).
 
 Centralised Settings with precedence CLI argument > environment variable >
 application default for every §8.4 key. Invalid values raise ConfigError
 carrying the source name (env var or CLI option) and the rejected value;
-the CLI layer maps that to exit 2 (spec.md §8.3). Nothing here reads
+the CLI layer maps that to exit 2 (spec §8.3). Nothing here reads
 credentials — GEMINI_API_KEY is the provider layer's concern (M2+).
 """
 

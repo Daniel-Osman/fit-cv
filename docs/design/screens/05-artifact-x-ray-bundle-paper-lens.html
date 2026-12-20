@@ -1,0 +1,498 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>05 · Artifact X-Ray &amp; Bundle (Paper + Lens) — fit-cv</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#141413',
+        'light-on-primary': '#F6F4EF',
+        'light-surface': '#F6F4EF',
+        'light-on-surface': '#141413',
+        'light-surface-sheet': '#FFFFFF',
+        'light-surface-muted': '#ECE9E0',
+        'light-on-surface-secondary': '#57554E',
+        'light-hairline': '#DBD7CD',
+        'light-status-pass': '#0F764A',
+        'light-status-pass-fill': '#E7F5EE',
+        'light-status-partial': '#B45309',
+        'light-status-partial-fill': '#FEF3C7',
+        'light-status-unmet': '#B91C1C',
+        'light-status-unmet-fill': '#FEE2E2',
+        'light-status-unknown': '#52525B',
+        'light-status-unknown-fill': '#F4F4F5',
+        'dark-primary': '#F4F3EE',
+        'dark-on-primary': '#0C0D0F',
+        'dark-surface': '#0C0D0F',
+        'dark-on-surface': '#F4F3EE',
+        'dark-surface-panel': '#14161A',
+        'dark-surface-raised': '#1D2026',
+        'dark-on-surface-muted': '#8B909A',
+        'dark-hairline': '#272B33',
+        'dark-status-pass': '#34D399',
+        'dark-status-pass-fill': '#0D2920',
+        'dark-status-partial': '#FBBF24',
+        'dark-status-partial-fill': '#2C210B',
+        'dark-status-unmet': '#F87171',
+        'dark-status-unmet-fill': '#2E1214',
+        'dark-status-unknown': '#9CA3AF',
+        'dark-status-unknown-fill': '#1F2228',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '64px',
+        'section-md': '120px',
+        'section-lg': '160px',
+        'page-margin': '96px',
+        'page-margin-mobile': '20px',
+      },
+      fontFamily: {
+        'display': ['"Geist"', 'sans-serif'],
+        'editorial': ['"Newsreader"', 'sans-serif'],
+        'heading': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-hero': ['64px', { lineHeight: '68px', letterSpacing: '-2.24px', fontWeight: '600' }],
+        'display-hero-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.96px', fontWeight: '600' }],
+        'display-section': ['44px', { lineHeight: '48px', letterSpacing: '-1.32px', fontWeight: '500' }],
+        'display-section-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'editorial-accent': ['64px', { lineHeight: '68px', letterSpacing: '-1.6px', fontWeight: '400' }],
+        'editorial-accent-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.64px', fontWeight: '400' }],
+        'heading-h2': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '500' }],
+        'heading-h3': ['18px', { lineHeight: '24px', letterSpacing: '-0.18px', fontWeight: '600' }],
+        'body-large': ['18px', { lineHeight: '28px', letterSpacing: '-0.09px', fontWeight: '400' }],
+        'body-base': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-terminal': ['13px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-micro-tag': ['11px', { lineHeight: '14px', letterSpacing: '0.66px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .a4-sheet-elevation {
+      box-shadow: 0 30px 70px -15px rgba(20, 20, 19, 0.16), 0 0 0 1px rgba(20, 20, 19, 0.06);
+    }
+    .crosshair-mark {
+      width: 7px;
+      height: 7px;
+      position: relative;
+      display: inline-block;
+    }
+    .crosshair-mark::before,
+    .crosshair-mark::after {
+      content: "";
+      position: absolute;
+      background-color: currentColor;
+    }
+    .crosshair-mark::before {
+      top: 3px;
+      left: 0;
+      width: 7px;
+      height: 1px;
+    }
+    .crosshair-mark::after {
+      left: 3px;
+      top: 0;
+      width: 1px;
+      height: 7px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-[1024px] antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- ACT 04: The Typst Artifact & Evidence X-Ray (Archival Paper) -->
+  <main class="min-h-[1024px] border-t border-light-hairline relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute top-0 left-page-margin-mobile lg:left-page-margin -translate-x-1/2 -translate-y-1/2"></span>
+    <span aria-hidden="true" class="crosshair-mark text-light-hairline absolute top-0 right-page-margin-mobile lg:right-page-margin translate-x-1/2 -translate-y-1/2"></span>
+
+    <section class="py-section-sm lg:py-section-md">
+      <div class="max-w-7xl mx-auto px-page-margin-mobile lg:px-page-margin">
+        <!-- Section Header & Interactive X-Ray Switch -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-lg mb-gutter-xl">
+          <div>
+            <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary block mb-gutter-sm" data-design-text-token="mono-micro-tag">[ 03 / COMPILED ARTIFACT &amp; EVIDENCE X-RAY ]</span>
+            <h1 class="font-display text-display-section-mobile lg:text-display-section text-light-on-surface text-balance" data-design-text-token="display-section">
+              One clean page. <em class="font-editorial italic font-normal">Every line traceable.</em>
+            </h1>
+          </div>
+
+          <!-- Interactive X-Ray Switch -->
+          <button id="xray-toggle-btn" type="button" aria-pressed="true" class="inline-flex items-center gap-gutter-sm h-10 px-gutter-md rounded-sm bg-light-surface-sheet border border-light-hairline hover:border-light-primary transition-colors duration-state-change ease-state-change">
+            <span id="xray-icon" class="material-symbols-outlined text-body-base text-light-status-pass" aria-hidden="true">my_location</span>
+            <span id="xray-label" class="font-mono text-mono-micro-tag uppercase text-light-on-surface" data-design-text-token="mono-micro-tag">Evidence X-Ray: ON</span>
+          </button>
+        </div>
+
+        <!-- Centerpiece Split: A4 Paper Stage (7-col) + Forensic Lens (5-col) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start relative">
+          <!-- A. Left Stage (7 Columns): Tactile Typst A4 Sheet inside Drafting Mat -->
+          <div class="lg:col-span-7 bg-light-surface-muted border border-light-hairline rounded p-gutter-lg lg:p-gutter-xl relative">
+            <!-- Drafting Mat Margin Annotations -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm mb-gutter-lg font-mono text-mono-micro-tag text-light-on-surface-secondary uppercase">
+              <span>TEMPLATE: resume.typ · A4 (210 × 297 mm)</span>
+              <span>PAGE 1 OF 1 · SINGLE COLUMN · NO GRAPHICS</span>
+            </div>
+
+            <!-- The Physical A4 Sheet (1:1.414 aspect, 2px radius, exclusive shadow) -->
+            <article class="bg-light-surface-sheet rounded-xs p-gutter-xl a4-sheet-elevation border border-light-hairline max-w-xl mx-auto space-y-gutter-md relative">
+              <!-- PDF Header -->
+              <header class="border-b border-light-hairline pb-gutter-md">
+                <div class="flex items-baseline justify-between gap-gutter-sm">
+                  <h2 class="font-heading text-heading-h3 uppercase tracking-wider text-light-on-surface" data-design-text-token="heading-h3">ALEX SMITH</h2>
+                  <span class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">Software Developer</span>
+                </div>
+                <p class="font-mono text-mono-micro-tag text-light-on-surface-secondary mt-gutter-xs" data-design-text-token="mono-micro-tag">
+                  alex@example.com · Beirut, Lebanon · <span class="underline">Portfolio</span>
+                </p>
+              </header>
+
+              <!-- Professional Summary -->
+              <div class="space-y-gutter-xs">
+                <h3 class="font-mono text-mono-micro-tag uppercase text-light-on-surface border-b border-light-hairline pb-gutter-xs" data-design-text-token="mono-micro-tag">PROFESSIONAL SUMMARY</h3>
+                <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">
+                  Software developer with experience in REST API development, database optimization and reporting automation.
+                </p>
+              </div>
+
+              <!-- Technical Skills -->
+              <div class="space-y-gutter-xs">
+                <h3 class="font-mono text-mono-micro-tag uppercase text-light-on-surface border-b border-light-hairline pb-gutter-xs" data-design-text-token="mono-micro-tag">TECHNICAL SKILLS</h3>
+                <p class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">Python · FastAPI · SQL</p>
+              </div>
+
+              <!-- Professional Experience -->
+              <div class="space-y-gutter-sm">
+                <h3 class="font-mono text-mono-micro-tag uppercase text-light-on-surface border-b border-light-hairline pb-gutter-xs" data-design-text-token="mono-micro-tag">PROFESSIONAL EXPERIENCE</h3>
+                <div class="flex items-baseline justify-between gap-gutter-sm">
+                  <span class="font-body text-body-base font-medium text-light-on-surface" data-design-text-token="body-base">Software Developer — Acme Labs</span>
+                  <span class="font-mono text-mono-micro-tag text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-micro-tag">2024–2025</span>
+                </div>
+
+                <!-- Interactive Bullet 1 (fact_001 - Active Default) -->
+                <button type="button" data-fact="fact_001" class="xray-bullet w-full text-left p-gutter-sm rounded-sm bg-light-status-pass-fill border-l-2 border-light-status-pass flex items-center justify-between gap-gutter-sm relative transition-colors duration-state-change ease-state-change">
+                  <span class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">• Built 3 REST APIs using FastAPI and SQL.</span>
+                  <span class="xray-tag font-mono text-mono-micro-tag text-light-status-pass shrink-0" data-design-text-token="mono-micro-tag">fact_001</span>
+                </button>
+
+                <!-- Interactive Bullet 2 (fact_002) -->
+                <button type="button" data-fact="fact_002" class="xray-bullet w-full text-left p-gutter-sm rounded-sm border border-dashed border-light-status-pass hover:bg-light-status-pass-fill flex items-center justify-between gap-gutter-sm relative transition-colors duration-state-change ease-state-change">
+                  <span class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">• Reduced database load time by 35%.</span>
+                  <span class="xray-tag font-mono text-mono-micro-tag text-light-on-surface-secondary shrink-0" data-design-text-token="mono-micro-tag">fact_002</span>
+                </button>
+              </div>
+
+              <!-- Selected Projects -->
+              <div class="space-y-gutter-sm">
+                <h3 class="font-mono text-mono-micro-tag uppercase text-light-on-surface border-b border-light-hairline pb-gutter-xs" data-design-text-token="mono-micro-tag">SELECTED PROJECTS</h3>
+                <div class="font-body text-body-base font-medium text-light-on-surface" data-design-text-token="body-base">Data Analytics Platform</div>
+                <button type="button" data-fact="fact_003" class="xray-bullet w-full text-left p-gutter-sm rounded-sm border border-dashed border-light-status-pass hover:bg-light-status-pass-fill flex items-center justify-between gap-gutter-sm relative transition-colors duration-state-change ease-state-change">
+                  <span class="font-body text-body-base text-light-on-surface" data-design-text-token="body-base">• Developed an automated reporting pipeline.</span>
+                  <span class="xray-tag font-mono text-mono-micro-tag text-light-on-surface-secondary shrink-0" data-design-text-token="mono-micro-tag">fact_003</span>
+                </button>
+              </div>
+
+              <!-- Education -->
+              <div class="space-y-gutter-xs">
+                <h3 class="font-mono text-mono-micro-tag uppercase text-light-on-surface border-b border-light-hairline pb-gutter-xs" data-design-text-token="mono-micro-tag">EDUCATION</h3>
+                <p class="font-body text-body-base text-light-on-surface-secondary" data-design-text-token="body-base">BSc Computer Science — Example University, 2023</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- B. Right Rail (5 Columns, Sticky): Forensic Lens & ATS Readiness -->
+          <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-gutter-md relative">
+            <!-- SVG Orthogonal Trace Connector (visible when X-Ray ON) -->
+            <svg id="xray-connector" class="hidden lg:block absolute -left-8 top-44 w-8 h-6 text-light-status-pass" viewBox="0 0 32 24" fill="none" aria-hidden="true">
+              <circle cx="3" cy="12" r="3" fill="currentColor"></circle>
+              <path d="M6 12 H32" stroke="currentColor" stroke-width="1.5"></path>
+            </svg>
+
+            <!-- Card 1: Source Lineage Inspector (Obsidian #0C0D0F) -->
+            <article class="bg-dark-surface text-dark-on-surface border border-dark-hairline rounded overflow-hidden">
+              <header class="px-gutter-md py-gutter-sm bg-dark-surface-panel border-b border-dark-hairline flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted" data-design-text-token="mono-micro-tag">EVIDENCE LINEAGE</span>
+                  <span id="inspector-fact-id" class="font-mono text-mono-micro-tag text-dark-status-pass" data-design-text-token="mono-micro-tag">[ # fact_001 ]</span>
+                </div>
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                  <span class="material-symbols-outlined text-body-base" aria-hidden="true">check_circle</span>
+                  VERIFIED · E001–E012
+                </span>
+              </header>
+
+              <div class="divide-y divide-dark-hairline">
+                <!-- Trace Block 01 -->
+                <div class="p-gutter-md space-y-gutter-xs">
+                  <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block" data-design-text-token="mono-micro-tag">01 · AUTHORITATIVE SOURCE (profile.yaml)</span>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface-muted space-y-gutter-xs">
+                    <div>role: <span id="ins-role" class="text-dark-on-surface">Software Developer</span> · company: <span id="ins-company" class="text-dark-on-surface">Acme Labs</span></div>
+                    <div>text: <span id="ins-text" class="text-dark-on-surface">&#34;Built 3 REST APIs using FastAPI and SQL.&#34;</span></div>
+                    <div>metrics: <span id="ins-metrics" class="text-dark-status-pass">{ api_count: 3 }</span> · skills: <span id="ins-skills" class="text-dark-on-surface">skill_002, skill_003</span></div>
+                  </div>
+                </div>
+
+                <!-- Trace Block 02 -->
+                <div class="p-gutter-md space-y-gutter-xs">
+                  <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block" data-design-text-token="mono-micro-tag">02 · MATCHED REQUIREMENT (job.json)</span>
+                  <div class="font-mono text-mono-terminal text-dark-on-surface-muted space-y-gutter-xs">
+                    <div><span id="ins-req" class="text-dark-on-surface">req_001</span> · priority: <span class="text-dark-status-partial">required</span></div>
+                    <div>source_quote: <span id="ins-quote" class="text-dark-on-surface">&#34;Strong Python &amp; REST API development skills&#34;</span></div>
+                  </div>
+                </div>
+
+                <!-- Trace Block 03 -->
+                <div class="p-gutter-md space-y-gutter-sm">
+                  <span class="font-mono text-mono-micro-tag uppercase text-dark-on-surface-muted block" data-design-text-token="mono-micro-tag">03 · COMPILER GUARANTEES APPLIED</span>
+                  <div class="flex flex-wrap gap-gutter-xs font-mono text-mono-micro-tag">
+                    <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass">✓ E001 Evidence Linked</span>
+                    <span id="ins-metric-rule" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass">✓ E003 Metric &#34;3&#34; Exact</span>
+                    <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass">✓ E004 Employer Locked</span>
+                    <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-status-pass-fill text-dark-status-pass">✓ E009 Strict Fidelity</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2: ATS Readiness Card -->
+            <article class="bg-light-surface-muted border border-light-hairline rounded p-gutter-lg space-y-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm border-b border-light-hairline pb-gutter-sm">
+                <span class="font-mono text-mono-micro-tag uppercase text-light-on-surface-secondary" data-design-text-token="mono-micro-tag">ATS READINESS · PYPDF VERIFICATION</span>
+                <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-status-pass-fill text-light-status-pass font-mono text-mono-micro-tag uppercase" data-design-text-token="mono-micro-tag">
+                  <span class="material-symbols-outlined text-body-base" aria-hidden="true">check_circle</span>
+                  PASSED
+                </span>
+              </header>
+
+              <div class="space-y-gutter-xs font-mono text-mono-terminal tabular-nums">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="text-light-on-surface-secondary">Page count</span>
+                  <span class="text-light-on-surface">1 / 1 page · <span class="text-light-status-pass">[ PASS ]</span></span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="text-light-on-surface-secondary">Text extraction</span>
+                  <span class="text-light-on-surface">1,412 chars · <span class="text-light-status-pass">[ PASS ]</span></span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="text-light-on-surface-secondary">Machine headings</span>
+                  <span class="text-light-on-surface">5 / 5 standard · <span class="text-light-status-pass">[ PASS ]</span></span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="text-light-on-surface-secondary">Contact &amp; URLs</span>
+                  <span class="text-light-on-surface">Clickable · <span class="text-light-status-pass">[ PASS ]</span></span>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="text-light-on-surface-secondary">Numerical metrics</span>
+                  <span class="text-light-on-surface">3, 35% intact · <span class="text-light-status-pass">[ PASS ]</span></span>
+                </div>
+              </div>
+
+              <p class="font-body text-body-base text-light-on-surface-secondary pt-gutter-xs border-t border-light-hairline" data-design-text-token="body-base">
+                Checks PDF extractability and ATS readiness—never makes unverifiable claims of commercial ATS guarantees.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Bottom Showcase: The 6-Artifact Bundle Drawer (1248px Full-Width) -->
+        <div class="mt-section-sm bg-dark-surface-panel text-dark-on-surface border border-dark-hairline rounded overflow-hidden">
+          <!-- Path Header -->
+          <div class="px-gutter-lg py-gutter-sm bg-dark-surface border-b border-dark-hairline flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm font-mono text-mono-terminal text-dark-on-surface">
+              <span class="material-symbols-outlined text-body-base text-dark-on-surface-muted" aria-hidden="true">folder</span>
+              <span>output/backend-developer-a1b2c3/</span>
+            </div>
+            <span class="font-mono text-mono-micro-tag text-dark-on-surface-muted tabular-nums">
+              profile_hash: 8f9c2a... · job_hash: 4d1e7b...
+            </span>
+          </div>
+
+          <!-- 6 Interactive File Tabs -->
+          <div class="px-gutter-lg bg-dark-surface-panel border-b border-dark-hairline flex flex-wrap items-center gap-gutter-xs overflow-x-auto" role="tablist" aria-label="Output bundle files">
+            <button type="button" data-bundle="resume_pdf" class="bundle-tab px-gutter-md py-gutter-sm font-mono text-mono-micro-tag text-dark-on-surface-muted hover:text-dark-on-surface border-b-2 border-transparent transition-colors duration-state-change ease-state-change">resume.pdf</button>
+            <button type="button" data-bundle="audit_json" class="bundle-tab px-gutter-md py-gutter-sm font-mono text-mono-micro-tag text-dark-on-surface border-b-2 border-dark-status-pass transition-colors duration-state-change ease-state-change">audit.json</button>
+            <button type="button" data-bundle="resume_json" class="bundle-tab px-gutter-md py-gutter-sm font-mono text-mono-micro-tag text-dark-on-surface-muted hover:text-dark-on-surface border-b-2 border-transparent transition-colors duration-state-change ease-state-change">resume.json</button>
+            <button type="button" data-bundle="fit_report" class="bundle-tab px-gutter-md py-gutter-sm font-mono text-mono-micro-tag text-dark-on-surface-muted hover:text-dark-on-surface border-b-2 border-transparent transition-colors duration-state-change ease-state-change">fit-report.md</button>
+            <button type="button" data-bundle="run_json" class="bundle-tab px-gutter-md py-gutter-sm font-mono text-mono-micro-tag text-dark-on-surface-muted hover:text-dark-on-surface border-b-2 border-transparent transition-colors duration-state-change ease-state-change">run.json</button>
+            <button type="button" data-bundle="job_json" class="bundle-tab px-gutter-md py-gutter-sm font-mono text-mono-micro-tag text-dark-on-surface-muted hover:text-dark-on-surface border-b-2 border-transparent transition-colors duration-state-change ease-state-change">job.json</button>
+          </div>
+
+          <!-- Preview Canvas -->
+          <div class="p-gutter-lg bg-dark-surface">
+            <pre id="bundle-preview" class="font-mono text-mono-terminal text-dark-on-surface overflow-x-auto leading-relaxed"><code>{
+  &#34;passed&#34;: <span class="text-dark-status-pass">true</span>,
+  &#34;evidence_coverage&#34;: <span class="text-dark-status-pass">1.0</span>,
+  &#34;review_status&#34;: &#34;strict_verbatim&#34;,
+  &#34;rules_checked&#34;: [&#34;E001&#34;, &#34;E002&#34;, &#34;E003&#34;, &#34;E004&#34;, &#34;E005&#34;, &#34;E006&#34;, &#34;E007&#34;, &#34;E008&#34;, &#34;E009&#34;, &#34;E010&#34;, &#34;E011&#34;, &#34;E012&#34;],
+  &#34;violations&#34;: []
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var xrayOn = true;
+      var xrayBtn = document.getElementById('xray-toggle-btn');
+      var xrayLabel = document.getElementById('xray-label');
+      var xrayIcon = document.getElementById('xray-icon');
+      var xrayConnector = document.getElementById('xray-connector');
+      var bullets = document.querySelectorAll('.xray-bullet');
+
+      function updateXrayStyles() {
+        bullets.forEach(function (b) {
+          var tag = b.querySelector('.xray-tag');
+          if (!xrayOn) {
+            b.classList.remove('bg-light-status-pass-fill', 'border-l-2', 'border-light-status-pass', 'border', 'border-dashed');
+            if (tag) tag.classList.add('hidden');
+          } else {
+            if (tag) tag.classList.remove('hidden');
+            if (b.getAttribute('data-selected') === 'true') {
+              b.classList.add('bg-light-status-pass-fill', 'border-l-2', 'border-light-status-pass');
+              b.classList.remove('border', 'border-dashed');
+            } else {
+              b.classList.add('border', 'border-dashed', 'border-light-status-pass');
+              b.classList.remove('bg-light-status-pass-fill', 'border-l-2');
+            }
+          }
+        });
+        if (xrayConnector) {
+          if (xrayOn) xrayConnector.classList.remove('lg:hidden');
+          else xrayConnector.classList.add('lg:hidden');
+        }
+      }
+
+      document.querySelector('[data-fact="fact_001"]').setAttribute('data-selected', 'true');
+
+      xrayBtn.addEventListener('click', function () {
+        xrayOn = !xrayOn;
+        xrayBtn.setAttribute('aria-pressed', xrayOn ? 'true' : 'false');
+        xrayLabel.textContent = xrayOn ? 'Evidence X-Ray: ON' : 'Pure PDF View: OFF';
+        xrayIcon.textContent = xrayOn ? 'my_location' : 'picture_as_pdf';
+        updateXrayStyles();
+      });
+
+      var factDetails = {
+        fact_001: {
+          role: 'Software Developer',
+          company: 'Acme Labs',
+          text: '"Built 3 REST APIs using FastAPI and SQL."',
+          metrics: '{ api_count: 3 }',
+          skills: 'skill_002, skill_003',
+          req: 'req_001',
+          quote: '"Strong Python & REST API development skills"',
+          rule: '✓ E003 Metric "3" Exact'
+        },
+        fact_002: {
+          role: 'Software Developer',
+          company: 'Acme Labs',
+          text: '"Reduced database load time by 35%."',
+          metrics: '{ latency_reduction_pct: 35 }',
+          skills: 'skill_003',
+          req: 'req_002',
+          quote: '"Experience optimizing SQL query performance"',
+          rule: '✓ E003 Metric "35%" Exact'
+        },
+        fact_003: {
+          role: 'Project Lead',
+          company: 'Data Analytics Platform',
+          text: '"Developed an automated reporting pipeline."',
+          metrics: '{}',
+          skills: 'skill_001, skill_003',
+          req: 'req_004',
+          quote: '"Reporting automation experience"',
+          rule: '✓ E003 Zero Unverified Numbers'
+        }
+      };
+
+      bullets.forEach(function (b) {
+        b.addEventListener('click', function () {
+          bullets.forEach(function (other) { other.setAttribute('data-selected', 'false'); });
+          b.setAttribute('data-selected', 'true');
+          var fid = b.getAttribute('data-fact');
+          var d = factDetails[fid];
+          document.getElementById('inspector-fact-id').textContent = '[ # ' + fid + ' ]';
+          document.getElementById('ins-role').textContent = d.role;
+          document.getElementById('ins-company').textContent = d.company;
+          document.getElementById('ins-text').textContent = d.text;
+          document.getElementById('ins-metrics').textContent = d.metrics;
+          document.getElementById('ins-skills').textContent = d.skills;
+          document.getElementById('ins-req').textContent = d.req;
+          document.getElementById('ins-quote').textContent = d.quote;
+          document.getElementById('ins-metric-rule').textContent = d.rule;
+          updateXrayStyles();
+        });
+      });
+
+      var bundleContents = {
+        resume_pdf: 'PDF Binary · 42.8 KB · A4 (210 × 297 mm) · 1 page · 1,412 extractable chars (pypdf PASS)',
+        audit_json: '{\n  "passed": true,\n  "evidence_coverage": 1.0,\n  "review_status": "strict_verbatim",\n  "rules_checked": ["E001", "E002", "E003", "E004", "E005", "E006", "E007", "E008", "E009", "E010", "E011", "E012"],\n  "violations": []\n}',
+        resume_json: '{\n  "candidate": "Alex Smith",\n  "mode": "strict",\n  "claims": [\n    { "fact_id": "fact_001", "text": "Built 3 REST APIs using FastAPI and SQL." },\n    { "fact_id": "fact_002", "text": "Reduced database load time by 35%." }\n  ]\n}',
+        fit_report: '# Fit Report — Software Developer (76/100)\n- [MATCHED] req_001: Python & FastAPI REST APIs (fact_001)\n- [UNKNOWN] req_002: Kubernetes experience\n- Mandatory Gate: ALL MANDATORY REQUIREMENTS MET',
+        run_json: '{\n  "latency_seconds": 4.8,\n  "llm_calls": 1,\n  "tokens_total": 1840,\n  "estimated_cost_usd": 0.003,\n  "exit_code": 0\n}',
+        job_json: '{\n  "title": "Backend Developer",\n  "requirements": [\n    { "id": "req_001", "priority": "required", "source_quote": "Strong Python & REST API development skills" }\n  ]\n}'
+      };
+
+      var bundleTabs = document.querySelectorAll('.bundle-tab');
+      var bundlePreview = document.getElementById('bundle-preview');
+      bundleTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          bundleTabs.forEach(function (t) {
+            t.classList.remove('text-dark-on-surface', 'border-dark-status-pass');
+            t.classList.add('text-dark-on-surface-muted', 'border-transparent');
+          });
+          tab.classList.remove('text-dark-on-surface-muted', 'border-transparent');
+          tab.classList.add('text-dark-on-surface', 'border-dark-status-pass');
+          bundlePreview.textContent = bundleContents[tab.getAttribute('data-bundle')];
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
