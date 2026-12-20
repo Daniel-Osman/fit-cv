@@ -1,7 +1,7 @@
 /* fit-cv front door — from docs/design/ screens 03 + 05 + 06, design-system.md.
-   Fonts: system stack only (no downloads). Sans = system-ui stack (Geist role);
-   serif accent = Georgia stack (Newsreader role); mono = ui-monospace stack
-   (Geist Mono role) with tabular numbers. */
+   Fonts: self-hosted OFL woff2 in assets/fonts/ — Geist (sans/display),
+   Newsreader (editorial italic accent), Geist Mono (tabular mono); system
+   stacks follow as fallbacks. Zero external requests. */
 
 :root {
   --paper: #F6F4EF;
@@ -30,10 +30,19 @@
   --pass-dark-fill: #0D2920;
   --unmet-dark: #F87171;
   --unmet-dark-fill: #2E1214;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
-  --mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --serif: "Newsreader", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
 }
+
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/Geist-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/Geist-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/Geist-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/fonts/Geist-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/GeistMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/fonts/GeistMono-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/fonts/GeistMono-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 400; font-display: swap; src: url("assets/fonts/Newsreader-Italic.woff2") format("woff2"); }
 
 * { box-sizing: border-box; }
 
@@ -166,7 +175,19 @@ p code, li code, td code, dd code, dt code {
 .site-nav a:hover { color: var(--ink); background: var(--muted); }
 
 /* ---------- hero ---------- */
-.hero { padding: 64px 0 0; }
+.hero {
+  min-height: calc(100vh - 65px);
+  min-height: calc(100svh - 65px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 0 64px;
+}
+.hero-inner { width: min(880px, 100%); margin-inline: auto; }
+.hero h1 { margin-inline: auto; max-width: 20ch; }
+.hero .lead { margin-inline: auto; }
+.hero .install-row { justify-content: center; }
 .eyebrow {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
@@ -650,6 +671,74 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
 }
 .footer-in p { margin: 0; font-size: 14px; color: var(--secondary); max-width: 44ch; }
 .footer-in .colophon { max-width: 62ch; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; line-height: 1.65; }
+
+
+/* ---------- demo (first section after hero) ---------- */
+.demo-section .demo-figure { max-width: 920px; margin-inline: auto; }
+.demo-section .install-note { max-width: 920px; margin: 18px auto 0; }
+.demo-section .chip-row { max-width: 920px; margin: 16px auto 0; }
+#premise .source-pair { margin-top: 30px; }
+
+/* ---------- Evidence X-Ray (screen 05) ---------- */
+.xray-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 14px; }
+.xray-toggle {
+  min-height: 44px; padding: 10px 16px; font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--sheet); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px; cursor: pointer;
+}
+.xray-toggle:hover { background: var(--ink); color: var(--paper); }
+.xray-hint { margin: 0; font-size: 13.5px; color: var(--secondary); }
+.sheet-claims li.xray-claim { border-left: 3px solid var(--pass-border); background: var(--pass-fill); padding: 4px 10px; border-radius: 0 4px 4px 0; }
+.sheet.xray-off .xray-tag { display: none; }
+.sheet.xray-off .sheet-claims li.xray-claim { border-left-color: transparent; background: transparent; }
+
+/* ---------- bundle tabs (screen 05) ---------- */
+.bundle-view { background: var(--engine); border: 1px solid var(--engine-hairline); border-radius: 8px; margin-top: 24px; overflow: hidden; }
+.bundle-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 8px 10px 0; border-bottom: 1px solid var(--engine-hairline); }
+.bundle-tab {
+  font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--engine-muted);
+  background: transparent; border: 0; border-bottom: 2px solid transparent;
+  padding: 12px 14px; min-height: 44px; cursor: pointer;
+}
+.bundle-tab:hover { color: var(--engine-text); }
+.bundle-tab[aria-pressed="true"] { color: var(--engine-text); border-bottom-color: var(--pass-dark); }
+.bundle-tab:focus-visible { outline-color: var(--engine-text); }
+.bundle-note { margin: 0; padding: 14px 18px 4px; font-size: 12.5px; line-height: 1.55; color: var(--engine-body); }
+.bundle-note code { background: var(--engine-raised); color: var(--engine-text); }
+.bundle-panel { border: 0; border-radius: 0; max-height: 420px; overflow: auto; }
+
+/* ---------- rule matrix (screen 06) ---------- */
+.rule-hint { margin: 0 0 14px; font-size: 13.5px; color: var(--secondary); }
+.rule-matrix {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: var(--engine-hairline); border: 1px solid var(--engine-hairline);
+  border-radius: 8px 8px 0 0; overflow: hidden;
+}
+.rule-cell {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start;
+  background: var(--engine-panel); color: var(--engine-text); border: 0;
+  text-align: left; padding: 16px; min-height: 68px; cursor: pointer;
+}
+.rule-cell code { color: var(--pass-dark); background: transparent; padding: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; }
+.rule-cell span { font-size: 14px; line-height: 1.4; }
+.rule-cell:hover { background: var(--engine-raised); }
+.rule-cell[aria-pressed="true"] { background: var(--engine-raised); box-shadow: inset 0 0 0 1px var(--pass-dark); }
+.rule-cell:focus-visible { outline-color: var(--engine-text); outline-offset: -2px; }
+.rule-detail {
+  background: var(--engine); color: var(--engine-text);
+  border: 1px solid var(--engine-hairline); border-top: 0; border-radius: 0 0 8px 8px;
+  padding: 16px 18px; margin-bottom: 8px;
+}
+.rule-detail p { margin: 0; font-size: 14.5px; line-height: 1.55; }
+.rule-detail code { color: var(--pass-dark); background: transparent; padding: 0; font-weight: 600; }
+.rule-fallback { margin: 16px 0 0; padding-left: 20px; line-height: 1.6; color: #35332E; }
+.rule-fallback code { font-weight: 650; }
+
+@media (max-width: 700px) {
+  .rule-matrix { grid-template-columns: 1fr 1fr; }
+  .bundle-panel { max-height: 340px; }
+}
 
 /* ---------- responsive: tablet ---------- */
 @media (max-width: 1080px) {
