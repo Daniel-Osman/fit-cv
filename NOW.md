@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-0.1.1 prep committed (URL-ingestion release; awaiting Helm tag/publish). Published 0.1.0 live on PyPI (tag v0.1.0). Shelf: portfolio page filed.
+0.1.1 published 2026-12-20 on PyPI (tag v0.1.1) with URL ingestion; ledger fully ticked (0 open). Shelf: portfolio page, multicast FOLLOW-UP residual (.is_global in ingest.py).
 
 ## Verified
 

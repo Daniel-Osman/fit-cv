@@ -2,8 +2,8 @@
 
 ## 0.1.1 (2026-12-20)
 
-Prepared 2026-12-20 for release; publishing (tag + PyPI upload) pending
-separate approval at tag time.
+Published 2026-12-20 on PyPI (tag `v0.1.1` -> `cc6b509`, Publish run
+`50554442372` attempt 1 SUCCESS; install with `pip install fit-cv==0.1.1`).
 
 ### Added
 
