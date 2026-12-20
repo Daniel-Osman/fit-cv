@@ -16,3 +16,9 @@ Recorded verbatim in substance, attributed to Daniel, kept safe per his standing
 - Terminal preview must play when the user lands on it, for once (play-once; reliability/replay amendment applies).
 - Highlighted inline code text is not clear — fix contrast.
 - Standing: "make sure this design reflects exactly what we offer; if there is something that we don't offer, or something that we offer differently, please escalate" + "record every note I say to keep it safe."
+
+Escalation decisions (2026-12-20, Daniel, via Helm question set following the fact audit of the front door):
+
+- Rename: hero button "Inspect live compiler ↓" → "Inspect the sample artifact ↓" (it anchors to `#artifact`, the static fictional sample X-Ray — the page runs no compiler). Attributed to Daniel, 2026-12-20.
+- Gate qualifier: proof-strip centre gate miniature (steps `[ OK ]` / `[ PASS ]` / `[ READY ]`) gets a small "Recorded sample" tag adjacent to it, so it cannot be read as a current run outcome. Attributed to Daniel, 2026-12-20.
+- SECURITY scope: `SECURITY.md` scope statement updated from shipped 0.1.0 behaviour only to shipped 0.1.1 behaviour including URL ingestion under the SSRF policy the document describes (scope line only; security claims unchanged). Attributed to Daniel, 2026-12-20.

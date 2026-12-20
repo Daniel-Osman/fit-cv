@@ -359,6 +359,16 @@ p code, li code, td code, dd code, dt code {
 .proof-steps strong { font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
 .proof-steps span { color: var(--pass-dark); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
 .proof-gate-foot { margin: auto 0 0; padding-top: 10px; font-size: 12.5px; color: var(--engine-body); }
+/* The gate miniature is a recorded sample, tagged so its [ OK ]/[ PASS ]
+   steps cannot be read as a current run outcome. Engine tokens only. */
+.proof-gate-tagrow { margin: 5px 0 0; }
+.proof-gate-tag {
+  display: inline-flex; align-items: center;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--engine-body); background: var(--engine-raised);
+  border: 1px solid var(--engine-hairline); border-radius: 4px; padding: 2px 8px;
+}
 .proof-sheet {
   background: var(--sheet);
   border: 1px solid var(--hairline);
@@ -1261,7 +1271,9 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
 .cmd-preview.is-revealing .cmd-line { opacity: 0; }
 .cmd-preview.is-revealing .cmd-line.is-in { opacity: 1; transition: opacity 150ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
-  .cmd-preview.is-revealing .cmd-line { opacity: 1; }
+  /* Automatic playback never hides lines here; a user-initiated Replay
+     (.is-replaying) opts into the sequential typewriter instead. */
+  .cmd-preview.is-revealing:not(.is-replaying) .cmd-line { opacity: 1; }
 }
 .cmd-preview-foot {
   padding: 12px 24px; border-top: 1px solid var(--engine-hairline);

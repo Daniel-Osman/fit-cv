@@ -3,7 +3,8 @@
 fit-cv is a local-first CLI (spec.md §16 lists this document as a release
 deliverable). This page states how credentials and untrusted input are
 handled, and what the known limitations are. It describes the shipped
-0.1.0 behaviour only.
+0.1.1 behaviour, including URL ingestion under the SSRF policy described
+below.
 
 ## API key handling
 

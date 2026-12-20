@@ -42,7 +42,7 @@
         <code class="install-cmd" aria-label="Install command: pip install fit-cv version 0.1.1">$ pip install fit-cv==0.1.1</code>
         <button type="button" class="copy-btn pill-copy" data-copy="pip install fit-cv==0.1.1" hidden aria-label="Copy install command"><span aria-hidden="true">⧉</span> Copy</button>
       </span>
-      <a class="btn-inspect" href="#artifact">Inspect live compiler <span aria-hidden="true">↓</span></a>
+      <a class="btn-inspect" href="#artifact">Inspect the sample artifact <span aria-hidden="true">↓</span></a>
       <span class="copy-status" role="status" aria-live="polite"></span>
     </div>
     <p class="micro-spec">Python 3.12+ · Typst A4 PDF · No database</p>
@@ -69,6 +69,7 @@
           <li><strong>03 Gate E001–E012</strong><span>[ PASS ]</span></li>
           <li><strong>04 Render</strong><span>[ READY ]</span></li>
         </ol>
+        <p class="proof-gate-tagrow"><span class="proof-gate-tag">Recorded sample</span></p>
         <p class="proof-gate-foot">Typst A4 · 1 page<br>A failed run publishes nothing.</p>
       </div>
       <span class="proof-arrow" aria-hidden="true">→</span>
@@ -974,8 +975,10 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
      even if the panel scrolls out mid-play). The Replay button (revealed
      by this script, >=44px) restarts the typewriter from the top on
      click/Enter/Space — once per click, no loop, no restart on scroll
-     re-entry alone. Under reduced-motion playback and replay both
-     settle instantly to the static transcript. On completion every
+     re-entry alone. Under reduced-motion automatic playback settles
+     instantly to the static transcript (no surprise motion), but the
+     Replay button still performs the full typewriter playback on an
+     explicit press — see cmdPlay. On completion every
      transient class is removed and the settled DOM is the static
      render again. No aria-live updates. */
   var cmdPreview = document.querySelector(".cmd-preview");
@@ -1013,6 +1016,7 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
         if (runId !== cmdRunId) { return; }
         cmdLines.forEach(function (line, i) { line.textContent = cmdTexts[i]; });
         cmdPreview.classList.remove("is-revealing");
+        cmdPreview.classList.remove("is-replaying");
         cmdLines.forEach(function (line) { line.classList.remove("is-in"); });
       }
       function cmdRunStep(stepIndex, runId) {
@@ -1041,15 +1045,21 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
           })();
         }
       }
-      function cmdPlay() {
+      /* userInitiated: the Replay button is an explicit press, so it always
+         performs the visible typewriter playback — including under
+         prefers-reduced-motion, where automatic landing playback stays
+         static (no surprise motion) but animation the user asked for with
+         their own click/Enter/Space is expected and honoured. */
+      function cmdPlay(userInitiated) {
         cmdRunId += 1;
         var runId = cmdRunId;
-        if (cmdReduced()) { cmdFinish(runId); return; }
+        if (!userInitiated && cmdReduced()) { cmdFinish(runId); return; }
         cmdReset();
+        cmdPreview.classList.add("is-replaying");
         cmdRunStep(0, runId);
       }
       if (cmdReplay) {
-        cmdReplay.addEventListener("click", cmdPlay);
+        cmdReplay.addEventListener("click", function () { cmdPlay(true); });
       }
       if (!cmdReduced() && "IntersectionObserver" in window) {
         cmdReset();
