@@ -399,7 +399,6 @@ h1 {
 .tag-quar { margin: 0; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--unmet); }
 
 .demo-figure {
-  display: none;
   margin: 28px auto 0;
   max-width: 880px;
   background: var(--engine);
@@ -408,7 +407,40 @@ h1 {
   overflow: hidden;
   text-align: left;
 }
-.demo-figure.is-open { display: block; }
+/* Watch demo pop-up: the terminal card inside a native modal dialog.
+   Closed by default (UA dialog display), so it never occupies hero flow. */
+.demo-dialog {
+  width: min(880px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  border: 1px solid var(--engine-hairline);
+  border-radius: 8px;
+  background: var(--engine);
+  color: var(--engine-text);
+  overflow-y: auto;
+}
+.demo-dialog::backdrop { background: rgba(12, 13, 15, 0.85); }
+.demo-dialog-card { margin: 0; max-width: none; border: 0; border-radius: 0; }
+.demo-close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  background: var(--engine-raised);
+  color: var(--engine-text);
+  border: 1px solid var(--engine-hairline);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.demo-close:hover { background: var(--engine-text); color: var(--engine); }
+.demo-dialog :focus-visible { outline-color: var(--engine-text); }
 .demo-head {
   display: flex;
   flex-wrap: wrap;
@@ -1128,6 +1160,7 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
   .demo-head { padding: 9px 12px; }
   .demo-head-note { margin-left: 0; }
   .demo-cap { padding: 11px 12px 12px; }
+  .demo-dialog { width: calc(100vw - 24px); max-width: calc(100vw - 24px); }
   .site-nav { margin-left: 0; width: 100%; flex-wrap: wrap; overflow-x: visible; }
   .site-nav a { flex: 1 1 30%; justify-content: center; }
   .source-pair { grid-template-columns: 1fr; }
