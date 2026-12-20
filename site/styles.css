@@ -206,7 +206,7 @@ p code, li code, td code, dd code, dt code {
   display: inline-flex;
   align-items: center;
 }
-.pill-copy {
+.copy-btn.pill-copy {
   border: 0;
   border-left: 1px solid var(--engine-hairline);
   border-radius: 0;
