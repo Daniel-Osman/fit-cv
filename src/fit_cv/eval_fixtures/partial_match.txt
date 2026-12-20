@@ -1,0 +1,5 @@
+Backend Engineer at Contoso Cloud.
+
+Python experience is required for internal tooling.
+Kubernetes experience is required for deployments.
+Rust experience is required for performance work.

@@ -1,0 +1,86 @@
+# Fictional example career profile (spec §6.1 shape; no real career data).
+# Every achievement is an evidence fact with a stable id and skill references;
+# ids are globally unique and every skill_ids entry resolves to a skill above.
+schema_version: 1
+
+identity:
+  name: "Alex Smith"
+  email: "alex@example.com"
+  phone: "+0000000000"
+  location: "Beirut, Lebanon"
+  links:
+    github: "https://github.com/example"
+    portfolio: "https://example.com"
+
+professional_titles:
+  - "Software Developer"
+  - "AI Engineer"
+
+skills:
+  - id: skill_001
+    name: "Python"
+    aliases: ["Python 3"]
+
+  - id: skill_002
+    name: "FastAPI"
+    aliases: []
+
+  - id: skill_003
+    name: "SQL"
+    aliases: []
+
+experience:
+  - id: exp_001
+    role: "Software Developer"
+    company: "Acme Labs"
+    start_date: "2024-01"
+    end_date: "2025-06"
+
+    achievements:
+      - id: fact_001
+        text: "Built 3 REST APIs using FastAPI and SQL."
+        skill_ids:
+          - skill_002
+          - skill_003
+        metrics:
+          api_count: 3
+        tags:
+          - backend
+          - api-development
+
+      - id: fact_002
+        text: "Reduced database load time by 35%."
+        skill_ids:
+          - skill_003
+        metrics:
+          reduction_pct: 35
+        tags:
+          - performance
+          - database-optimization
+
+projects:
+  - id: project_001
+    name: "Data Analytics Platform"
+    url: "https://github.com/example/project"
+
+    achievements:
+      - id: fact_003
+        text: "Developed an automated reporting pipeline."
+        skill_ids:
+          - skill_001
+          - skill_003
+        tags:
+          - automation
+          - analytics
+
+education:
+  - id: edu_001
+    institution: "Example University"
+    qualification: "BSc Computer Science"
+    graduation_year: 2023
+
+certifications: []
+
+languages:
+  - name: "English"
+    proficiency: "Professional"
