@@ -29,7 +29,7 @@
   <!-- ============ HERO (screen 03): headline, CTA pair, proof strip ============ -->
   <section class="hero" aria-labelledby="hero-h">
     <p class="eyebrow"><span aria-hidden="true">+</span> Local-first · Evidence-grounded resume compiler</p>
-    <h1 id="hero-h">Your resume, compiled from evidence — <span class="serif-accent hero-serif">never invented.</span></h1>
+    <h1 id="hero-h">Your resume, compiled<br>from evidence — <span class="serif-accent hero-serif">never invented.</span></h1>
     <p class="lead">Treat your career profile as authoritative source code. AI parses the job description; deterministic software controls every claim on the page.</p>
     <div class="hero-cta">
       <span class="install-pill">
@@ -73,6 +73,16 @@
         <p class="proof-note">Typst A4 · 1 page · verified</p>
       </article>
     </div>
+    <!-- Recorded run: terminal window closing the hero proof sequence -->
+    <figure class="demo-figure">
+      <figcaption class="demo-head">
+        <span class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="demo-title">terminal · recorded offline run</span>
+        <span class="demo-head-note">no API key · no network</span>
+      </figcaption>
+      <img src="assets/demo.gif" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set.">
+      <p class="demo-cap">Recorded commands from <code>docs/demo.md</code> in the repository: offline <code>fit-cv eval</code>, <code>init</code> preview, and <code>apply --dry-run</code> — no key, no network, no artifacts written by the dry run. The text alternative is the benchmark table below. Published on PyPI 2026-12-20 (v0.1.1); requires Python 3.12 or later.</p>
+    </figure>
   </section>
 
   <!-- ============ PREMISE (screen 03) ============ -->
@@ -393,15 +403,6 @@ Mandatory gaps: none</pre>
       </div>
 
     </div>
-  </section>
-
-  <!-- ============ RECORDED RUN (terminal demo, supporting proof) ============ -->
-  <section class="section demo-section" aria-label="Recorded terminal demo">
-    <figure class="demo-figure">
-      <figcaption><span class="micro-tag">Terminal demo · recorded offline run — supporting proof</span></figcaption>
-      <img src="assets/demo.gif" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set.">
-      <p class="demo-cap">Recorded commands from <code>docs/demo.md</code> in the repository: offline <code>fit-cv eval</code>, <code>init</code> preview, and <code>apply --dry-run</code> — no key, no network, no artifacts written by the dry run. The text alternative is the benchmark table below. Published on PyPI 2026-12-20 (v0.1.1); requires Python 3.12 or later.</p>
-    </figure>
   </section>
 
   <!-- ============ GUARDRAILS (screen 06) ============ -->
