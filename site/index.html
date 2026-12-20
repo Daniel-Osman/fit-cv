@@ -74,7 +74,9 @@
         <p class="proof-note">Typst A4 · 1 page · verified</p>
       </article>
     </div>
-    <!-- Recorded run: terminal window closing the hero proof sequence -->
+    <!-- Recorded run: terminal window closing the hero proof sequence.
+         Hidden from first paint by CSS; <noscript> unhides for no-JS visitors. -->
+    <noscript><style>.demo-figure{display:block!important}</style></noscript>
     <figure class="demo-figure" id="demo-figure">
       <figcaption class="demo-head">
         <span class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -653,6 +655,7 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
       xrayBtn.setAttribute("aria-pressed", String(on));
       document.getElementById("xray-state").textContent = on ? "Evidence X-Ray: ON" : "Evidence X-Ray: OFF";
       artifactGrid.classList.toggle("xray-off", !on);
+      alignArtifactConnector();
     });
   }
 
@@ -663,6 +666,18 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
   var inspReq = document.getElementById("insp-req");
   var inspQuote = document.getElementById("insp-quote");
   var inspSource = document.getElementById("insp-source");
+  var inspEl = document.getElementById("inspector");
+  var artifactConnector = document.querySelector(".artifact-connector");
+  var xrayReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function alignArtifactConnector() {
+    if (!artifactConnector || !artifactGrid) { return; }
+    var sel = artifactGrid.querySelector(".xray-bullet.is-selected");
+    if (!sel) { return; }
+    var gr = artifactGrid.getBoundingClientRect();
+    var sr = sel.getBoundingClientRect();
+    var top = sr.top - gr.top + sr.height / 2 - artifactConnector.offsetHeight / 2;
+    artifactConnector.style.top = top + "px";
+  }
   claimBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       claimBtns.forEach(function (b) {
@@ -679,8 +694,18 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
       if (inspReq) { inspReq.textContent = btn.getAttribute("data-req"); }
       if (inspQuote) { inspQuote.textContent = "“" + btn.getAttribute("data-quote") + "”"; }
       if (inspSource) { inspSource.textContent = btn.getAttribute("data-source"); }
+      alignArtifactConnector();
+      if (inspEl && artifactGrid && !artifactGrid.classList.contains("xray-off") && window.matchMedia("(max-width: 1080px)").matches) {
+        var ir = inspEl.getBoundingClientRect();
+        if (ir.bottom < 0 || ir.top > window.innerHeight) {
+          inspEl.scrollIntoView({ behavior: xrayReducedMotion.matches ? "auto" : "smooth", block: "start" });
+        }
+      }
     });
   });
+  alignArtifactConnector();
+  window.addEventListener("resize", alignArtifactConnector);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(alignArtifactConnector); }
 
   var bundleTabs = document.querySelectorAll(".bundle-tab");
   var bundlePanels = document.querySelectorAll(".bundle-panel");
@@ -714,12 +739,11 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
     var demoGlyph = demoBtn.querySelector(".demo-play-glyph");
     var demoLabel = demoBtn.querySelector(".demo-play-label");
     var demoReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    demoFigure.hidden = true;
     demoBtn.hidden = false;
     demoBtn.addEventListener("click", function () {
       var open = demoBtn.getAttribute("aria-expanded") !== "true";
       demoBtn.setAttribute("aria-expanded", String(open));
-      demoFigure.hidden = !open;
+      demoFigure.classList.toggle("is-open", open);
       if (open) {
         demoMedia.removeAttribute("src");
         void demoMedia.offsetWidth;
