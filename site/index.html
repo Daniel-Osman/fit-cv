@@ -37,6 +37,7 @@
         <button type="button" class="copy-btn pill-copy" data-copy="pip install fit-cv==0.1.1" hidden aria-label="Copy install command"><span aria-hidden="true">⧉</span> Copy</button>
       </span>
       <a class="btn-inspect" href="#artifact">Inspect live compiler <span aria-hidden="true">↓</span></a>
+      <button type="button" class="btn-inspect btn-watch" id="demo-play" hidden aria-expanded="false" aria-controls="demo-figure" aria-label="Play recorded terminal demo"><span class="demo-play-glyph" aria-hidden="true">▶</span> <span class="demo-play-label">Watch demo</span></button>
       <span class="copy-status" role="status" aria-live="polite"></span>
     </div>
     <p class="micro-spec">Python 3.12+ · Typst A4 PDF · No database</p>
@@ -74,17 +75,13 @@
       </article>
     </div>
     <!-- Recorded run: terminal window closing the hero proof sequence -->
-    <figure class="demo-figure">
+    <figure class="demo-figure" id="demo-figure">
       <figcaption class="demo-head">
         <span class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="demo-title">terminal · recorded offline run</span>
         <span class="demo-head-note">no API key · no network</span>
       </figcaption>
-      <div class="demo-stage">
-        <img id="demo-media" class="demo-poster" src="assets/demo-poster.png" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set.">
-        <button type="button" class="demo-play" id="demo-play" hidden aria-pressed="false" aria-label="Play recorded terminal demo"><span class="demo-play-glyph" aria-hidden="true">▶</span><span class="demo-play-label">Play</span></button>
-        <noscript><img src="assets/demo.gif" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set."><style>.demo-poster{display:none!important}</style></noscript>
-      </div>
+      <img id="demo-media" src="assets/demo.gif" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set.">
       <p class="demo-cap">Recorded commands from <code>docs/demo.md</code> in the repository: offline <code>fit-cv eval</code>, <code>init</code> preview, and <code>apply --dry-run</code> — no key, no network, no artifacts written by the dry run. The text alternative is the benchmark table below. Published on PyPI 2026-12-20 (v0.1.1); requires Python 3.12 or later.</p>
     </figure>
   </section>
@@ -710,21 +707,28 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
     });
   });
 
-  var demoPlayBtn = document.getElementById("demo-play");
+  var demoBtn = document.getElementById("demo-play");
+  var demoFigure = document.getElementById("demo-figure");
   var demoMedia = document.getElementById("demo-media");
-  if (demoPlayBtn && demoMedia) {
-    var demoPosterSrc = demoMedia.getAttribute("src");
-    var demoGlyph = demoPlayBtn.querySelector(".demo-play-glyph");
-    var demoLabel = demoPlayBtn.querySelector(".demo-play-label");
-    demoPlayBtn.hidden = false;
-    demoPlayBtn.addEventListener("click", function () {
-      var playing = demoPlayBtn.getAttribute("aria-pressed") !== "true";
-      demoPlayBtn.setAttribute("aria-pressed", String(playing));
-      demoPlayBtn.classList.toggle("is-playing", playing);
-      demoMedia.setAttribute("src", playing ? "assets/demo.gif" : demoPosterSrc);
-      demoPlayBtn.setAttribute("aria-label", playing ? "Pause recorded terminal demo" : "Play recorded terminal demo");
-      if (demoGlyph) { demoGlyph.textContent = playing ? "❚❚" : "▶"; }
-      if (demoLabel) { demoLabel.textContent = playing ? "Pause" : "Play"; }
+  if (demoBtn && demoFigure && demoMedia) {
+    var demoGlyph = demoBtn.querySelector(".demo-play-glyph");
+    var demoLabel = demoBtn.querySelector(".demo-play-label");
+    var demoReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    demoFigure.hidden = true;
+    demoBtn.hidden = false;
+    demoBtn.addEventListener("click", function () {
+      var open = demoBtn.getAttribute("aria-expanded") !== "true";
+      demoBtn.setAttribute("aria-expanded", String(open));
+      demoFigure.hidden = !open;
+      if (open) {
+        demoMedia.removeAttribute("src");
+        void demoMedia.offsetWidth;
+        demoMedia.setAttribute("src", "assets/demo.gif");
+        demoFigure.scrollIntoView({ behavior: demoReducedMotion.matches ? "auto" : "smooth", block: "start" });
+      }
+      demoBtn.setAttribute("aria-label", open ? "Hide recorded terminal demo" : "Play recorded terminal demo");
+      if (demoGlyph) { demoGlyph.textContent = open ? "❚❚" : "▶"; }
+      if (demoLabel) { demoLabel.textContent = open ? "Hide demo" : "Watch demo"; }
     });
   }
 })();
