@@ -1209,7 +1209,7 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
 .commands-dark .cmd-list code { display: block; margin-bottom: 4px; }
 .cmd-preview {
   background: var(--engine-panel); border: 1px solid var(--engine-hairline);
-  border-radius: 8px; overflow: hidden;
+  border-radius: 8px; overflow: hidden; scrollbar-width: none;
 }
 .cmd-preview-head {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
@@ -1218,7 +1218,10 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
   text-transform: uppercase; color: var(--engine-muted);
 }
 .cmd-preview .st-pass { color: var(--pass-dark); background: var(--pass-dark-fill); border-color: #1E4636; }
-.cmd-preview-body { border: 0; border-radius: 0; background: transparent; padding: 24px; }
+.cmd-preview-body {
+  border: 0; border-radius: 0; background: transparent; padding: 24px;
+  white-space: pre-wrap; overflow-wrap: anywhere; overflow: visible; scrollbar-width: none;
+}
 .cmd-preview-foot {
   padding: 12px 24px; border-top: 1px solid var(--engine-hairline);
   font-family: var(--mono); font-size: 11.5px; color: var(--engine-muted);
