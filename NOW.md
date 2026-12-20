@@ -20,7 +20,7 @@ Decisions closed, not to be reopened: frozen `spec.md` stack (no embeddings), 10
 
 ## Next
 
-0.1.1 on PyPI (tag v0.1.1, URL ingestion); ledger fully ticked. Front door fidelity pass (screens 03/05/06) committed locally 2026-12-20, awaiting Helm push + live Pages verify. Shelf: multicast FOLLOW-UP (.is_global in ingest.py).
+0.1.1 on PyPI (tag v0.1.1, URL ingestion); ledger fully ticked. Front door composition rebuild to screens 03/05/06 (reviewer FAIL on 442b2b7) committed locally 2026-12-20, awaiting reviewer re-render + Helm push. Shelf: multicast FOLLOW-UP (.is_global in ingest.py).
 
 ## Verified
 
