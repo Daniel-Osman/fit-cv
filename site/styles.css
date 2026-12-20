@@ -56,12 +56,47 @@ html {
      horizontal overflow impossible in every scrollbar environment. */
   overflow-x: clip;
   scrollbar-width: thin;
-  scrollbar-color: var(--secondary) var(--paper);
+  /* Thin, transparent-track page scrollbar (Daniel: no white bar anywhere).
+     The rgba() line is the token value (--secondary #57554E at 55%) for
+     engines without color-mix; the color-mix line wins where supported. */
+  scrollbar-color: rgba(87, 85, 78, 0.55) transparent;
+  scrollbar-color: color-mix(in srgb, var(--secondary) 55%, transparent) transparent;
 }
-html::-webkit-scrollbar { width: 10px; }
-html::-webkit-scrollbar-track { background: var(--paper); }
-html::-webkit-scrollbar-thumb { background: var(--secondary); border-radius: 5px; }
-html::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+/* Thin transparent scrollbars everywhere as the fallback for any scroller
+   that remains (bundle panels, studio tabs, tables, nav): 8px WebKit bars,
+   transparent track/corner, rounded translucent token thumb (stronger on
+   hover), no arrow buttons. Unscoped so every scroll container gets it. */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(87, 85, 78, 0.55);
+  background: color-mix(in srgb, var(--secondary) 55%, transparent);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(87, 85, 78, 0.85);
+  background: color-mix(in srgb, var(--secondary) 85%, transparent);
+}
+::-webkit-scrollbar-button { display: none; }
+.tscroll, .bundle-panel, .studio-tabs, .site-nav, pre {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(87, 85, 78, 0.55) transparent;
+  scrollbar-color: color-mix(in srgb, var(--secondary) 55%, transparent) transparent;
+}
+/* Dark scrollers (bundle panels, studio tabs sit on engine grounds):
+   --engine-muted thumb reads where --secondary would vanish. */
+.bundle-panel, .studio-tabs {
+  scrollbar-color: rgba(139, 144, 154, 0.6) transparent;
+  scrollbar-color: color-mix(in srgb, var(--engine-muted) 60%, transparent) transparent;
+}
+.bundle-panel::-webkit-scrollbar-thumb, .studio-tabs::-webkit-scrollbar-thumb {
+  background: rgba(139, 144, 154, 0.6);
+  background: color-mix(in srgb, var(--engine-muted) 60%, transparent);
+}
+.bundle-panel::-webkit-scrollbar-thumb:hover, .studio-tabs::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 144, 154, 0.9);
+  background: color-mix(in srgb, var(--engine-muted) 90%, transparent);
+}
 /* Query container for the full-bleed dark chapters: 100cqw below is main's
    content width (= client width, scrollbar excluded), unlike 100vw. */
 main { container-type: inline-size; }
@@ -121,11 +156,22 @@ code, .num, .step-n, .stat-n { font-family: var(--mono); font-variant-numeric: t
 p code, li code, td code, dd code, dt code {
   font-size: 0.92em;
   background: var(--muted);
+  color: var(--ink);
   border-radius: 4px;
   padding: 1px 5px;
   overflow-wrap: anywhere;
 }
 .engine code { background: var(--engine-raised); color: var(--engine-text); }
+/* Dark chapters are not .engine panels: their paragraphs inherit pale
+   engine text, which on the light --muted chip measured 1.09:1-2.64:1
+   (cmd-note, studio notes/claims, dark lede). Pair dark-context chips
+   with --engine-raised/--engine-text (the .engine code pairing). li is
+   deliberately excluded: exit-strip/erule accent chips are li code with
+   their own colours, and cmd-list/local-list li code already override. */
+.dark-chapter p code, .dark-chapter dd code, .dark-chapter dt code, .dark-chapter td code {
+  background: var(--engine-raised);
+  color: var(--engine-text);
+}
 
 .micro-tag {
   font-family: var(--mono);
@@ -863,7 +909,13 @@ pre {
   border: 1px solid var(--engine-hairline);
   border-radius: 8px;
   padding: 18px 20px;
-  overflow-x: auto;
+  /* Wrap, don't scroll (the 8dcbec5 .cmd-preview-body pattern): command /
+     prose blocks get no horizontal scrollbar at all. Bundle JSON panels
+     opt back into scrolling (see .bundle-panel) — wrapping quoted JSON
+     strings and 64-char hashes anywhere would corrupt copy fidelity. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: visible;
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
@@ -1020,7 +1072,13 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
 .bundle-tab:focus-visible { outline-color: var(--engine-text); }
 .bundle-note { margin: 0; padding: 14px 18px 4px; font-size: 12.5px; line-height: 1.55; color: var(--engine-body); }
 .bundle-note code { background: var(--engine-raised); color: var(--engine-text); }
-.bundle-panel { border: 0; border-radius: 0; max-height: 420px; overflow: auto; }
+/* Bundle tabs choice per block: JSON panels (audit/resume/run/job) keep
+   horizontal+vertical scroll with white-space:pre — wrapping JSON string
+   values or hash lines anywhere would break their verbatim copy. The
+   prose panels (resume.pdf summary line, fit-report.md) wrap like the
+   quickstart blocks. All keep the thin transparent scrollbar styling. */
+.bundle-panel { border: 0; border-radius: 0; max-height: 420px; overflow: auto; white-space: pre; }
+.bundle-panel[data-panel="resume_pdf"], .bundle-panel[data-panel="fit_report"] { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---------- rule matrix (screen 06) ---------- */
 .rule-hint { margin: 0 0 14px; font-size: 13.5px; color: var(--secondary); }
@@ -1175,6 +1233,21 @@ pre code { background: transparent; color: inherit; padding: 0; font-size: 13px;
   font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--engine-muted);
 }
+.cmd-preview-head-actions { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+/* Replay control: the only panel control (no loop, no autoplay). Ghost
+   button from engine tokens, >=44px target; hidden until JS reveals it
+   (JS-off/reduced-motion: reduced gets the button too, click settles
+   instantly to the static transcript). */
+.cmd-replay {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 8px 14px;
+  font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--engine-body); background: transparent;
+  border: 1px solid var(--engine-hairline); border-radius: 4px; cursor: pointer;
+}
+.cmd-replay:hover { color: var(--engine-text); background: var(--engine-panel); border-color: var(--engine-muted); }
+.cmd-replay:focus-visible { outline: 2px solid var(--engine-text); outline-offset: 2px; }
+.cmd-replay[hidden] { display: none; }
 .cmd-preview .st-pass { color: var(--pass-dark); background: var(--pass-dark-fill); border-color: #1E4636; }
 .cmd-preview-body {
   border: 0; border-radius: 0; background: transparent; padding: 24px;

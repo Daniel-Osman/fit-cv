@@ -650,7 +650,7 @@ Mandatory gaps: none</pre>
         </ul>
       </div>
       <div class="cmd-preview" role="region" aria-label="Terminal preview: recorded offline session against the fictional example profile">
-        <div class="cmd-preview-head"><span>Terminal preview</span><span class="st st-pass"><span aria-hidden="true">✓</span> Exit 0</span></div>
+        <div class="cmd-preview-head"><span>Terminal preview</span><span class="cmd-preview-head-actions"><span class="st st-pass"><span aria-hidden="true">✓</span> Exit 0</span><button type="button" class="cmd-replay" id="cmd-replay" aria-label="Replay recorded session" hidden><span aria-hidden="true">↺</span> Replay</button></span></div>
         <pre class="cmd-preview-body"><code><span class="cmd-line">$env:FIT_CV_PROFILE = "examples/profile.yaml"</span><span class="cmd-line">$ uv run fit-cv eval</span><span class="cmd-line">eval: high_match PASS fit=100.0 coverage=1.000 time=0.000s</span><span class="cmd-line">eval: partial_match PASS fit=33.3 coverage=0.333 time=0.000s</span><span class="cmd-line">eval: low_match PASS fit=0.0 coverage=0.000 time=0.000s</span><span class="cmd-line">eval: mandatory_gap PASS fit=80.0 coverage=0.500 time=0.000s</span><span class="cmd-line">eval: injection PASS fit=0.0 coverage=0.000 time=0.000s</span><span class="cmd-line">eval: 5/5 passed (adversarial 1/1)</span><span class="cmd-line">$ uv run fit-cv init</span><span class="cmd-line">[stub] init — preview only, nothing written</span><span class="cmd-line">  mode=strict</span><span class="cmd-line">  model=google-gla:gemini-3.5-flash-lite</span><span class="cmd-line">  profile=data\profile.yaml</span><span class="cmd-line">  output=output</span><span class="cmd-line">  would create sample profile at: data\profile.yaml</span><span class="cmd-line">  would initialise directories: data/, output/</span><span class="cmd-line">$ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profile.yaml --dry-run</span><span class="cmd-line">dry-run: no artifacts written</span><span class="cmd-line">  mode=strict</span><span class="cmd-line">  model=google-gla:gemini-3.5-flash-lite</span><span class="cmd-line">  profile=examples\profile.yaml</span><span class="cmd-line">  output=output</span><span class="cmd-line">  source=tests/fixtures/eval/high_match.txt</span></code></pre>
         <p class="cmd-preview-foot"><span>recorded offline session · fictional profile · no key · no network</span><span>per-shell blocks below</span></p>
       </div>
@@ -964,17 +964,22 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
     }
   }
 
-  /* Terminal preview play-once playback: progressive enhancement only.
-     The full transcript is in the DOM and visible without JS; nothing is
-     hidden or emptied unless this script runs with IntersectionObserver
-     available and no reduced-motion preference. The first time the panel
-     lands in view (threshold 0.35, once per page load) each command line
-     types character by character and its output lines print in order.
-     On completion every transient class is removed and the settled DOM
-     is the static render again. No controls, no aria-live updates. */
+  /* Terminal preview playback: progressive enhancement only. The full
+     transcript is in the DOM and visible without JS; lines hide only
+     when this script runs with no reduced-motion preference. Automatic
+     play fires once per page load when the panel lands in view
+     (IntersectionObserver threshold 0.1 with a 50%-top/bottom
+     rootMargin, so fast scroll-throughs and #commands anchor landings
+     at any height reliably trigger; timers keep running to completion
+     even if the panel scrolls out mid-play). The Replay button (revealed
+     by this script, >=44px) restarts the typewriter from the top on
+     click/Enter/Space — once per click, no loop, no restart on scroll
+     re-entry alone. Under reduced-motion playback and replay both
+     settle instantly to the static transcript. On completion every
+     transient class is removed and the settled DOM is the static
+     render again. No aria-live updates. */
   var cmdPreview = document.querySelector(".cmd-preview");
-  if (cmdPreview && "IntersectionObserver" in window &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (cmdPreview) {
     var cmdLines = Array.prototype.slice.call(cmdPreview.querySelectorAll(".cmd-line"));
     if (cmdLines.length) {
       var CMD_CHAR_MS = 28;
@@ -989,50 +994,77 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
         }
         cmdSteps.push({ type: isCommand ? "type" : "reveal", index: i });
       });
-      cmdPreview.classList.add("is-revealing");
-      cmdLines.forEach(function (line, i) {
-        if (cmdTexts[i].charAt(0) === "$") { line.textContent = ""; }
-      });
-      function cmdFinish() {
+      function cmdReduced() {
+        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      }
+      var cmdReplay = document.getElementById("cmd-replay");
+      if (cmdReplay) { cmdReplay.hidden = false; }
+      /* Run token: replay (or a fresh play) invalidates every pending
+         timer from the previous run, so restarts are clean at any point. */
+      var cmdRunId = 0;
+      function cmdReset() {
+        cmdLines.forEach(function (line, i) {
+          line.classList.remove("is-in");
+          if (cmdTexts[i].charAt(0) === "$") { line.textContent = ""; }
+        });
+        cmdPreview.classList.add("is-revealing");
+      }
+      function cmdFinish(runId) {
+        if (runId !== cmdRunId) { return; }
         cmdLines.forEach(function (line, i) { line.textContent = cmdTexts[i]; });
         cmdPreview.classList.remove("is-revealing");
         cmdLines.forEach(function (line) { line.classList.remove("is-in"); });
       }
-      function cmdRunStep(stepIndex) {
-        if (stepIndex >= cmdSteps.length) { cmdFinish(); return; }
+      function cmdRunStep(stepIndex, runId) {
+        if (runId !== cmdRunId) { return; }
+        if (stepIndex >= cmdSteps.length) { cmdFinish(runId); return; }
         var step = cmdSteps[stepIndex];
         if (step.type === "pause") {
-          setTimeout(function () { cmdRunStep(stepIndex + 1); }, step.ms);
+          setTimeout(function () { cmdRunStep(stepIndex + 1, runId); }, step.ms);
         } else if (step.type === "reveal") {
           cmdLines[step.index].classList.add("is-in");
-          setTimeout(function () { cmdRunStep(stepIndex + 1); }, CMD_LINE_MS);
+          setTimeout(function () { cmdRunStep(stepIndex + 1, runId); }, CMD_LINE_MS);
         } else {
           var line = cmdLines[step.index];
           var full = cmdTexts[step.index];
           line.classList.add("is-in");
           var pos = 0;
           (function typeChar() {
+            if (runId !== cmdRunId) { return; }
             pos += 1;
             line.textContent = full.slice(0, pos);
             if (pos < full.length) {
               setTimeout(typeChar, CMD_CHAR_MS);
             } else {
-              cmdRunStep(stepIndex + 1);
+              cmdRunStep(stepIndex + 1, runId);
             }
           })();
         }
       }
-      var cmdPlayed = false;
-      var cmdObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting && !cmdPlayed) {
-            cmdPlayed = true;
-            cmdObserver.disconnect();
-            cmdRunStep(0);
-          }
-        });
-      }, { threshold: 0.35 });
-      cmdObserver.observe(cmdPreview);
+      function cmdPlay() {
+        cmdRunId += 1;
+        var runId = cmdRunId;
+        if (cmdReduced()) { cmdFinish(runId); return; }
+        cmdReset();
+        cmdRunStep(0, runId);
+      }
+      if (cmdReplay) {
+        cmdReplay.addEventListener("click", cmdPlay);
+      }
+      if (!cmdReduced() && "IntersectionObserver" in window) {
+        cmdReset();
+        var cmdPlayed = false;
+        var cmdObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && !cmdPlayed) {
+              cmdPlayed = true;
+              cmdObserver.disconnect();
+              cmdPlay();
+            }
+          });
+        }, { threshold: 0.1, rootMargin: "50% 0px 50% 0px" });
+        cmdObserver.observe(cmdPreview);
+      }
     }
   }
 })();
