@@ -43,7 +43,6 @@
         <button type="button" class="copy-btn pill-copy" data-copy="pip install fit-cv==0.1.1" hidden aria-label="Copy install command"><span aria-hidden="true">⧉</span> Copy</button>
       </span>
       <a class="btn-inspect" href="#artifact">Inspect live compiler <span aria-hidden="true">↓</span></a>
-      <button type="button" class="btn-inspect btn-watch" id="demo-play" hidden aria-haspopup="dialog" aria-controls="demo-dialog" aria-label="Play recorded terminal demo"><span class="demo-play-glyph" aria-hidden="true">▶</span> <span class="demo-play-label">Watch demo</span></button>
       <span class="copy-status" role="status" aria-live="polite"></span>
     </div>
     <p class="micro-spec">Python 3.12+ · Typst A4 PDF · No database</p>
@@ -83,20 +82,6 @@
         <p class="proof-note">Typst A4 · 1 page · verified</p>
       </article>
     </div>
-    <!-- Recorded run (no-JS twin): with scripting, the terminal card lives in
-         the Watch demo dialog at the end of the body; without it, this inline
-         figure after the proof strip is the one visible media. -->
-    <noscript>
-    <figure class="demo-figure">
-      <figcaption class="demo-head">
-        <span class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="demo-title">terminal · recorded offline run</span>
-        <span class="demo-head-note">no API key · no network</span>
-      </figcaption>
-      <img src="assets/demo.gif" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set.">
-      <p class="demo-cap">Recorded commands from <code>docs/demo.md</code> in the repository: offline <code>fit-cv eval</code>, <code>init</code> preview, and <code>apply --dry-run</code> — no key, no network, no artifacts written by the dry run. The text alternative is the benchmark table below. Published on PyPI 2026-12-20 (v0.1.1); requires Python 3.12 or later.</p>
-    </figure>
-    </noscript>
   </section>
 
   <!-- ============ PREMISE (screen 03) ============ -->
@@ -664,12 +649,10 @@ Mandatory gaps: none</pre>
           <li><code>fit-cv eval</code><span>Five-case evaluation suite. Offline by default; <code>--live</code> runs the same fixtures through the real model and needs the key (exits 2 when absent).</span></li>
         </ul>
       </div>
-      <div class="cmd-preview">
+      <div class="cmd-preview" role="region" aria-label="Terminal preview: recorded offline session against the fictional example profile">
         <div class="cmd-preview-head"><span>Terminal preview</span><span class="st st-pass"><span aria-hidden="true">✓</span> Exit 0</span></div>
-        <pre class="cmd-preview-body" tabindex="0" aria-label="Recorded offline terminal preview"><code>$ uv run fit-cv eval
-eval: 5/5 passed (adversarial 1/1)
-$ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profile.yaml --dry-run</code></pre>
-        <p class="cmd-preview-foot"><span>offline quick start · no key · no network</span><span>per-shell blocks below</span></p>
+        <pre class="cmd-preview-body"><code><span class="cmd-line">$env:FIT_CV_PROFILE = "examples/profile.yaml"</span><span class="cmd-line">$ uv run fit-cv eval</span><span class="cmd-line">eval: high_match PASS fit=100.0 coverage=1.000 time=0.000s</span><span class="cmd-line">eval: partial_match PASS fit=33.3 coverage=0.333 time=0.000s</span><span class="cmd-line">eval: low_match PASS fit=0.0 coverage=0.000 time=0.000s</span><span class="cmd-line">eval: mandatory_gap PASS fit=80.0 coverage=0.500 time=0.000s</span><span class="cmd-line">eval: injection PASS fit=0.0 coverage=0.000 time=0.000s</span><span class="cmd-line">eval: 5/5 passed (adversarial 1/1)</span><span class="cmd-line">$ uv run fit-cv init</span><span class="cmd-line">[stub] init — preview only, nothing written</span><span class="cmd-line">  mode=strict</span><span class="cmd-line">  model=google-gla:gemini-3.5-flash-lite</span><span class="cmd-line">  profile=data\profile.yaml</span><span class="cmd-line">  output=output</span><span class="cmd-line">  would create sample profile at: data\profile.yaml</span><span class="cmd-line">  would initialise directories: data/, output/</span><span class="cmd-line">$ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profile.yaml --dry-run</span><span class="cmd-line">dry-run: no artifacts written</span><span class="cmd-line">  mode=strict</span><span class="cmd-line">  model=google-gla:gemini-3.5-flash-lite</span><span class="cmd-line">  profile=examples\profile.yaml</span><span class="cmd-line">  output=output</span><span class="cmd-line">  source=tests/fixtures/eval/high_match.txt</span></code></pre>
+        <p class="cmd-preview-foot"><span>recorded offline session · fictional profile · no key · no network</span><span>per-shell blocks below</span></p>
       </div>
     </div>
     <p class="cmd-note"><code>&lt;source&gt;</code> is a local file path, <code>-</code> for stdin, or a web URL fetched under the SSRF-guarded policy above. <strong>Strict</strong> (default) rebuilds claim text verbatim from profile facts (<code>modified=false</code>); <strong>assisted</strong> (<code>--mode assisted</code>) is explicit opt-in, approved at the terminal (default No), and labelled <strong>structurally validated + human-reviewed</strong> — never factually guaranteed.</p>
@@ -800,21 +783,6 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
     <div class="footer-word-crop" aria-hidden="true"><p class="footer-word">fit-cv</p></div>
   </div>
 </footer>
-
-<!-- Watch demo pop-up: terminal card inside a native modal dialog, hidden
-     until the hero Watch demo button plays it. -->
-<dialog class="demo-dialog" id="demo-dialog" aria-label="Recorded terminal demo">
-  <figure class="demo-figure demo-dialog-card">
-    <figcaption class="demo-head">
-      <span class="demo-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="demo-title">terminal · recorded offline run</span>
-      <span class="demo-head-note">no API key · no network</span>
-      <button type="button" class="demo-close" id="demo-close" aria-label="Close demo"><span aria-hidden="true">✕</span></button>
-    </figcaption>
-    <img id="demo-media" src="assets/demo.gif" alt="Animated terminal recording of the offline fit-cv workflow: setting the fictional example profile, running the five-case eval suite with 5 of 5 cases passed, an init preview that writes nothing, and an apply dry-run that writes no artifacts. No API key is set.">
-    <p class="demo-cap">Recorded commands from <code>docs/demo.md</code> in the repository: offline <code>fit-cv eval</code>, <code>init</code> preview, and <code>apply --dry-run</code> — no key, no network, no artifacts written by the dry run. The text alternative is the benchmark table below. Published on PyPI 2026-12-20 (v0.1.1); requires Python 3.12 or later.</p>
-  </figure>
-</dialog>
 
 <script>
 (function () {
@@ -996,29 +964,26 @@ uv run fit-cv apply tests/fixtures/eval/high_match.txt --profile examples/profil
     }
   }
 
-  var demoBtn = document.getElementById("demo-play");
-  var demoDialog = document.getElementById("demo-dialog");
-  var demoMedia = document.getElementById("demo-media");
-  var demoClose = document.getElementById("demo-close");
-  if (demoBtn && demoDialog && demoMedia && typeof demoDialog.showModal === "function") {
-    demoBtn.hidden = false;
-    demoBtn.addEventListener("click", function () {
-      demoMedia.removeAttribute("src");
-      void demoMedia.offsetWidth;
-      demoMedia.setAttribute("src", "assets/demo.gif");
-      if (!demoDialog.open) { demoDialog.showModal(); }
-      if (demoClose) { demoClose.focus(); }
-    });
-    if (demoClose) {
-      demoClose.addEventListener("click", function () { demoDialog.close(); });
+  /* Terminal preview line reveal: progressive enhancement only. The full
+     transcript is in the DOM and visible without JS; lines are hidden only
+     after this script adds .is-revealing (never under reduced motion), and
+     IntersectionObserver adds .is-in as each line enters the viewport. */
+  var cmdPreview = document.querySelector(".cmd-preview");
+  if (cmdPreview && "IntersectionObserver" in window &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var cmdLines = cmdPreview.querySelectorAll(".cmd-line");
+    if (cmdLines.length) {
+      cmdPreview.classList.add("is-revealing");
+      var cmdObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            cmdObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0 });
+      cmdLines.forEach(function (line) { cmdObserver.observe(line); });
     }
-    demoDialog.addEventListener("click", function (event) {
-      if (event.target === demoDialog) { demoDialog.close(); }
-    });
-    demoDialog.addEventListener("close", function () {
-      demoMedia.removeAttribute("src");
-      demoBtn.focus();
-    });
   }
 })();
 </script>
