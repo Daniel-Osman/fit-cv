@@ -19,8 +19,7 @@ Published 2026-12-20 on PyPI (tag `v0.1.1` -> `cc6b509`, Publish run
 ## 0.1.0 (2026-12-19)
 
 First release candidate of fit-cv, an evidence-grounded, local-first resume
-compiler. Shipped scope, by milestone (records `M-M1`..`M-M5` in
-`HISTORY.md`):
+compiler. Shipped scope, by milestone:
 
 - M1 — design and foundation: strict profile models and safe YAML loader
   (fictional fixture), five-command CLI shell with config precedence and
