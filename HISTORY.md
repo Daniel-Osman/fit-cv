@@ -1,3 +1,16 @@
+# History
+
+Milestone PASS records below are unchanged (newest first). Slice-level evidence moved verbatim from `tasks/todo.md` on 2026-12-23 (ledger weight migration, Daniel-approved 2026-12-23) is filed under `HISTORY/`, one home per entry; `tasks/todo.md` carries the one-line closed records pointing there:
+
+- `HISTORY/m1.md` - M1-1 to M1-5 (2026-12-16 - 2026-12-17)
+- `HISTORY/m2.md` - M2-1, M2-1b, M2-2 to M2-5 incl. M2-4 round-2/2b (2026-12-17 - 2026-12-20)
+- `HISTORY/m3-a.md` - M3-1, M3-2 base + round-2j (2026-12-17)
+- `HISTORY/m3-b.md` - M3-2 round-2k to round-2l, M3-3, M3-4 (2026-12-17)
+- `HISTORY/m4.md` - M4-1 to M4-3 incl. M4-3 round-2 (2026-12-17)
+- `HISTORY/m5.md` - M5-1 to M5-4 incl. CI-fix note (2026-12-17)
+- `HISTORY/post-m5.md` - post-M5 follow-up, live-eval evidence, RC R0-R3, publish 0.1.0/0.1.1, portfolio front door (2026-12-17 - 2026-12-20)
+- `HISTORY/front-door.md` - GitHub Pages live, front-door fidelity/composition incl. round-2 addendum + dated passes, public-repo cleanup (2026-12-20)
+
 M-RC — PASS (2026-12-19) — Release candidate 0.1.0
 Acceptance: Clean-wheel install runs offline eval and the frozen tree passes its Full gate (Phase 0+1 plan approved by Daniel 2026-12-19; tasks/todo.md RC bullets).
 Intent: `docs/product/intent.md` - non-goals checked
